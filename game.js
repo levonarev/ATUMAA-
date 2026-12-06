@@ -5,10 +5,10 @@
 
   // Each signal is answered with one of the gestures people already use on short-video feeds.
   const ELEMENTS = [
-    { name: 'Pulse', rgb: '125,220,132', note: 392.0, gesture: 'up' },
-    { name: 'Echo', rgb: '95,201,243', note: 440.0, gesture: 'down' },
-    { name: 'Flare', rgb: '255,200,87', note: 523.25, gesture: 'like' },
-    { name: 'Lock', rgb: '185,160,255', note: 587.33, gesture: 'hold' },
+    { name: 'Pulse', rgb: '70,232,128', note: 392.0, gesture: 'up' },
+    { name: 'Echo', rgb: '64,170,255', note: 440.0, gesture: 'down' },
+    { name: 'Flare', rgb: '255,190,40', note: 523.25, gesture: 'like' },
+    { name: 'Lock', rgb: '176,112,255', note: 587.33, gesture: 'hold' },
   ];
 
   // The seven seats. Story text lives here so it can be swapped for the film's own names.
@@ -64,7 +64,7 @@
     board: $('board'), boardCount: $('board-count'), boardList: $('board-list'), boardName: $('board-name'), post: $('btn-post'), streak: $('streak-line'),
     retry: $('btn-retry'),
     collection: $('screen-collection'), collectionCount: $('collection-count'), stills: $('stills'), tracklist: $('tracklist'), collectBtn: $('btn-collection'), restart: $('btn-restart'), fromOne: $('btn-fromone'), unlocked: $('unlocked-line'),
-    finalScore: $('final-score'), again: $('btn-again'), endless: $('btn-endless'), finalStats: $('final-stats'), haptic: $('btn-haptic'), finalDetail: $('final-detail'),
+    finalScore: $('final-score'), again: $('btn-again'), endless: $('btn-endless'), finalStats: $('final-stats'), speed: $('btn-speed'), speed2: $('btn-speed2'), restartRun: $('btn-restart-run'), restart2: $('btn-restart2'), pauseMenu: $('pause-menu'), restartAsk: $('restart-ask'), pauseTitle: $('pause-title'), finalDetail: $('final-detail'),
     bestTitle: $('best-title'), bestOver: $('best-over'),
     sound: $('btn-sound'),
     // send a signal
@@ -645,6 +645,8 @@
   // switch control is toggled, which makes the phone give its small system tick.
   const canVibrate = typeof navigator.vibrate === 'function';
   let hapticsOn = true, iosSwitch = null;
+  let fast = false, asking = false; // the speed switch; the 'start over?' question on the pause screen
+  try { fast = localStorage.getItem('atumaa.fast') === '1'; } catch (e) { /* storage blocked */ }
   try { hapticsOn = localStorage.getItem('atumaa.haptics') !== 'off'; } catch (e) { /* storage blocked */ }
   function initHaptics() {
     if (canVibrate || iosSwitch || !TOUCH) return;
@@ -1287,8 +1289,18 @@
   // Most first sessions end in Seats I-III, so those seats take less for a mistake, drain more
   // slowly and give more back. From Seat IV the game is as hard as before.
   const early = () => !txMode && level <= 3;
-  function fallSpeed() { return Math.min(0.62, 0.25 * (1 + 0.085 * (speedLevel() - 1))) * H; }
-  function spawnGap() {
+  // The early seats run well below full speed so a newcomer has time to read each signal; the pace
+  // climbs to full by Seat VI. The speed switch puts every seat a little above full speed for
+  // players who want it, and pays more for it. Transmissions keep one pace so scores compare.
+  const EASY_PACE = [0.62, 0.66, 0.72, 0.8, 0.9];
+  function pace() {
+    if (txMode) return 0.75;
+    if (fast) return 1.15;
+    return level <= EASY_PACE.length ? EASY_PACE[level - 1] : 1;
+  }
+  function fallSpeed() { return Math.min(0.7, 0.25 * (1 + 0.085 * (speedLevel() - 1)) * pace()) * H; }
+  function spawnGap() { return spawnBeat() / pace(); }
+  function spawnBeat() {
     if (txMode && practising) return 2.4;
     if (guided && level === 1 && spawned <= 4) return 2.3; // one at a time while the gamble is being learned
     const base = Math.max(0.44, 1.18 - 0.075 * speedLevel());
@@ -1420,7 +1432,9 @@
     ui.compose.hidden = m !== 'compose';
     ui.collection.hidden = m !== 'collection';
     if (m !== 'collection' && m !== 'story') preview = '';
-    if (m === 'pause') ui.storyBtn.hidden = txMode;
+    if (m !== 'pause') asking = false;
+    if (m === 'pause') { ui.storyBtn.hidden = txMode; syncPause(); }
+    ui.speed.disabled = txMode;
     ui.endless.hidden = true;
     ui.endShare.hidden = true;
     if (m === 'title') {
@@ -1580,7 +1594,7 @@
     buzz(combo % 8 === 0 ? HAPTIC.streak : HAPTIC[needOf(t)]);
     // the gamble: answer early and safe, or let it come close for much more
     const close = near > 0.7;
-    const pts = Math.round((close ? 30 : 10 + 14 * near) * multiplier() * (t.mirror || t.cloak ? 1.5 : 1));
+    const pts = Math.round((close ? 30 : 10 + 14 * near) * multiplier() * (t.mirror || t.cloak ? 1.5 : 1) * (fast && !txMode ? 1.25 : 1));
     phrase.push(noteOf(el));
     if (phrase.length > 7) phrase.shift();
     if (close) {
@@ -2168,7 +2182,7 @@
       }
     }
 
-    if (playing) light -= ((dt * (1 + 0.08 * (speedLevel() - 1))) / 90) * (early() ? [0.45, 0.6, 0.8][level - 1] : 1);
+    if (playing) light -= ((dt * pace() * (1 + 0.08 * (speedLevel() - 1))) / 90) * (early() ? [0.45, 0.6, 0.8][level - 1] : 1);
     if (txMode) light = 1; // a transmission always plays to the end
     if (playing && light <= 0) { light = 0; gameOver(); }
     if (mode === 'interlude') {
@@ -2300,20 +2314,87 @@
     ctx.fill();
   }
 
+  // a lit ball: bright where the light lands, deep colour in the body, dark at the far edge
   function orbBody(x, y, r, rgb, alpha) {
+    const c = rgb.split(',').map(Number);
     glow(x, y, r * 2.4, rgb, 0.36 * alpha);
-    ctx.fillStyle = `rgba(6,10,18,${0.9 * alpha})`;
+    const g = ctx.createRadialGradient(x - r * 0.36, y - r * 0.42, r * 0.05, x, y, r);
+    g.addColorStop(0, `rgba(${tint(c, 1.75)},${alpha})`);
+    g.addColorStop(0.45, `rgba(${tint(c, 0.9)},${alpha})`);
+    g.addColorStop(1, `rgba(${tint(c, 0.22)},${alpha})`);
+    ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, TAU);
     ctx.fill();
-    ctx.strokeStyle = `rgba(${rgb},${alpha})`;
-    ctx.lineWidth = 2 * U;
+    ctx.strokeStyle = `rgba(${tint(c, 1.3)},${0.55 * alpha})`;
+    ctx.lineWidth = 1.2 * U;
     ctx.stroke();
   }
 
+  /* ---------- Signals as solids ----------
+     Each signal is a small turning solid, lit from above, so its kind reads from its shape as well
+     as its colour: Pulse a pyramid pointing up, Echo a pyramid pointing down, Flare a gem, Lock a
+     block. The solids are convex, so drawing the faces that look at the viewer is enough. */
+  const SOLIDS = (() => {
+    const pyramid = (s) => ({
+      v: [[0, -1.2 * s, 0], [-0.98, 0.72 * s, -0.98], [0.98, 0.72 * s, -0.98], [0.98, 0.72 * s, 0.98], [-0.98, 0.72 * s, 0.98]],
+      f: [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [1, 2, 3, 4]],
+    });
+    const gem = {
+      v: [[0, -1.28, 0], [0, 1.28, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]],
+      f: [[0, 2, 3], [0, 3, 4], [0, 4, 5], [0, 5, 2], [1, 2, 3], [1, 3, 4], [1, 4, 5], [1, 5, 2]],
+    };
+    const c = 0.8;
+    const block = {
+      v: [[-c, -c, -c], [c, -c, -c], [c, -c, c], [-c, -c, c], [-c, c, -c], [c, c, -c], [c, c, c], [-c, c, c]],
+      f: [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
+    };
+    return [pyramid(1), pyramid(-1), gem, block];
+  })();
+  const LIGHT = (() => { const l = [-0.42, -0.74, 0.52], n = Math.hypot(l[0], l[1], l[2]); return l.map((v) => v / n); })();
+  // a colour made brighter or darker; past 1 it leans toward white, like a highlight
+  function tint(c, k) {
+    if (k <= 1) return c.map((v) => Math.round(v * k)).join(',');
+    const w = Math.min(1, (k - 1) * 0.9);
+    return c.map((v) => Math.round(v + (255 - v) * w)).join(',');
+  }
+  function drawSolid(el, x, y, r, alpha, rgb, spin) {
+    const m = SOLIDS[el], c = (rgb || ELEMENTS[el].rgb).split(',').map(Number);
+    const a = spin == null ? time * (el === 3 ? 0.9 : 1.25) + x * 0.013 : spin;
+    const ca = Math.cos(a), sa = Math.sin(a), tilt = -0.5, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const p = m.v.map((v) => {
+      const x1 = v[0] * ca + v[2] * sa, z1 = -v[0] * sa + v[2] * ca;
+      const y2 = v[1] * ct - z1 * st, z2 = v[1] * st + z1 * ct;
+      const k = r * 0.92 * (1 + z2 * 0.1); // nearer corners loom a little larger
+      return [x1, y2, z2, x + x1 * k, y + y2 * k];
+    });
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1, 1.1 * U);
+    for (const f of m.f) {
+      const A = p[f[0]], B = p[f[1]], C = p[f[2]];
+      let nx = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]);
+      let ny = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]);
+      let nz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+      let mx = 0, my = 0, mz = 0;
+      for (const i of f) { mx += p[i][0]; my += p[i][1]; mz += p[i][2]; }
+      if (nx * mx + ny * my + nz * mz < 0) { nx = -nx; ny = -ny; nz = -nz; } // point the normal outward
+      if (nz <= 0) continue; // facing away
+      const n = Math.hypot(nx, ny, nz) || 1;
+      const lit = Math.max(0, (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / n);
+      ctx.beginPath();
+      ctx.moveTo(p[f[0]][3], p[f[0]][4]);
+      for (let i = 1; i < f.length; i++) ctx.lineTo(p[f[i]][3], p[f[i]][4]);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${tint(c, 0.34 + lit * 1.18)},${alpha})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${tint(c, 1.7)},${0.6 * alpha})`;
+      ctx.stroke();
+    }
+  }
+
   function drawOrb(el, x, y, r, alpha) {
-    orbBody(x, y, r, ELEMENTS[el].rgb, alpha);
-    drawIcon(el, x, y, r * 0.58, alpha);
+    glow(x, y, r * 2.5, ELEMENTS[el].rgb, 0.42 * alpha);
+    drawSolid(el, x, y, r, alpha);
   }
 
   function chevrons(x, y, dir, rgb, alpha) {
@@ -2367,8 +2448,12 @@
 
   function drawVoid(x, y, ph, barred) {
     const r = 27 * U;
-    glow(x, y, r * 2.8, '90,40,140', 0.5);
-    ctx.fillStyle = '#020104';
+    glow(x, y, r * 2.8, '110,40,170', 0.55);
+    const vg = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+    vg.addColorStop(0, '#3a1d5c');
+    vg.addColorStop(0.5, '#0d0518');
+    vg.addColorStop(1, '#020104');
+    ctx.fillStyle = vg;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, TAU);
     ctx.fill();
@@ -2399,7 +2484,8 @@
     const mine = t === aimed();
     const drag = mine && !t.shade ? clamp(dragY, -SWIPE_PX, SWIPE_PX) * 0.7 : 0;
     const x = targetX(t) + wob, y = t.y + jolt + drag;
-    const r = 27 * U;
+    // things grow as they come down the lane toward the seat
+    const r = 27 * U * lerp(0.74, 1.12, clamp((t.y - field.top) / (field.heartY - field.top), 0, 1));
     ctx.globalAlpha = fadeIn;
     if (t.bonus) {
       // a slowly turning golden screen
@@ -2460,6 +2546,19 @@
         drawOrb(t.seq[i], x, y - k * 46 * U - 4 * U, 16 * U, 0.85);
       }
       const el = t.seq[t.done];
+      if (t.seq.length - t.done === 1) {
+        // a streak of its own colour hangs in the air behind a falling signal
+        const tail = ctx.createLinearGradient(0, y - r * 3.6, 0, y);
+        tail.addColorStop(0, `rgba(${ELEMENTS[el].rgb},0)`);
+        tail.addColorStop(1, `rgba(${ELEMENTS[el].rgb},0.3)`);
+        ctx.fillStyle = tail;
+        ctx.beginPath();
+        ctx.moveTo(x - r * 0.62, y);
+        ctx.lineTo(x, y - r * 3.6);
+        ctx.lineTo(x + r * 0.62, y);
+        ctx.closePath();
+        ctx.fill();
+      }
       drawOrb(el, x, y, r, 1);
       if (t.mirror) {
         // no helpful chevrons: a split magenta frame says "do the opposite"
@@ -2478,8 +2577,8 @@
           // its reflection hangs below, pointing the way it really wants
           const back = el === 0 ? 1 : 0, ry2 = y + r * 2 + 20 * U;
           ctx.globalAlpha = fadeIn * (0.45 + 0.2 * Math.sin(time * 5));
-          orbBody(x, ry2, r * 0.78, '255,120,235', 0.8);
-          drawIcon(back, x, ry2, r * 0.45, 0.95);
+          glow(x, ry2, r * 1.8, '255,120,235', 0.3);
+          drawSolid(back, x, ry2, r * 0.74, 0.9, '255,120,235');
           ctx.globalAlpha = fadeIn;
         }
       } else {
@@ -3050,9 +3149,38 @@
     syncToggles();
   }
   function endHold() { holding = false; holdT = 0; }
+  function toggleFast() {
+    if (txMode) return; // a transmission is played at one pace by everyone
+    fast = !fast;
+    try { localStorage.setItem('atumaa.fast', fast ? '1' : '0'); } catch (e) { /* storage blocked */ }
+    track(fast ? 'speed/fast' : 'speed/normal');
+    if (mode === 'play') texts.push({ x: field.cx, y: H * 0.42, text: fast ? 'Fast · score +25%' : 'Normal speed', life: 1.5, rgb: '255,243,196', size: 20 });
+    syncToggles();
+  }
+  // starting over throws a run away, so it always asks first
+  function askRestart() {
+    if (mode === 'play') setMode('pause');
+    if (mode !== 'pause') return;
+    asking = true;
+    syncPause();
+  }
+  function syncPause() {
+    ui.pauseMenu.hidden = asking;
+    ui.restartAsk.hidden = !asking;
+    ui.pauseTitle.textContent = !asking ? 'Paused' : txMode ? 'Play this transmission again?' : 'Start again from Seat I?';
+    ui.restart2.textContent = txMode ? 'Start this transmission again' : 'Start over from Seat I';
+    ui.speed2.hidden = txMode;
+  }
+  function restartRun() {
+    track('restart');
+    asking = false;
+    last = performance.now();
+    startGame(txMode ? undefined : 1);
+  }
   function syncToggles() {
     ui.sound.classList.toggle('off', muted && musicOff);
-    ui.haptic.classList.toggle('off', !hapticsOn);
+    ui.speed.classList.toggle('on', fast);
+    ui.speed2.textContent = 'Speed: ' + (fast ? 'fast · score +25%' : 'normal');
     ui.sound2.textContent = 'Effects: ' + (muted ? 'off' : 'on');
     ui.music2.textContent = 'Music: ' + (musicOff ? 'off' : 'on');
     ui.haptic2.textContent = 'Vibration: ' + (hapticsOn ? 'on' : 'off');
@@ -3152,6 +3280,8 @@
     else if (k === 'p' || k === 'P' || k === 'Escape') togglePause();
     else if (k === 'm' || k === 'M') toggleSound();
     else if (k === 'v' || k === 'V') toggleHaptics();
+    else if (k === 'f' || k === 'F') toggleFast();
+    else if (k === 'r' || k === 'R') askRestart();
   });
   window.addEventListener('keyup', (e) => { if (e.key === 'Shift') { keyHold = false; endHold(); } });
   window.addEventListener('blur', () => { keyHold = false; endHold(); if (mode === 'play') setMode('pause'); });
@@ -3169,7 +3299,12 @@
   $('btn-pause').addEventListener('click', togglePause);
   ui.skip.addEventListener('click', startGame);
   ui.sound.addEventListener('click', toggleSound);
-  ui.haptic.addEventListener('click', () => { initHaptics(); toggleHaptics(); });
+  ui.speed.addEventListener('click', toggleFast);
+  ui.speed2.addEventListener('click', toggleFast);
+  ui.restartRun.addEventListener('click', askRestart);
+  ui.restart2.addEventListener('click', askRestart);
+  $('btn-restart-yes').addEventListener('click', restartRun);
+  $('btn-restart-no').addEventListener('click', togglePause);
   ui.sound2.addEventListener('click', toggleEffects);
   ui.music2.addEventListener('click', () => setMusic(musicOff));
   ui.haptic2.addEventListener('click', () => { initHaptics(); toggleHaptics(); });

@@ -40,7 +40,8 @@
     <div id="score">0</div>
     <div class="hud-buttons">
       <button id="btn-sound" type="button" aria-label="Toggle sound" title="Sound (M)">♪</button>
-      <button id="btn-haptic" type="button" aria-label="Toggle vibration" title="Vibration (V)">≋</button>
+      <button id="btn-speed" type="button" aria-label="Speed: normal or fast" title="Speed (F)">»</button>
+      <button id="btn-restart-run" type="button" aria-label="Start over" title="Start over (R)">↺</button>
       <button id="btn-pause" type="button" aria-label="Pause" title="Pause (P)">Ⅱ</button>
     </div>
   </div>
@@ -99,12 +100,21 @@
 
 <section id="screen-pause" class="screen" hidden>
   <div class="panel small">
-    <h2>Paused</h2>
-    <button id="btn-resume" class="primary" type="button">Resume</button>
-    <button id="btn-music2" class="secondary" type="button">Music: on</button>
-    <button id="btn-sound2" class="secondary" type="button">Effects: on</button>
-    <button id="btn-haptic2" class="secondary" type="button">Vibration: on</button>
-    <button id="btn-story" class="secondary" type="button">This seat's story</button>
+    <h2 id="pause-title">Paused</h2>
+    <div id="pause-menu">
+      <button id="btn-resume" class="primary" type="button">Resume</button>
+      <button id="btn-speed2" class="secondary" type="button">Speed: normal</button>
+      <button id="btn-music2" class="secondary" type="button">Music: on</button>
+      <button id="btn-sound2" class="secondary" type="button">Effects: on</button>
+      <button id="btn-haptic2" class="secondary" type="button">Vibration: on</button>
+      <button id="btn-story" class="secondary" type="button">This seat's story</button>
+      <button id="btn-restart2" class="secondary" type="button">Start over from Seat I</button>
+    </div>
+    <div id="restart-ask" hidden>
+      <p class="controls">This run's score will be lost.</p>
+      <button id="btn-restart-yes" class="primary" type="button">Yes, start over</button>
+      <button id="btn-restart-no" class="secondary" type="button">Keep playing</button>
+    </div>
   </div>
 </section>
 

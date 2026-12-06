@@ -179,7 +179,7 @@ to each track's key. The synthesised loop remains only as a fallback.
 - **Haptics:** every event has its own light vibration: touch, tap, swipe, each kind of hit, a
   wrong move, a missed signal, a streak, a seat cleared and the end of a run. Android browsers
   use the Vibration API. iOS Safari has no such API, so the game toggles a hidden switch control
-  to get the system tick (iOS 17.4 or later; single ticks only). Toggle with the ≋ button or V.
+  to get the system tick (iOS 17.4 or later; single ticks only). Toggle on the pause screen or with V.
 - **Sound:** all synthesised in the browser: a different hit per signal, wrong-move and miss
   sounds, a tally at the end of each seat and a counting score at the end of a run. Toggle with
   the ♪ button or M.
@@ -204,3 +204,14 @@ python3 -m http.server 8000
 - `story/` — one still per seat, taken from the film's episodes
 - `backend/` — the board server and how to deploy it (not served as part of the game)
 - `CNAME` — custom domain for GitHub Pages
+
+## Pace, speed switch and starting over
+
+- Seats I–V run below full speed (62%, 66%, 72%, 80%, 90%) so newcomers can read each signal;
+  from Seat VI the pace is full. `EASY_PACE` and `pace()` in `game.js` hold the numbers.
+- The » button in the top bar (or F, or the pause screen) switches to fast: every seat runs at
+  115% of full speed and each answer scores 25% more. The choice is remembered. Transmissions
+  ignore the switch and always run at one pace, so scores stay comparable.
+- The ↺ button (or R, or the pause screen) asks before starting the run again from Seat I.
+- Signals are drawn as small lit solids (`SOLIDS`, `drawSolid`): Pulse a pyramid pointing up,
+  Echo a pyramid pointing down, Flare a gem, Lock a block. They grow as they near the seat.
