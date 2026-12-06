@@ -50,7 +50,7 @@
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
   const TAU = Math.PI * 2;
   const FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
-  const SWIPE_PX = 24, TAP_PX = 12, TAP_MS = 300, DOUBLE_MS = 420, HOLD_S = 0.38;
+  const SWIPE_PX = 24, TAP_PX = 12, TAP_MS = 300, DOUBLE_MS = 420, HOLD_S = 0.38, CHAIN_WAIT = 0.7;
   const SWIPE_CONE = Math.tan((50 * Math.PI) / 180); // thumbs arc: accept up to 50 degrees off vertical
   const TOUCH = window.matchMedia && window.matchMedia('(hover: none)').matches;
 
@@ -1298,7 +1298,7 @@
     if (fast) return 1.15;
     return level <= EASY_PACE.length ? EASY_PACE[level - 1] : 1;
   }
-  function fallSpeed() { return Math.min(0.7, 0.25 * (1 + 0.085 * (speedLevel() - 1)) * pace()) * H; }
+  function fallSpeed() { return Math.min(fast && !txMode ? 0.7 : 0.62, 0.25 * (1 + 0.085 * (speedLevel() - 1)) * pace()) * H; }
   function spawnGap() { return spawnBeat() / pace(); }
   function spawnBeat() {
     if (txMode && practising) return 2.4;
@@ -1634,6 +1634,7 @@
     texts.push({ x: x + 50 * U, y: y - 8 * U, text: '+' + pts + (close ? ' close' : ''), life: 0.9, rgb: close ? '230,196,106' : '255,243,196', size: close ? 21 : 18 });
     if (combo % 8 === 0) texts.push({ x: field.cx, y: H * 0.42, text: 'Streak ' + combo + '  ×' + multiplier(), life: 1.3, rgb, size: 26 });
     t.done++;
+    t.at = time; // when its last part was answered, for the wait at the seat
     t.cloak = false;
     if (t.done >= t.seq.length) {
       targets.splice(targets.indexOf(t), 1);
@@ -2137,6 +2138,15 @@
       if (t.shade) t.ph += dt * 3;
       t.wob = Math.max(0, t.wob - dt);
       if (playing && t.y >= field.heartY - 30 * U) {
+        // a Lock that is already being held waits at the seat until the hold lands or the thumb lets go.
+        // Without this, a chain that ends in a Lock cannot be finished by anyone who waited for the glow.
+        // In the same way a bound chain that is being worked through waits a moment for its next part.
+        const held = holding && holdT > 0 && needOf(t) === 'hold' && t === aimed();
+        const midChain = t.done > 0 && time - t.at < CHAIN_WAIT;
+        if (!t.shade && !t.bonus && !t.practice && (held || midChain)) {
+          t.y = field.heartY - 30 * U;
+          continue;
+        }
         targets.splice(i, 1);
         if (t.practice) {
           const ok = t.shade && !t.touched;
