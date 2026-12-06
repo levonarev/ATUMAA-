@@ -215,3 +215,7 @@ python3 -m http.server 8000
 - The ↺ button (or R, or the pause screen) asks before starting the run again from Seat I.
 - Signals are drawn as small lit solids (`SOLIDS`, `drawSolid`): Pulse a pyramid pointing up,
   Echo a pyramid pointing down, Flare a gem, Lock a block. They grow as they near the seat.
+- Waiting at the seat: a Lock that is already being held stays at the seat until the hold lands or
+  the thumb lifts, and a bound chain that is being worked through waits up to `CHAIN_WAIT` (0.7 s)
+  after each answered part. Without this, a chain containing a Lock could not be finished by
+  a player who waited for the glow before starting it.
