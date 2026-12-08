@@ -68,7 +68,7 @@
     bestTitle: $('best-title'), bestOver: $('best-over'),
     sound: $('btn-sound'),
     // send a signal
-    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'),
+    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
     glyphTitle: $('glyph-title'), glyphCompose: $('glyph-compose'), glyphOver: $('glyph-over'),
     tapPad: $('tap-pad'), composeHint: $('compose-hint'), composeCount: $('compose-count'),
     playSignal: $('btn-play-signal'), redo: $('btn-redo'),
@@ -524,11 +524,16 @@
     marionettes: { src: 'music/marionettes.mp3', tonic: 493.88, trim: 0.89 },   // B
     curtains: { src: 'music/curtains.mp3', tonic: 440.0, trim: 0.61 },          // A
     afterwords: { src: 'music/afterwords.mp3', tonic: 392.0, trim: 1.0 },       // G
+    blue: { src: 'music/blue.mp3', tonic: 440.0, trim: 0.64 },                  // A
+    snow: { src: 'music/snow.mp3', tonic: 440.0, trim: 0.63 },                  // A
+    tothefuture: { src: 'music/tothefuture.mp3', tonic: 392.0, trim: 0.76 },    // G
+    projectla: { src: 'music/projectla.mp3', tonic: 329.63, trim: 0.71 },       // E
+    scarletrose: { src: 'music/scarletrose.mp3', tonic: 466.16, trim: 1.0 },    // B flat
   };
-  const ORDER = ['prelude', 'marionettes', 'curtains', 'afterwords'];
+  const ORDER = ['prelude', 'blue', 'marionettes', 'snow', 'curtains', 'afterwords', 'tothefuture', 'projectla', 'scarletrose'];
   const MUSIC_LEVEL = 0.3; // kept well under the game's own sounds
   // the track that suits each stretch of the story
-  const trackFor = (seat) => (seat <= 3 ? 'prelude' : seat <= 6 ? 'marionettes' : seat === 7 ? 'curtains' : 'afterwords');
+  const trackFor = (seat) => ['prelude', 'prelude', 'blue', 'marionettes', 'marionettes', 'snow', 'curtains', 'afterwords', 'tothefuture', 'projectla'][clamp(seat, 1, 10) - 1];
   let songPlayed = new Set();
   // tonic, second, fourth and fifth: notes that fit a major or a minor key alike
   const DEGREES = [1, 1.1225, 1.3348, 1.4983];
@@ -565,7 +570,7 @@
     if (!song || !songName || (!songPlayed.size && song.currentTime < 3)) songWant = name;
   }
   // When a track ends, play one that has not been heard yet: the one that suits the current
-  // seat if possible, otherwise the next in order. Only when all four have played does the
+  // seat if possible, otherwise the next in order. Only when every track has played does the
   // list start again, and never with the track that just finished.
   function nextSong() {
     if (mode === 'collection') { preview = ''; renderCollection(); return; } // a track played from the collection just stops
@@ -968,6 +973,30 @@
     return n;
   }
   const days = (n) => n + ' day' + (n === 1 ? '' : 's');
+  // The last seven days as a row of marks: lit for a transmission answered, hollow for one missed.
+  // A missed day can still be played from here; it does not mend the streak, but it fills the row.
+  const answeredDay = (d) => { try { return localStorage.getItem('atumaa.daily.' + d) !== null; } catch (e) { return false; } };
+  function renderWeek(box) {
+    box.textContent = '';
+    const list = [];
+    for (let i = 0, d = today(); i < 7; i++, d = dayBefore(d)) list.unshift(d);
+    let missed = 0;
+    for (const d of list) {
+      const done = answeredDay(d), isToday = d === today(), b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day' + (done ? ' done' : '') + (isToday ? ' today' : '');
+      b.textContent = 'SMTWTFS'[new Date(d + 'T00:00:00Z').getUTCDay()];
+      b.title = (isToday ? 'Today' : d) + (done ? ': answered' : isToday ? ': waiting' : ': missed, tap to play it');
+      b.setAttribute('aria-label', b.title);
+      if (done) b.disabled = true;
+      else { if (!isToday) missed++; b.addEventListener('click', () => { track(isToday ? 'week/today' : 'week/missed'); initHaptics(); signal = dailySignal(d); startGame(); }); }
+      box.appendChild(b);
+    }
+    const note = document.createElement('p');
+    note.className = 'week-note';
+    note.textContent = missed ? 'Tap an empty day to answer the transmission you missed' : 'Seven days of transmissions';
+    box.appendChild(note);
+  }
 
   function cleanName(v) { return String(v || '').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12); }
   function renderBoard(data) {
@@ -1003,7 +1032,7 @@
   }
 
   /* ---------- Progress kept between runs ---------- */
-  const TRACK_NAMES = { prelude: 'Prelude', marionettes: 'Dance of Marionettes', curtains: 'The Curtains', afterwords: 'After Words' };
+  const TRACK_NAMES = { prelude: 'Prelude', marionettes: 'Dance of Marionettes', curtains: 'The Curtains', afterwords: 'After Words', blue: 'The Blue', snow: 'Snow', tothefuture: 'To the Future', projectla: 'Project LA', scarletrose: 'The Scarlet Rose' };
   let far = 1, preview = '', storyReturn = '';
   const heard = new Set(), runNew = { stills: 0, tracks: [] };
   try {
@@ -1086,7 +1115,36 @@
     if (line) ctx.fillText(line, x, y);
     return y + lineH;
   }
-  function drawStory() {
+  // The first card a new player ever sees doubles as a sound check: a heartbeat plays under it
+  // and a line asks for sound, because most people arrive from a feed with the phone on silent.
+  let beatT = 0.6;
+  const firstCard = () => mode === 'story' && storyN === 1 && !played && !storyReturn && !txMode;
+  function soundCheck(dt) {
+    if (!firstCard()) return;
+    beatT -= dt;
+    if (beatT > 0) return;
+    beatT = 1.05;
+    tone(62, 0.16, 'sine', 0.26);
+    tone(54, 0.22, 'sine', 0.2, 0.2);
+  }
+  function drawSoundCue() {
+    if (!firstCard()) return;
+    const beat = 1 - clamp(beatT / 1.05, 0, 1), a = clamp((storyT - 0.4) * 2, 0, 1);
+    const x = W / 2, y = 46 * U + (W > H * 1.15 ? 0 : 6 * U);
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = a * (0.65 + 0.35 * Math.max(0, 1 - beat * 3));
+    ctx.fillStyle = 'rgb(230,196,106)';
+    ctx.font = `700 ${Math.round(13 * U)}px ${FONT}`;
+    ctx.fillText(muted || musicOff ? 'SOUND IS OFF  ·  TURN IT ON FOR THE SIGNAL' : '♪  SOUND ON  ·  YOU SHOULD HEAR A HEARTBEAT', x, y);
+    ctx.strokeStyle = `rgba(230,196,106,${a * Math.max(0, 0.7 - beat)})`;
+    ctx.lineWidth = 2 * U;
+    ctx.beginPath();
+    ctx.arc(x, y - 4 * U, (150 + beat * 60) * U, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  function drawStory() { drawStoryCard(); drawSoundCue(); }
+  function drawStoryCard() {
     const w = WORLDS[storyN - 1], im = storyImg[storyN], t = storyT;
     ctx.fillStyle = '#020204';
     ctx.fillRect(0, 0, W, H);
@@ -1440,6 +1498,11 @@
     if (m === 'title') {
       const fresh = !played, run = liveStreak();
       ui.daily.hidden = fresh;
+      ui.week.hidden = fresh || !!signal;
+      if (!ui.week.hidden) renderWeek(ui.week);
+      // someone who followed a friend's link sees only that challenge until it is played
+      ui.title.classList.toggle('arrival', !!signal);
+      ui.menuBtn.hidden = !signal;
       ui.daily.textContent = "Today's transmission" + (run ? ' · streak ' + days(run) : '');
       // a returning player picks up at the furthest seat they have reached
       const resume = !signal && !urlSeat && far > 1;
@@ -1597,13 +1660,24 @@
     const pts = Math.round((close ? 30 : 10 + 14 * near) * multiplier() * (t.mirror || t.cloak ? 1.5 : 1) * (fast && !txMode ? 1.25 : 1));
     phrase.push(noteOf(el));
     if (phrase.length > 7) phrase.shift();
+    // How deep the answer landed: faint far up the lane, clear in the middle, resonant in the glow.
+    // Each has its own colour, its own rings and one more layer of the chime, so the player can
+    // tell which they got without reading the number.
+    const depth = close ? 2 : near >= 0.4 ? 1 : 0;
     if (close) {
-      // the seat sends a gold wave back up the lane, and the note gains a fifth
+      // the seat sends a gold wave back up the lane, and the note gains a fifth and an octave
       rings.push({ x: field.cx, y: field.heartY, r: 20, max: (field.heartY - field.top) * 1.05, life: 0.6, rgb: '230,196,106' });
+      rings.push({ x, y, r: 30 * U, max: 96 * U, life: 0.55, rgb: '230,196,106' });
+      rings.push({ x, y, r: 18 * U, max: 64 * U, life: 0.42, rgb: '255,243,196' });
       heartPulse = 1;
       tone(noteOf(el) * 1.4983, 0.32, 'sine', 0.07, 0.03);
+      tone(noteOf(el) * 2, 0.42, 'sine', 0.04, 0.07);
     } else {
-      rings.push({ x: field.cx, y: field.heartY, r: 14, max: 44 * U, life: 0.3, rgb: world().accent });
+      if (depth === 1) {
+        rings.push({ x: field.cx, y: field.heartY, r: 14, max: 58 * U, life: 0.34, rgb: world().accent });
+        rings.push({ x, y, r: 24 * U, max: 62 * U, life: 0.38, rgb: '255,243,196' });
+        tone(noteOf(el) * 2, 0.22, 'sine', 0.032, 0.03);
+      } else rings.push({ x, y, r: 22 * U, max: 40 * U, life: 0.26, rgb: '150,190,255' });
       if (t.wait) texts.push({ x: field.cx, y: H * 0.46, text: 'Early. Next time wait for the glow', life: 1.6, rgb: '230,196,106', size: 17 });
     }
     score += pts;
@@ -1631,7 +1705,7 @@
       burst(x, y, rgb, 14, 90);
     }
     burst(x, y, rgb, 8, 160);
-    texts.push({ x: x + 50 * U, y: y - 8 * U, text: '+' + pts + (close ? ' close' : ''), life: 0.9, rgb: close ? '230,196,106' : '255,243,196', size: close ? 21 : 18 });
+    texts.push({ x: x + 50 * U, y: y - 8 * U, text: '+' + pts + [' faint', ' clear', ' resonant'][depth], life: 0.9, rgb: ['150,190,255', '255,243,196', '230,196,106'][depth], size: [16, 18, 21][depth] });
     if (combo % 8 === 0) texts.push({ x: field.cx, y: H * 0.42, text: 'Streak ' + combo + '  ×' + multiplier(), life: 1.3, rgb, size: 26 });
     t.done++;
     t.at = time; // when its last part was answered, for the wait at the seat
@@ -2027,6 +2101,7 @@
     ui.finalStats.innerHTML = rows.map((r) => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join('');
     buildCard();
     played = true;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* not offered here */ }
     try { localStorage.setItem('atumaa.played', '1'); } catch (e) { /* storage blocked */ }
     ui.daily2.hidden = !!(signal && signal.daily === today());
     ui.bestOver.textContent = !counts ? '' : overBest ? 'New best!' : 'Best ' + best.toLocaleString();
@@ -2087,6 +2162,8 @@
     const isToday = !!(sig && sig.daily === today());
     ui.streak.hidden = !isToday;
     if (isToday) ui.streak.textContent = 'Daily streak: ' + days(bumpStreak());
+    ui.weekOver.hidden = !(signal && signal.daily);
+    if (!ui.weekOver.hidden) renderWeek(ui.weekOver);
     ui.board.hidden = !(isToday && BOARD_URL);
     if (isToday && BOARD_URL) {
       ui.post.disabled = false;
@@ -2245,13 +2322,10 @@
   const HINTS = TOUCH
     ? ['Pulse: swipe up', 'Echo: swipe down', 'Flare: double-tap', 'Lock: press and hold']
     : ['Pulse: swipe up, scroll, or press ↑', 'Echo: swipe down, scroll back, or press ↓', 'Flare: double-click or press Space', 'Lock: hold the mouse button or Shift'];
-  let lastHint = '', lastPips = '', lastClock = '';
+  let lastHint = '', lastPips = '';
   function updateHud() {
     ui.score.textContent = score.toLocaleString();
     ui.light.style.width = (light * 100).toFixed(1) + '%';
-    const secs = Math.ceil(clamp(light, 0, 1) * 321);
-    const clock = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
-    if (clock !== lastClock) { lastClock = clock; ui.clock.textContent = clock; }
     ui.light.classList.toggle('low', light < 0.25 && mode === 'play');
     const pips = 'Signal ' + Math.min(cleared + 1, goal) + ' of ' + goal;
     if (pips !== lastPips) { lastPips = pips; ui.pips.textContent = pips; }
@@ -3113,7 +3187,7 @@
     if (mode === 'play' || mode === 'interlude') { if (hitStop > 0) hitStop -= dt; else update(dt); music(); }
     else if (mode === 'bonus') updateBonus(dt);
     else if (mode === 'act') updateAct(dt);
-    else if (mode === 'story') { time += dt; storyT += dt; if (!storyHeld && storyT > (storyN > 7 ? 4.5 : 7)) endStory(); } // shorter once the ending has been seen
+    else if (mode === 'story') { time += dt; storyT += dt; soundCheck(dt); if (!storyHeld && storyT > (storyN > 7 ? 4.5 : 7)) endStory(); } // shorter once the ending has been seen
     else if (mode === 'ending') { time += dt; endT += dt; scrollY += H * 0.04 * dt; if (endT > (endKind === 'shore' ? 6.4 : 8.2) && ui.endless.hidden) { ui.endless.hidden = false; ui.endShare.hidden = false; } }
     else if (mode === 'intro') {
       time += dt;
@@ -3304,6 +3378,7 @@
   ui.fromOne.addEventListener('click', () => { track('next/start-from-one'); signal = null; startGame(1); });
   ui.retry.addEventListener('click', retrySeat);
   $('btn-how').addEventListener('click', startIntro);
+  ui.menuBtn.addEventListener('click', () => { signal = null; ui.glyphTitle.hidden = true; ui.premise.textContent = 'Six heard the signal. The seventh seat is yours.'; setMode('title'); });
   $('btn-again').addEventListener('click', () => { track(txMode ? 'next/rematch' : 'next/play-seat-again'); startGame(txMode ? undefined : level); });
   $('btn-resume').addEventListener('click', togglePause);
   $('btn-pause').addEventListener('click', togglePause);
@@ -3364,7 +3439,7 @@
   function showWaitingSignal() {
     ui.glyphTitle.hidden = false;
     drawGlyph(ui.glyphTitle, signal);
-    ui.premise.textContent = signal.theirs ? 'A friend answered ' + signal.theirs.r + ' of ' + TX_N + '. Same signals, same timing. Your turn.'
+    ui.premise.textContent = signal.theirs ? 'Beat a friend’s signal: ' + signal.theirs.p.toLocaleString() + ' points, ' + signal.theirs.r + ' of ' + TX_N + ' answered. Same signals, same timing.'
       : signal.daily ? dayLabel(signal.daily) + ' is waiting: ' + TX_N + ' signals, the same for everyone. Answer it.'
       : 'Someone tapped this signal for you. ' + TX_N + ' signals in their rhythm. Answer it.';
     ui.start.textContent = 'Answer it';

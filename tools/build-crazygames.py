@@ -5,7 +5,7 @@ Same game.js and style.css as atumaa.com. Only the page differs: it loads the Cr
 sets the portal flag, and drops everything that points outside the portal (link-preview tags,
 the web manifest, the analytics script and its notice). Run from the repository root.
 """
-import os, re, shutil, zipfile
+import os, re, shutil, subprocess, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'build', 'crazygames')
@@ -41,8 +41,12 @@ os.makedirs(OUT)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 for f in ['style.css', 'game.js', 'favicon.svg']:
     shutil.copy(os.path.join(ROOT, f), OUT)
-for d in ['story', 'music']:
-    shutil.copytree(os.path.join(ROOT, d), os.path.join(OUT, d))
+shutil.copytree(os.path.join(ROOT, 'story'), os.path.join(OUT, 'story'))
+# nine tracks at the site's bitrate would pass the 20 MB mark, so the portal copy is encoded lighter
+os.makedirs(os.path.join(OUT, 'music'))
+for f in sorted(os.listdir(os.path.join(ROOT, 'music'))):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', os.path.join(ROOT, 'music', f), '-map_metadata', '-1',
+                    '-c:a', 'libmp3lame', '-b:a', '80k', '-ar', '44100', os.path.join(OUT, 'music', f)], check=True)
 
 files, total = 0, 0
 with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_DEFLATED) as z:
