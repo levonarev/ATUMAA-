@@ -169,7 +169,7 @@ Music by Project LA, in `music/`: *Prelude*, *Dance of Marionettes*, *The Curtai
 *After Words*. A run starts with the track that suits its seat (Prelude for Seats I–III,
 Dance of Marionettes for IV–VI, The Curtains for VII, After Words for VIII–X). Tracks are
 never looped: when one ends, the next unheard one begins, preferring the one that suits the
-current seat, and the list only starts again after all four have played. The music is kept
+current seat, and the list only starts again after all nine have played. The music is kept
 quiet (`MUSIC_LEVEL`), evened out between recordings (`trim`), and drops further while a Gap
 leads, during the timing acts and on the end screen. The sounds the player makes are tuned
 to each track's key. The synthesised loop remains only as a fallback.
@@ -219,3 +219,19 @@ python3 -m http.server 8000
   the thumb lifts, and a bound chain that is being worked through waits up to `CHAIN_WAIT` (0.7 s)
   after each answered part. Without this, a chain containing a Lock could not be finished by
   a player who waited for the glow before starting it.
+
+## Expert review pass
+
+- **Nine tracks.** Five more Project LA pieces (The Blue, Snow, To the Future, Project LA, The Scarlet
+  Rose) join the playlist and the collection. Each has a measured `trim` (loudness matched on its
+  loud passages) and `tonic` (the key the game's own sounds are tuned to) in `TRACKS`.
+  The portal build re-encodes the music at 80 kbps to stay under 20 MB.
+- **Three depths of timing.** An answer is faint, clear or resonant by how far down the lane it
+  landed; each has its own colour, rings and chime layer. Scoring is unchanged.
+- **Sound check.** The first story card a new player sees plays a heartbeat and asks for sound.
+- **Arriving from a link.** A shared signal opens on that challenge alone, with the score to beat;
+  "Main menu" leaves it.
+- **Seven days.** The title and the daily result show the last seven days of transmissions;
+  a missed day can be tapped and played (it does not mend the streak).
+- The countdown digits beside the Signal meter are gone: they read as a track length.
+- The browser is asked to keep saved progress (`navigator.storage.persist`).
