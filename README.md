@@ -235,3 +235,14 @@ python3 -m http.server 8000
   a missed day can be tapped and played (it does not mend the streak).
 - The countdown digits beside the Signal meter are gone: they read as a track length.
 - The browser is asked to keep saved progress (`navigator.storage.persist`).
+
+## Second review pass
+
+- **One outcome per silence.** A Gap that is touched costs once, however many times it is touched, and passes as "Silence broken" with no points, streak or answered count.
+- **The first card is playable.** A new player's first story card carries a Pulse; swiping it up (or scrolling, or ↑/W) starts the seat with the first lesson already done. A plain tap still continues with the whole lesson.
+- **Invited friends** warm up with two moves and at most one retry instead of four, then their friend's rhythm starts. The sender's long and short gaps are spread wider in play (`0.62 + 0.76 × norm`). After a friend's signal, "Send a rhythm back" is the main button.
+- **Mistakes say what was wanted** ("It wanted a swipe down"). Resonant answers light the landmark and play a short reply.
+- **Collection** leads with the latest track found; locked tracks say which seat they wait in.
+- **Daily** transmissions are numbered from 1 November 2026 (`dayNumber`). The seven-day row on the title sits behind "This week".
+- **Counting** separates `first-move` from `first-answer`, and shares into asked / done / cancelled / copied; `challenge/completed`, `reply/compose`, `reply/sent`.
+- Devices set to reduce motion get no screen shake or scroll kick.
