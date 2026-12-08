@@ -68,7 +68,7 @@
     bestTitle: $('best-title'), bestOver: $('best-over'),
     sound: $('btn-sound'),
     // send a signal
-    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
+    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), composeBtn: $('btn-compose'), weekBtn: $('btn-week'), latest: $('btn-latest'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
     glyphTitle: $('glyph-title'), glyphCompose: $('glyph-compose'), glyphOver: $('glyph-over'),
     tapPad: $('tap-pad'), composeHint: $('compose-hint'), composeCount: $('compose-count'),
     playSignal: $('btn-play-signal'), redo: $('btn-redo'),
@@ -649,7 +649,9 @@
   // Android browsers vibrate directly. iOS Safari has no vibration API, so there a hidden
   // switch control is toggled, which makes the phone give its small system tick.
   const canVibrate = typeof navigator.vibrate === 'function';
-  let hapticsOn = true, iosSwitch = null;
+  let hapticsOn = true, iosSwitch = null, bloom = 0;
+  let CALM = false;
+  try { CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* older browsers */ }
   let fast = false, asking = false; // the speed switch; the 'start over?' question on the pause screen
   try { fast = localStorage.getItem('atumaa.fast') === '1'; } catch (e) { /* storage blocked */ }
   try { hapticsOn = localStorage.getItem('atumaa.haptics') !== 'off'; } catch (e) { /* storage blocked */ }
@@ -820,7 +822,9 @@
     sig.daily = d;
     return sig;
   }
-  function dayLabel(d) { return d === today() ? "Today's transmission" : 'The transmission of ' + d; }
+  // every day's transmission has a number, counted from the first one, so friends can name it
+  function dayNumber(d) { return Math.round((Date.parse((d || today()) + 'T00:00:00Z') - Date.UTC(2026, 10, 1)) / 864e5) + 1; }
+  function dayLabel(d) { return d === today() ? "Today's transmission, No. " + dayNumber(d) : 'Transmission No. ' + dayNumber(d); }
   // the day turns over at 00:00 UTC for everyone; show that moment on the player's own clock
   function resetTime() {
     const n = new Date();
@@ -927,14 +931,15 @@
     if (!draft) return;
     const url = linkFor({ s: draft.code });
     const text = 'I made a signal for you. Can you answer it?';
-    track('signal/sent');
+    const kind = replyTo ? 'reply' : 'signal';
+    track(kind + '/share-asked');
     const note = (msg) => { ui.composeNote.textContent = msg; };
     const copy = () => {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => note('Copied. Paste it to a friend.'), () => note(text + (url ? ' ' + url : '')));
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => { track(kind + '/copied'); note('Copied. Paste it to a friend.'); }, () => note(text + (url ? ' ' + url : '')));
       else note(text + (url ? ' ' + url : ''));
     };
     if (!navigator.share) { copy(); return; }
-    navigator.share({ title: 'Atumaa — The Seventh Seat', text, ...(url ? { url } : {}) }).catch((err) => { if (!err || err.name !== 'AbortError') copy(); });
+    navigator.share({ title: 'Atumaa — The Seventh Seat', text, ...(url ? { url } : {}) }).then(() => track(kind + '/sent'), (err) => { if (err && err.name === 'AbortError') track(kind + '/share-cancelled'); else copy(); });
   }
 
   function playDraft() {
@@ -976,6 +981,7 @@
   // The last seven days as a row of marks: lit for a transmission answered, hollow for one missed.
   // A missed day can still be played from here; it does not mend the streak, but it fills the row.
   const answeredDay = (d) => { try { return localStorage.getItem('atumaa.daily.' + d) !== null; } catch (e) { return false; } };
+  function weekCount() { let n = 0; for (let i = 0, d = today(); i < 7; i++, d = dayBefore(d)) if (dailyBest(d)) n++; return n; }
   function renderWeek(box) {
     box.textContent = '';
     const list = [];
@@ -1066,17 +1072,25 @@
       if (open) b.addEventListener('click', () => { loadStill(n); storyReturn = 'collection'; preview = ''; beginStory(n, true); });
       ui.stills.appendChild(b);
     });
+    const latest = [...heard].pop();
+    ui.latest.hidden = !latest;
+    if (latest) {
+      ui.latest.textContent = (preview === latest ? '■  ' : '▶  ') + 'Latest find: ' + TRACK_NAMES[latest];
+      ui.latest.className = 'primary' + (preview === latest ? ' on' : '');
+    }
     ui.tracklist.textContent = '';
     ORDER.forEach((name) => {
+      const at = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((n) => trackFor(n) === name);
       const open = heard.has(name), b = document.createElement('button');
       b.type = 'button';
       b.className = 'secondary track' + (preview === name ? ' on' : '');
       b.disabled = !open;
-      b.textContent = open ? (preview === name ? '■  ' : '▶  ') + TRACK_NAMES[name] : 'Not heard yet';
-      if (open) b.addEventListener('click', () => { initAudio(); preview = preview === name ? '' : name; if (preview) songWant = preview; renderCollection(); });
+      b.textContent = open ? (preview === name ? '■  ' : '▶  ') + TRACK_NAMES[name] : at ? 'Waiting in Seat ' + ROMAN[at - 1] : 'Keep playing to hear it';
+      if (open) b.addEventListener('click', () => playPreview(name));
       ui.tracklist.appendChild(b);
     });
   }
+  function playPreview(name) { initAudio(); preview = preview === name ? '' : name; if (preview) songWant = preview; renderCollection(); }
   function openCollection() { track('collection/open'); initAudio(); preview = ''; renderCollection(); setMode('collection'); }
 
   /* ---------- Story ---------- */
@@ -1143,7 +1157,40 @@
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  function drawStory() { drawStoryCard(); drawSoundCue(); }
+  // The first Pulse of the game hangs over the first picture. Swiping it up answers it and starts
+  // the seat one lesson in; a plain tap still goes on, with the whole lesson ahead.
+  let storyPtr = null;
+  const pulseAt = () => (W > H * 1.15 ? [W * 0.72, H * 0.5] : [W / 2, H * 0.4]);
+  function drawFirstPulse() {
+    if (!firstCard() || storyT < 1) return;
+    const [x, y0] = pulseAt(), a = clamp((storyT - 1) * 1.6, 0, 1), y = y0 + Math.sin(time * 2.2) * 6 * U + (storyPtr ? clamp(storyPtr.dy, -SWIPE_PX, 0) : 0);
+    ctx.save();
+    ctx.globalAlpha = a;
+    drawOrb(0, x, y, 30 * U, 1);
+    chevrons(x, y - 44 * U, -1, ELEMENTS[0].rgb, 1);
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1.5 * U;
+    ctx.beginPath();
+    ctx.arc(x, y, 36 * U, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function wakeBySwipe() {
+    if (!firstCard() || storyT < 0.5) return false;
+    const [x, y] = pulseAt();
+    endStory();
+    if (mode !== 'play') return false;
+    track('first-card/swiped', true);
+    // the swipe was the first lesson, so the seat opens on the second: wait for the glow
+    if (guided) { spawned = 1; spawnTimer = 0.7; }
+    sfx.hit(0, 0);
+    buzz(HAPTIC.tap);
+    burst(x, y, ELEMENTS[0].rgb, 26, 300);
+    rings.push({ x, y, r: 30 * U, max: 120 * U, life: 0.6, rgb: '230,196,106' });
+    ghosts.push({ el: 0, x, y, vx: 0, vy: -1500 * U, life: 0.5, max: 0.5, r: 30 * U });
+    return true;
+  }
+  function drawStory() { drawStoryCard(); drawSoundCue(); drawFirstPulse(); }
   function drawStoryCard() {
     const w = WORLDS[storyN - 1], im = storyImg[storyN], t = storyT;
     ctx.fillStyle = '#020204';
@@ -1182,7 +1229,7 @@
       ctx.globalAlpha = clamp((t - 1.6) * 2, 0, 1) * 0.7;
       ctx.fillStyle = '#fff';
       ctx.font = `600 ${Math.round(12 * U)}px ${FONT}`;
-      ctx.fillText(storyN === 1 && !storyHeld ? 'CLICK OR PRESS SPACE TO ANSWER IT' : 'CLICK OR PRESS SPACE', x, y + 18 * U);
+      ctx.fillText(firstCard() ? 'SWIPE IT UP, SCROLL OR PRESS ↑ TO ANSWER' : storyN === 1 && !storyHeld ? 'CLICK OR PRESS SPACE TO ANSWER IT' : 'CLICK OR PRESS SPACE', x, y + 18 * U);
       ctx.globalAlpha = 1;
       return;
     }
@@ -1211,10 +1258,11 @@
     ctx.fillStyle = '#fff';
     ctx.font = `600 ${Math.round(11.5 * U)}px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(storyN === 1 && !storyHeld ? (TOUCH ? 'TOUCH TO ANSWER IT' : 'CLICK OR PRESS SPACE TO ANSWER IT') : TOUCH ? 'TAP TO GO ON' : 'CLICK OR PRESS SPACE', field.cx, H - 26 * U);
+    ctx.fillText(firstCard() ? (TOUCH ? 'SWIPE IT UP TO ANSWER' : 'SWIPE IT UP, SCROLL OR PRESS ↑ TO ANSWER') : storyN === 1 && !storyHeld ? (TOUCH ? 'TOUCH TO ANSWER IT' : 'CLICK OR PRESS SPACE TO ANSWER IT') : TOUCH ? 'TAP TO GO ON' : 'CLICK OR PRESS SPACE', field.cx, H - 26 * U);
     ctx.globalAlpha = 1;
   }
 
+  let practiceRetry = 0, replyTo = false;
   let practiceQ = [], practising = false, jumped = false, seatSpawned = 0, endKind = 'seat';
   let fails = {};
   let urlSeat = 0; // ?seat=N, for trying a seat directly
@@ -1309,20 +1357,21 @@
   }
 
   function shareSignal() {
-    track(txMode ? 'share/challenge' : 'share/run');
+    const kind = txMode ? 'share/challenge' : 'share/run';
+    track(kind + '-asked');
     const url = signal ? signalUrl(signal, score) : linkFor({});
     const lead = !signal ? '' : signal.daily ? dayLabel(signal.daily) + '. ' : signal.mine ? 'I sent you a signal. Answer it. ' : 'I answered this signal. Your turn. ';
     const text = txMode ? resultLine() : lead + resultLine();
     const note = (msg) => { ui.shareNote.textContent = msg; };
     const copy = () => {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => note('Copied. Paste it to a friend.'), () => note(text + (url ? ' ' + url : '')));
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => { track(kind + '-copied'); note('Copied. Paste it to a friend.'); }, () => note(text + (url ? ' ' + url : '')));
       else note(text + (url ? ' ' + url : ''));
     };
     if (!navigator.share) { copy(); return; }
     let withCard = false;
     try { withCard = !!(cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })); } catch (e) { withCard = false; }
     navigator.share(withCard ? { files: [cardFile], text: text + (url ? ' ' + url : '') } : { title: 'Atumaa — The Seventh Seat', text, ...(url ? { url } : {}) })
-      .catch((err) => { if (!err || err.name !== 'AbortError') copy(); }); // closing the sheet is not a failure
+      .then(() => track(kind + '-done'), (err) => { if (err && err.name === 'AbortError') track(kind + '-cancelled'); else copy(); }); // closing the sheet is not a failure
   }
 
   // From Seat VIII the signals come down separate lanes and a move only counts in the lane it
@@ -1363,7 +1412,7 @@
     if (guided && level === 1 && spawned <= 4) return 2.3; // one at a time while the gamble is being learned
     const base = Math.max(0.44, 1.18 - 0.075 * speedLevel());
     // a shared signal falls in the rhythm it was tapped in
-    if (signal) return base * (0.78 + 0.44 * signal.norm[sigStep++ % signal.norm.length]);
+    if (signal) return base * (0.62 + 0.76 * signal.norm[sigStep++ % signal.norm.length]);
     return base * rand(0.82, 1.2);
   }
   function multiplier() { return Math.min(6, 1 + Math.floor(combo / 8)); }
@@ -1414,9 +1463,10 @@
       // a friend's signal is heard once, in the rhythm they tapped, before it begins
       if (!signal.daily) { playMotif(signal); spawnTimer = Math.min(4.2, signal.iv.reduce((a, b) => a + b, 0) + 0.8); }
       // someone who has never played learns each move first; these are not part of the thirteen
-      practiceQ = played ? [] : [0, 1, 2, 'gap'];
+      practiceQ = played ? [] : [0, 1];
+      practiceRetry = 1;
       practising = practiceQ.length > 0;
-      if (practising) showBanner('Practice first<small>Four moves to learn. These do not count.</small>', 2.8);
+      if (practising) showBanner('Warm up<small>Two moves that do not count, then their signal.</small>', 2.6);
     } else {
       seatStartScore = score;
       reachSeat(n);
@@ -1498,12 +1548,13 @@
     if (m === 'title') {
       const fresh = !played, run = liveStreak();
       ui.daily.hidden = fresh;
-      ui.week.hidden = fresh || !!signal;
-      if (!ui.week.hidden) renderWeek(ui.week);
+      ui.week.hidden = true; // opened from 'This week', so it does not compete with playing today
+      ui.weekBtn.hidden = fresh || !!signal;
+      ui.weekBtn.textContent = 'This week · ' + weekCount() + ' of 7';
       // someone who followed a friend's link sees only that challenge until it is played
       ui.title.classList.toggle('arrival', !!signal);
       ui.menuBtn.hidden = !signal;
-      ui.daily.textContent = "Today's transmission" + (run ? ' · streak ' + days(run) : '');
+      ui.daily.textContent = "Today's transmission · No. " + dayNumber() + (run ? ' · streak ' + days(run) : '');
       // a returning player picks up at the furthest seat they have reached
       const resume = !signal && !urlSeat && far > 1;
       if (!signal) ui.start.textContent = resume ? 'Continue · Seat ' + ROMAN[far - 1] : 'Answer the signal';
@@ -1612,8 +1663,8 @@
     if (mode !== 'play') return;
     track('first-move', true);
     // the whole world scrolls with the thumb, like a feed
-    if (g === 'up') { scrollKick = 1150 * U; jolt = -22 * U; sfx.swish(true); }
-    else if (g === 'down') { scrollKick = -850 * U; jolt = 22 * U; sfx.swish(false); }
+    if (g === 'up') { scrollKick = CALM ? 0 : 1150 * U; jolt = CALM ? 0 : -22 * U; sfx.swish(true); }
+    else if (g === 'down') { scrollKick = CALM ? 0 : -850 * U; jolt = CALM ? 0 : 22 * U; sfx.swish(false); }
     const multi = lanes() > 1;
     const t = multi ? frontIn(aimLane) : front();
     if (!t) {
@@ -1626,7 +1677,9 @@
     if (t.shade) {
       if (g === 'hold') return;
       t.wob = 0.35;
+      const again = t.touched;
       t.touched = true;
+      if (again && !t.practice) return; // one silence, one mistake: touching it twice costs nothing more
       if (t.practice) { texts.push({ x: targetX(t), y: t.y - 44 * U, text: 'Leave it alone', life: 1.2, rgb: '255,200,140', size: 17 }); return; }
       if (txMode) tx.flinch = true;
       penalty(t.soft ? 0.03 : early() ? 0.07 : 0.12, 'You touched the silence', targetX(t), t.y, HAPTIC.lostTime);
@@ -1636,7 +1689,7 @@
     else if (g !== 'hold') {
       t.wob = 0.35;
       if (t.practice) { texts.push({ x: targetX(t), y: t.y - 44 * U, text: 'Not that move', life: 1.2, rgb: '255,200,140', size: 17 }); return; }
-      penalty(early() ? 0.04 : 0.07, t.mirror ? 'Mirrored: opposite' : 'Wrong signal', targetX(t), t.y);
+      penalty(early() ? 0.04 : 0.07, t.mirror ? 'Mirrored: opposite' : 'Wrong signal', targetX(t), t.y, null, WANTED[needOf(t)] ? (t.mirror ? 'Mirrored: it wanted ' : 'It wanted ') + WANTED[needOf(t)] : '');
     }
   }
 
@@ -1649,6 +1702,7 @@
       targets.splice(targets.indexOf(t), 1);
       return;
     }
+    track('first-answer', true);
     const x = targetX(t), y = t.y;
     const near = clamp((y - field.top) / (field.heartY - field.top), 0, 1);
     combo++;
@@ -1670,8 +1724,9 @@
       rings.push({ x, y, r: 30 * U, max: 96 * U, life: 0.55, rgb: '230,196,106' });
       rings.push({ x, y, r: 18 * U, max: 64 * U, life: 0.42, rgb: '255,243,196' });
       heartPulse = 1;
-      tone(noteOf(el) * 1.4983, 0.32, 'sine', 0.07, 0.03);
-      tone(noteOf(el) * 2, 0.42, 'sine', 0.04, 0.07);
+      bloom = 1;
+      tone(noteOf(el) * 1.4983, 0.3, 'sine', 0.07, 0.07);
+      tone(noteOf(el) * 2, 0.44, 'sine', 0.05, 0.17);
     } else {
       if (depth === 1) {
         rings.push({ x: field.cx, y: field.heartY, r: 14, max: 58 * U, life: 0.34, rgb: world().accent });
@@ -1908,6 +1963,7 @@
   function clearedOne() {
     cleared++;
     totalCleared++;
+    if (guided && level === 1 && spawned < 4 && !targets.length) spawnTimer = Math.min(spawnTimer, 0.6);
     if (cleared >= goal) finishSeat();
   }
   function finishSeat() {
@@ -1927,7 +1983,8 @@
     return true;
   }
 
-  function penalty(amount, label, x, y, feel) {
+  const WANTED = { up: 'a swipe up', down: 'a swipe down', like: 'a double-tap', double: 'a double-tap', tap: 'a double-tap', hold: 'a hold' };
+  function penalty(amount, label, x, y, feel, shown) {
     if (useShield(x, y)) return;
     fails[label] = (fails[label] || 0) + 1;
     light -= amount;
@@ -1936,7 +1993,7 @@
     buzz(feel || HAPTIC.wrong);
     combo = 0;
     shake = 0.2;
-    texts.push({ x, y: y - 44 * U, text: label, life: 1, rgb: '255,150,140', size: 17 });
+    texts.push({ x, y: y - 44 * U, text: shown || label, life: shown ? 1.2 : 1, rgb: '255,150,140', size: 17 });
     sfx.wrong();
   }
 
@@ -2157,7 +2214,13 @@
     ui.unlocked.textContent = got.length ? 'Added to your collection: ' + got.join(' · ') : '';
     // one main action per outcome: replay the seat, start again, or send the challenge
     ui.again.className = !txMode && !canRetry ? 'primary' : 'secondary';
-    ui.share.className = txMode ? 'primary' : 'secondary';
+    const friend = !!(sig && !sig.daily && !sig.mine);
+    ui.share.className = txMode && !friend ? 'primary' : 'secondary';
+    ui.composeBtn.textContent = friend ? 'Send a rhythm back' : 'Send a signal of your own';
+    ui.composeBtn.className = friend ? 'primary' : 'secondary';
+    ui.composeBtn.parentNode.insertBefore(ui.composeBtn, friend ? ui.share : ui.free);
+    replyTo = friend;
+    if (friend) track('challenge/completed');
     // finishing today's transmission keeps the daily streak going and opens the board
     const isToday = !!(sig && sig.daily === today());
     ui.streak.hidden = !isToday;
@@ -2227,20 +2290,24 @@
         targets.splice(i, 1);
         if (t.practice) {
           const ok = t.shade && !t.touched;
-          if (!ok) practiceQ.unshift(t.shade ? 'gap' : t.seq[0]); // try that one again
-          texts.push({ x: field.cx, y: field.heartY - 60 * U, text: ok ? 'Good' : 'Once more', life: 1, rgb: '255,243,196', size: 17 });
+          const retry = !ok && practiceRetry-- > 0; // one forgiving correction, then the real thing
+          if (retry) practiceQ.unshift(t.shade ? 'gap' : t.seq[0]);
+          texts.push({ x: field.cx, y: field.heartY - 60 * U, text: ok ? 'Good' : retry ? 'Once more' : 'Here it comes', life: 1, rgb: '255,243,196', size: 17 });
           continue;
         }
         if (t.bonus) {
           texts.push({ x: field.cx, y: field.heartY - 60 * U, text: 'It faded', life: 1, rgb: '200,190,160', size: 16 });
           continue;
         }
-        if (t.shade) {
+        if (t.shade && t.touched) {
+          // it was broken on the way down and has already been paid for: no points, no streak, no "let go"
+          texts.push({ x: field.cx, y: field.heartY - 60 * U, text: 'Silence broken', life: 1, rgb: '255,150,140', size: 16 });
+        } else if (t.shade) {
           // resisting the urge to touch is the right answer
           combo++;
           bestCombo = Math.max(bestCombo, combo);
           learned.void++;
-          if (txMode && !t.touched) tx.ok++;
+          if (txMode) tx.ok++;
           tallyUp('hit');
           buzz(HAPTIC.letGo);
           const pts = 25 * multiplier();
@@ -2287,6 +2354,7 @@
     heartPulse = Math.max(0, heartPulse - dt * 2.5);
     shake = Math.max(0, shake - dt);
     flash = Math.max(0, flash - dt * 3.5);
+    bloom = Math.max(0, bloom - dt * 1.7);
 
     for (let i = ghosts.length - 1; i >= 0; i--) {
       const g = ghosts[i];
@@ -3036,7 +3104,7 @@
 
   function draw() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (shake > 0) ctx.translate(rand(-1, 1) * shake * 18 * U, rand(-1, 1) * shake * 18 * U);
+    if (shake > 0 && !CALM) ctx.translate(rand(-1, 1) * shake * 18 * U, rand(-1, 1) * shake * 18 * U);
     ctx.drawImage(ground, 0, 0, W, H);
     const off = (((scrollY + clamp(dragY, -60, 60) * 0.5) % H) + H) % H;
     ctx.drawImage(scenery, 0, off, W, H);
@@ -3136,6 +3204,17 @@
       ctx.fill();
     }
 
+    // a resonant answer throws gold light up the field onto the landmark for a moment
+    if (bloom > 0) {
+      const g = ctx.createRadialGradient(field.cx, H * 0.26, 0, field.cx, H * 0.26, Math.max(W, H) * 0.55);
+      g.addColorStop(0, `rgba(255,226,150,${0.34 * bloom})`);
+      g.addColorStop(0.45, `rgba(230,196,106,${0.12 * bloom})`);
+      g.addColorStop(1, 'rgba(230,196,106,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g;
+      ctx.fillRect(-40, -40, W + 80, H + 80);
+      ctx.globalCompositeOperation = 'source-over';
+    }
     // a mistake flashes the edges red, so it lands even where the phone cannot vibrate
     if (flash > 0) {
       const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.12, W / 2, H / 2, Math.max(W, H) * 0.7);
@@ -3279,7 +3358,11 @@
   canvas.addEventListener('pointerdown', (e) => {
     initAudio();
     initHaptics();
-    if (mode === 'story') { endStory(); return; }
+    if (mode === 'story') {
+      if (firstCard()) { storyPtr = { id: e.pointerId, y0: e.clientY, dy: 0 }; return; }
+      endStory();
+      return;
+    }
     if (mode === 'act') { actTap(); return; }
     if (mode === 'bonus' && bonus) {
       const i = bonus.tiles.findIndex((q) => e.clientX >= q.x && e.clientX <= q.x + q.w && e.clientY >= q.y && e.clientY <= q.y + q.h);
@@ -3296,6 +3379,11 @@
     holdT = 0;
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (storyPtr && e.pointerId === storyPtr.id) {
+      storyPtr.dy = e.clientY - storyPtr.y0;
+      if (storyPtr.dy <= -SWIPE_PX) { storyPtr = null; wakeBySwipe(); }
+      return;
+    }
     if (!ptr || e.pointerId !== ptr.id || ptr.done) return;
     const dx = e.clientX - ptr.x0, dy = e.clientY - ptr.y0;
     dragY = dy;
@@ -3308,6 +3396,7 @@
     }
   });
   function pointerEnd(e) {
+    if (storyPtr && e.pointerId === storyPtr.id) { storyPtr = null; if (mode === 'story') endStory(); return; }
     if (!ptr || e.pointerId !== ptr.id) return;
     const now = performance.now();
     const moved = Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0);
@@ -3325,6 +3414,7 @@
 
   // mouse wheel and trackpad: one gesture per flick, ignoring the inertia tail
   window.addEventListener('wheel', (e) => {
+    if (mode === 'story' && firstCard() && Math.abs(e.deltaY) > 4) { e.preventDefault(); wakeBySwipe(); return; }
     if (mode !== 'play') return;
     e.preventDefault();
     const now = performance.now(), mag = Math.abs(e.deltaY);
@@ -3348,7 +3438,11 @@
     if (mode === 'collection') { if (k === 'Escape') setMode('title'); return; }
     if (mode === 'over') { if (k === ' ' || k === 'Enter') { e.preventDefault(); startGame(); } return; }
     if (mode === 'intro') { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); startGame(); } return; }
-    if (mode === 'story') { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); endStory(); } return; }
+    if (mode === 'story') {
+      if ((k === 'ArrowUp' || k === 'w' || k === 'W') && firstCard()) { e.preventDefault(); wakeBySwipe(); }
+      else if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); endStory(); }
+      return;
+    }
     if (mode === 'bonus') { if (k >= '1' && k <= '6') pickBonus(+k - 1); return; }
     if (mode === 'act') { if (k === ' ' || k === 'Enter' || k.startsWith('Arrow')) { e.preventDefault(); actTap(); } return; }
     if (k === 'ArrowLeft' || k === 'a' || k === 'A' || k === 'ArrowRight' || k === 'd' || k === 'D') {
@@ -3378,6 +3472,8 @@
   ui.fromOne.addEventListener('click', () => { track('next/start-from-one'); signal = null; startGame(1); });
   ui.retry.addEventListener('click', retrySeat);
   $('btn-how').addEventListener('click', startIntro);
+  ui.weekBtn.addEventListener('click', () => { ui.week.hidden = !ui.week.hidden; if (!ui.week.hidden) { track('week/open'); renderWeek(ui.week); } });
+  ui.latest.addEventListener('click', () => { const l = [...heard].pop(); if (l) playPreview(l); });
   ui.menuBtn.addEventListener('click', () => { signal = null; ui.glyphTitle.hidden = true; ui.premise.textContent = 'Six heard the signal. The seventh seat is yours.'; setMode('title'); });
   $('btn-again').addEventListener('click', () => { track(txMode ? 'next/rematch' : 'next/play-seat-again'); startGame(txMode ? undefined : level); });
   $('btn-resume').addEventListener('click', togglePause);
@@ -3414,7 +3510,8 @@
 
   // send a signal
   $('btn-signal').addEventListener('click', openCompose);
-  $('btn-compose').addEventListener('click', openCompose);
+  $('btn-compose').addEventListener('click', () => { if (replyTo) track('reply/compose'); openCompose(); });
+  $('btn-signal').addEventListener('click', () => { replyTo = false; });
   $('btn-back').addEventListener('click', () => setMode(composeFrom));
   ui.tapPad.addEventListener('pointerdown', (e) => { e.preventDefault(); composeTap(); });
   ui.tapPad.addEventListener('click', (e) => e.preventDefault());
