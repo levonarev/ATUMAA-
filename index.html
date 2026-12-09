@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Atumaa — The Seventh Seat</title>
-<meta name="description" content="Atumaa: The Seventh Seat. Asteroid 1998 KY26 is sending a signal. Answer it with one thumb: swipe, tap, hold and let the silence pass, across ten seats set to the film's music.">
+<meta name="description" content="Atumaa: The Seventh Seat. Asteroid 1998 KY26 is sending a signal. Answer it with one thumb: swipe, tap, hold and let the silence pass, across ten seats, with a new transmission every day.">
 <meta name="theme-color" content="#05070d">
 <meta property="og:title" content="Atumaa — The Seventh Seat">
 <meta property="og:description" content="Asteroid 1998 KY26 is sending a signal. Answer it with one thumb.">
@@ -65,7 +65,7 @@
     <button id="btn-signal" class="secondary" type="button">Send a signal</button>
     <p class="controls">Swipe to answer. Wait for the glow to score higher. Let the silence pass.</p>
     <button id="btn-restart" class="linkish" type="button" hidden>Start from Seat I</button>
-    <button id="btn-collection" class="linkish" type="button" hidden>Collection</button>
+    <button id="btn-collection" class="linkish" type="button" hidden>Music</button>
     <button id="btn-how" class="linkish" type="button">How to play</button>
     <button id="btn-menu" class="linkish" type="button" hidden>Main menu</button>
     <p id="best-title" class="best"></p>
@@ -92,9 +92,8 @@
 
 <section id="screen-collection" class="screen" hidden>
   <div class="panel">
-    <h2>Collection</h2>
+    <h2>Music</h2>
     <p id="collection-count" class="controls"></p>
-    <div id="stills"></div>
     <p class="credit">Music by Project LA</p>
     <button id="btn-latest" class="primary" type="button" hidden></button>
     <div id="tracklist"></div>
@@ -127,6 +126,7 @@
     <h2 id="over-title">The signal is lost</h2>
     <p class="final">Score <strong id="final-score">0</strong></p>
     <p id="final-detail" class="controls"></p>
+    <p id="grid-over" class="grid-over" aria-label="Your result, one square per signal" hidden></p>
     <dl id="final-stats"></dl>
     <p id="best-over" class="best"></p>
     <p id="unlocked-line" class="best" hidden></p>

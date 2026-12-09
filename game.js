@@ -1,5 +1,5 @@
 /* Atumaa — The Seventh Seat. One-thumb reel gestures, plain canvas, no dependencies.
-   Story beats follow the film's trailer: the signal, the launch, 1998 KY26, the corridor, the twin suns, the seats. */
+   Story beats: the signal, the launch, 1998 KY26, the corridor, the twin suns, the seats. */
 (() => {
   'use strict';
 
@@ -11,9 +11,9 @@
     { name: 'Lock', rgb: '176,112,255', note: 587.33, gesture: 'hold' },
   ];
 
-  // The seven seats. Story text lives here so it can be swapped for the film's own names.
+  // The seats and their story text.
   // Each seat adds one complication on top of everything before it.
-  // The ten seats follow the film's eight episodes. `when` and `story` make the story card shown
+  // `when` and `story` make the story card shown
   // the first time a seat is reached; `art` picks the landmark painted behind the lane.
   const WORLDS = [
     { name: 'The Listening Room', when: 'November 2026', story: 'Eleven metres of rock is speeding up, and nobody can say why. In the listening room she closes her eyes. Inside the noise, a heartbeat.', art: 'scope',
@@ -63,12 +63,12 @@
     title: $('screen-title'), pause: $('screen-pause'), over: $('screen-over'),
     board: $('board'), boardCount: $('board-count'), boardList: $('board-list'), boardName: $('board-name'), post: $('btn-post'), streak: $('streak-line'),
     retry: $('btn-retry'),
-    collection: $('screen-collection'), collectionCount: $('collection-count'), stills: $('stills'), tracklist: $('tracklist'), collectBtn: $('btn-collection'), restart: $('btn-restart'), fromOne: $('btn-fromone'), unlocked: $('unlocked-line'),
+    collection: $('screen-collection'), collectionCount: $('collection-count'), tracklist: $('tracklist'), collectBtn: $('btn-collection'), restart: $('btn-restart'), fromOne: $('btn-fromone'), unlocked: $('unlocked-line'),
     finalScore: $('final-score'), again: $('btn-again'), endless: $('btn-endless'), finalStats: $('final-stats'), speed: $('btn-speed'), speed2: $('btn-speed2'), restartRun: $('btn-restart-run'), restart2: $('btn-restart2'), pauseMenu: $('pause-menu'), restartAsk: $('restart-ask'), pauseTitle: $('pause-title'), finalDetail: $('final-detail'),
     bestTitle: $('best-title'), bestOver: $('best-over'),
     sound: $('btn-sound'),
     // send a signal
-    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), composeBtn: $('btn-compose'), weekBtn: $('btn-week'), latest: $('btn-latest'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
+    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), gridOver: $('grid-over'), composeBtn: $('btn-compose'), weekBtn: $('btn-week'), latest: $('btn-latest'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
     glyphTitle: $('glyph-title'), glyphCompose: $('glyph-compose'), glyphOver: $('glyph-over'),
     tapPad: $('tap-pad'), composeHint: $('compose-hint'), composeCount: $('compose-count'),
     playSignal: $('btn-play-signal'), redo: $('btn-redo'),
@@ -450,7 +450,7 @@
   function buildBackdrop() {
     // the title screen shows the asteroid; each seat shows its own landmark
     const idle = mode === 'title' || mode === 'compose' || mode === 'collection';
-    const seatIdx = idle ? WORLDS.findIndex((q) => q.art === 'ky26') : txMode ? 0 : seatOf(level) - 1, w = WORLDS[seatIdx];
+    const seatIdx = idle ? WORLDS.findIndex((q) => q.art === 'ky26') : mode === 'story' ? storyN - 1 : txMode ? 0 : seatOf(level) - 1, w = WORLDS[seatIdx];
     // fixed ground with a lit lane up the middle
     ground = document.createElement('canvas');
     ground.width = canvas.width;
@@ -1040,7 +1040,7 @@
   /* ---------- Progress kept between runs ---------- */
   const TRACK_NAMES = { prelude: 'Prelude', marionettes: 'Dance of Marionettes', curtains: 'The Curtains', afterwords: 'After Words', blue: 'The Blue', snow: 'Snow', tothefuture: 'To the Future', projectla: 'Project LA', scarletrose: 'The Scarlet Rose' };
   let far = 1, preview = '', storyReturn = '';
-  const heard = new Set(), runNew = { stills: 0, tracks: [] };
+  const heard = new Set(), runNew = { tracks: [] };
   try {
     far = clamp(parseInt(localStorage.getItem('atumaa.far') || '1', 10) || 1, 1, 10);
     (localStorage.getItem('atumaa.tracks') || '').split(',').forEach((v) => { if (TRACK_NAMES[v]) heard.add(v); });
@@ -1058,20 +1058,7 @@
     try { localStorage.setItem('atumaa.tracks', [...heard].join(',')); } catch (e) { /* storage blocked */ }
   }
   function renderCollection() {
-    ui.collectionCount.textContent = storySeen.size + ' of ' + WORLDS.length + ' story stills · ' + heard.size + ' of ' + ORDER.length + ' tracks';
-    ui.stills.textContent = '';
-    WORLDS.forEach((w, i) => {
-      const n = i + 1, open = storySeen.has(n), b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'still' + (open ? '' : ' locked');
-      b.disabled = !open;
-      if (open) b.style.backgroundImage = 'url(story/' + n + '.jpg)';
-      const label = document.createElement('span');
-      label.textContent = open ? ROMAN[i] + ' · ' + w.name : ROMAN[i] + ' · reach this seat';
-      b.appendChild(label);
-      if (open) b.addEventListener('click', () => { loadStill(n); storyReturn = 'collection'; preview = ''; beginStory(n, true); });
-      ui.stills.appendChild(b);
-    });
+    ui.collectionCount.textContent = heard.size + ' of ' + ORDER.length + ' tracks found';
     const latest = [...heard].pop();
     ui.latest.hidden = !latest;
     if (latest) {
@@ -1095,27 +1082,22 @@
 
   /* ---------- Story ---------- */
   let storyN = 0, storyT = 0, storyHeld = false, retries = 3, seatStartScore = 0;
-  const storyImg = {}, storySeen = new Set();
+  const storySeen = new Set();
   try { (localStorage.getItem('atumaa.story') || '').split(',').forEach((v) => { if (v) storySeen.add(+v); }); } catch (e) { /* storage blocked */ }
-  function loadStill(n) {
-    if (n < 1 || n > WORLDS.length || storyImg[n]) return;
-    const im = new Image();
-    im.src = 'story/' + n + '.jpg';
-    storyImg[n] = im;
-  }
   function beginStory(n, held) {
     storyN = n;
     storyT = 0;
     storyHeld = !!held; // reopened by the player: stays until tapped
-    if (!storySeen.has(n)) runNew.stills++;
     storySeen.add(n);
     try { localStorage.setItem('atumaa.story', [...storySeen].join(',')); } catch (e) { /* storage blocked */ }
     setMode('story');
+    buildBackdrop(); // the card is the seat's own scenery
   }
   function endStory() {
     if (mode !== 'story' || storyT < 0.5) return;
-    if (storyReturn) { const back = storyReturn; storyReturn = ''; if (back === 'collection') renderCollection(); setMode(back); return; }
+    if (storyReturn) { const back = storyReturn; storyReturn = ''; if (back === 'collection') renderCollection(); setMode(back); buildBackdrop(); return; }
     setMode('play');
+    buildBackdrop();
     last = performance.now();
     showBanner(world().name + '<small>' + seatLabel() + ' · ' + world().adds + '</small>', 2.4);
     sfx.call();
@@ -1160,7 +1142,7 @@
   // The first Pulse of the game hangs over the first picture. Swiping it up answers it and starts
   // the seat one lesson in; a plain tap still goes on, with the whole lesson ahead.
   let storyPtr = null;
-  const pulseAt = () => (W > H * 1.15 ? [W * 0.72, H * 0.5] : [W / 2, H * 0.4]);
+  const pulseAt = () => [field.cx, H * 0.42];
   function drawFirstPulse() {
     if (!firstCard() || storyT < 1) return;
     const [x, y0] = pulseAt(), a = clamp((storyT - 1) * 1.6, 0, 1), y = y0 + Math.sin(time * 2.2) * 6 * U + (storyPtr ? clamp(storyPtr.dy, -SWIPE_PX, 0) : 0);
@@ -1192,60 +1174,24 @@
   }
   function drawStory() { drawStoryCard(); drawSoundCue(); drawFirstPulse(); }
   function drawStoryCard() {
-    const w = WORLDS[storyN - 1], im = storyImg[storyN], t = storyT;
-    ctx.fillStyle = '#020204';
+    const w = WORLDS[storyN - 1], t = storyT;
+    // the seat's scenery is already on the canvas; light its landmark and darken the foot for the words
+    glow(field.cx, field.top + Math.min(W, 560 * U) * 0.3, Math.min(W, H) * 0.7, w.accent, 0.16 * clamp(t * 1.5, 0, 1));
+    ctx.fillStyle = `rgba(2,2,4,${0.25 * (1 - clamp(t * 1.2, 0, 1))})`;
     ctx.fillRect(0, 0, W, H);
-    const wide = W > H * 1.15;
-    if (im && im.complete && im.naturalWidth) {
-      // cover the screen, drifting slowly
-      const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1.04 + t * 0.012);
-      const iw = im.naturalWidth * k, ih = im.naturalHeight * k;
-      ctx.globalAlpha = clamp(t * 2, 0, 1) * (wide ? 0.22 : 1);
-      ctx.drawImage(im, (W - iw) / 2, (H - ih) / 2 - t * 3, iw, ih);
-      if (wide) {
-        // the stills are upright, so on a wide screen the whole picture stands at the right
-        const hh = H * 0.92 * (1 + t * 0.006), ww = hh * (im.naturalWidth / im.naturalHeight);
-        ctx.globalAlpha = clamp(t * 2, 0, 1);
-        ctx.drawImage(im, W * 0.72 - ww / 2, (H - hh) / 2, ww, hh);
-      }
-      ctx.globalAlpha = 1;
-    }
-    if (wide) {
-      const x = W * 0.08, maxW = W * 0.4;
-      let y = H * 0.36;
-      ctx.textAlign = 'left';
-      ctx.globalAlpha = clamp((t - 0.25) * 2.5, 0, 1);
-      ctx.fillStyle = 'rgb(230,196,106)';
-      ctx.font = `700 ${Math.round(13 * U)}px ${FONT}`;
-      ctx.fillText(((storyN > 7 ? 'BEYOND THE SEVENTH SEAT  ·  ' : '') + 'SEAT ' + ROMAN[storyN - 1] + '  ·  ' + w.when).toUpperCase(), x, y);
-      y += 40 * U;
-      ctx.fillStyle = '#fff';
-      ctx.font = `700 ${Math.round(34 * U)}px ${FONT}`;
-      y = wrapText(w.name.toUpperCase(), x, y, maxW, 38 * U) + 6 * U;
-      ctx.globalAlpha = clamp((t - 0.7) * 2, 0, 1);
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.font = `500 ${Math.round(18 * U)}px ${FONT}`;
-      y = wrapText(w.story, x, y, maxW, 26 * U);
-      ctx.globalAlpha = clamp((t - 1.6) * 2, 0, 1) * 0.7;
-      ctx.fillStyle = '#fff';
-      ctx.font = `600 ${Math.round(12 * U)}px ${FONT}`;
-      ctx.fillText(firstCard() ? 'SWIPE IT UP, SCROLL OR PRESS ↑ TO ANSWER' : storyN === 1 && !storyHeld ? 'CLICK OR PRESS SPACE TO ANSWER IT' : 'CLICK OR PRESS SPACE', x, y + 18 * U);
-      ctx.globalAlpha = 1;
-      return;
-    }
-    const g = ctx.createLinearGradient(0, H * 0.35, 0, H);
+    const g = ctx.createLinearGradient(0, H * 0.4, 0, H);
     g.addColorStop(0, 'rgba(2,2,4,0)');
-    g.addColorStop(0.55, 'rgba(2,2,4,0.82)');
+    g.addColorStop(0.5, 'rgba(2,2,4,0.86)');
     g.addColorStop(1, 'rgba(2,2,4,0.96)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     const x = Math.max(22, field.cx - 250 * U), maxW = Math.min(W - 44, 500 * U);
-    let y = H * 0.66;
+    let y = H > 620 ? H * 0.66 : H * 0.6;
     ctx.textAlign = 'left';
     ctx.globalAlpha = clamp((t - 0.25) * 2.5, 0, 1);
     ctx.fillStyle = 'rgb(230,196,106)';
     ctx.font = `700 ${Math.round(12.5 * U)}px ${FONT}`;
-    ctx.fillText(((storyN > 7 ? 'BEYOND THE SEVENTH SEAT  ·  ' : '') + 'SEAT ' + ROMAN[storyN - 1] + '  ·  ' + w.when).toUpperCase(), x, y);
+    ctx.fillText(('SEAT ' + ROMAN[storyN - 1] + '  ·  ' + w.when).toUpperCase(), x, y);
     y += 34 * U;
     ctx.fillStyle = '#fff';
     ctx.font = `700 ${Math.round(30 * U)}px ${FONT}`;
@@ -1272,14 +1218,17 @@
   // with no time meter, prizes or interval acts, so two results can be compared fairly.
   const TX_N = 13;
   let txMode = false, txGap = 0, txHowI = '';
-  const tx = { ok: 0, flinch: false, missed: 0 };
+  const tx = { ok: 0, flinch: false, missed: 0, marks: [] };
+  // one square per signal, in the order they came: the result that pastes into any chat
+  const MARKS = { r: '🟨', a: '🟩', s: '⬜', x: '⬛' };
+  const grid = () => tx.marks.map((m) => MARKS[m]).join('');
   let guided = false;          // first run ever: the first four signals teach the gamble
   let phrase = [], endT = 0;   // the last notes the player played; the Seat VII ending
   function txName() {
     return signal.daily ? dayLabel(signal.daily) : 'Transmission ' + String(parseInt(signal.code, 16) % 100000).padStart(5, '0');
   }
   function resultLine() {
-    if (txMode) return 'ATUMAA · ' + txName() + ' · ' + tx.ok + ' of ' + TX_N + ' answered. ' + txHowI + (tx.ok === TX_N ? 'Can you match it?' : 'Can you get all ' + TX_N + '?');
+    if (txMode) return 'ATUMAA ' + (signal.daily ? 'No. ' + dayNumber(signal.daily) : txName()) + '  ' + tx.ok + '/' + TX_N + '\n' + grid();
     return 'ATUMAA ' + ROMAN[seatOf(level) - 1] + ' · ' + accuracy(runStats) + '% clean · ' + score.toLocaleString() + ' · ' + overLine;
   }
 
@@ -1369,7 +1318,7 @@
     };
     if (!navigator.share) { copy(); return; }
     let withCard = false;
-    try { withCard = !!(cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })); } catch (e) { withCard = false; }
+    try { withCard = !txMode && !!(cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })); } catch (e) { withCard = false; }
     navigator.share(withCard ? { files: [cardFile], text: text + (url ? ' ' + url : '') } : { title: 'Atumaa — The Seventh Seat', text, ...(url ? { url } : {}) })
       .then(() => track(kind + '-done'), (err) => { if (err && err.name === 'AbortError') track(kind + '-cancelled'); else copy(); }); // closing the sheet is not a failure
   }
@@ -1472,9 +1421,10 @@
       reachSeat(n);
       cgProgress(Math.min(90, (Math.min(n, LAST) - 1) * 10));
       track('seat/' + String(Math.min(n, 10)).padStart(2, '0'));
-      loadStill(n + 1);
       // the first time a seat is reached, its story card comes before the signals
-      if (n <= WORLDS.length && !storySeen.has(n)) { loadStill(n); beginStory(n); }
+      if (n === 2) cgHappy(); // the first seat cleared is the moment most portal players reach
+      if (n <= WORLDS.length && !storySeen.has(n) && !PORTAL) beginStory(n);
+      else if (PORTAL && n === 1 && !played) sfx.call();
       else sfx.call();
     }
   }
@@ -1491,8 +1441,8 @@
     txMode = !!signal;
     guided = !played && !signal;
     retries = 3;
-    runNew.stills = 0; runNew.tracks = [];
-    tx.ok = 0; tx.flinch = false; tx.missed = 0;
+    runNew.tracks = [];
+    tx.ok = 0; tx.flinch = false; tx.missed = 0; tx.marks = [];
     phrase = [];
     sigStep = 0;
   }
@@ -1560,7 +1510,7 @@
       if (!signal) ui.start.textContent = resume ? 'Continue · Seat ' + ROMAN[far - 1] : 'Answer the signal';
       ui.restart.hidden = !resume;
       ui.collectBtn.hidden = fresh;
-      ui.collectBtn.textContent = 'Collection · ' + storySeen.size + ' of ' + WORLDS.length + ' stills · ' + heard.size + ' of ' + ORDER.length + ' tracks';
+      ui.collectBtn.textContent = 'Music · ' + heard.size + ' of ' + ORDER.length + ' tracks';
     }
     ui.pause.hidden = m !== 'pause';
     ui.over.hidden = m !== 'over';
@@ -1718,6 +1668,7 @@
     // Each has its own colour, its own rings and one more layer of the chime, so the player can
     // tell which they got without reading the number.
     const depth = close ? 2 : near >= 0.4 ? 1 : 0;
+    t.deep = Math.max(t.deep || 0, depth);
     if (close) {
       // the seat sends a gold wave back up the lane, and the note gains a fifth and an octave
       rings.push({ x: field.cx, y: field.heartY, r: 20, max: (field.heartY - field.top) * 1.05, life: 0.6, rgb: '230,196,106' });
@@ -1767,7 +1718,7 @@
     t.cloak = false;
     if (t.done >= t.seq.length) {
       targets.splice(targets.indexOf(t), 1);
-      if (txMode) tx.ok++;
+      if (txMode) { tx.ok++; tx.marks.push(t.deep >= 2 ? 'r' : 'a'); }
       clearedOne();
     }
   }
@@ -2036,7 +1987,6 @@
     let k = keyNote();
     if (endKind === 'shore') {
       // the one on the shore answers: the three-note reply, then the player's own phrase
-      loadStill(LAST);
       [2, 1.4983, 2.6697].forEach((m, i) => tone(k * m, 0.9, 'triangle', 0.08, 1.2 + i * 0.3));
       (phrase.length ? phrase : [k, k * 1.3348, k * 1.4983]).forEach((f, i) => { tone(f, 0.5, 'triangle', 0.09, 3.4 + i * 0.27); tone(f * 2, 0.5, 'sine', 0.04, 3.4 + i * 0.27); });
       return;
@@ -2055,15 +2005,7 @@
   function drawEnding() {
     const cx = field.cx, gold = '230,196,106', t = endT;
     if (endKind === 'shore') {
-      const im = storyImg[LAST];
-      ctx.fillStyle = '#020204';
-      ctx.fillRect(-40, -40, W + 80, H + 80);
-      if (im && im.complete && im.naturalWidth) {
-        const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1.02 + t * 0.02);
-        ctx.globalAlpha = clamp(t, 0, 1);
-        ctx.drawImage(im, (W - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
-        ctx.globalAlpha = 1;
-      }
+      glow(cx, H * 0.34, Math.min(W, H) * 0.8, world().accent, 0.22 * clamp(t, 0, 1));
       const g = ctx.createLinearGradient(0, H * 0.4, 0, H);
       g.addColorStop(0, 'rgba(2,2,4,0)');
       g.addColorStop(1, 'rgba(2,2,4,0.92)');
@@ -2150,6 +2092,7 @@
       overLine = tx.ok + ' of ' + TX_N + ' answered';
       const clean = tx.ok === TX_N;
       txHowI = clean ? 'Clean. ' : tx.flinch ? 'I flinched on the silence. ' : tx.missed ? 'I let ' + tx.missed + ' slip past. ' : '';
+      ui.gridOver.textContent = grid();
       ui.finalDetail.textContent = txName() + ' · ' + (clean ? 'A clean transmission.' : tx.flinch ? 'You flinched on the silence.' : tx.missed ? tx.missed + ' slipped past.' : 'So close.');
     }
     ui.overTitle.textContent = overLine;
@@ -2171,6 +2114,7 @@
       Missed: 'Answer a little sooner. A signal that reaches the seat costs more than a wrong move.',
     };
     const worst = Object.keys(fails).sort((a, b) => fails[b] - fails[a])[0];
+    ui.gridOver.hidden = !txMode;
     ui.tip.hidden = txMode || !worst;
     ui.tip.textContent = worst ? TIPS[worst] || '' : '';
     // a signal run ends with its mark, how it went against the sender, and a way to send it on
@@ -2208,10 +2152,9 @@
     ui.free.textContent = far > 1 ? 'Back to the campaign · Seat ' + ROMAN[far - 1] : 'Play the campaign';
     ui.daily2.textContent = "Today's transmission" + (dailyBest(today()) ? '' : ' · new today');
     const got = [];
-    if (runNew.stills) got.push(runNew.stills + ' story still' + (runNew.stills === 1 ? '' : 's'));
     if (runNew.tracks.length) got.push(runNew.tracks.join(', '));
     ui.unlocked.hidden = !got.length;
-    ui.unlocked.textContent = got.length ? 'Added to your collection: ' + got.join(' · ') : '';
+    ui.unlocked.textContent = got.length ? 'New music: ' + got.join(' · ') : '';
     // one main action per outcome: replay the seat, start again, or send the challenge
     ui.again.className = !txMode && !canRetry ? 'primary' : 'secondary';
     const friend = !!(sig && !sig.daily && !sig.mine);
@@ -2301,13 +2244,14 @@
         }
         if (t.shade && t.touched) {
           // it was broken on the way down and has already been paid for: no points, no streak, no "let go"
+          if (txMode) tx.marks.push('x');
           texts.push({ x: field.cx, y: field.heartY - 60 * U, text: 'Silence broken', life: 1, rgb: '255,150,140', size: 16 });
         } else if (t.shade) {
           // resisting the urge to touch is the right answer
           combo++;
           bestCombo = Math.max(bestCombo, combo);
           learned.void++;
-          if (txMode) tx.ok++;
+          if (txMode) { tx.ok++; tx.marks.push('s'); }
           tallyUp('hit');
           buzz(HAPTIC.letGo);
           const pts = 25 * multiplier();
@@ -2323,7 +2267,7 @@
           flash = 1;
           combo = 0;
           tallyUp('missed');
-          if (txMode) tx.missed++;
+          if (txMode) { tx.missed++; tx.marks.push('x'); }
           buzz(HAPTIC.missed);
           shake = 0.35;
           heartPulse = 1;
@@ -2958,7 +2902,7 @@
       ctx.stroke();
       ctx.shadowBlur = 0;
       if (a.end >= 0) {
-        // ring the wrong beat, the way it is circled on the scope in the film
+        // ring the wrong beat, the way it is circled on the scope
         ctx.strokeStyle = a.good ? `rgb(${gold})` : 'rgb(255,120,110)';
         ctx.lineWidth = 3 * U;
         ctx.beginPath();
@@ -3491,7 +3435,7 @@
   ui.haptic2.addEventListener('click', () => { initHaptics(); toggleHaptics(); });
   ui.daily.addEventListener('click', playDaily);
   ui.daily2.addEventListener('click', playDaily);
-  ui.storyBtn.addEventListener('click', () => { if (mode === 'pause' && !txMode) { loadStill(seatOf(level)); beginStory(seatOf(level), true); } });
+  ui.storyBtn.addEventListener('click', () => { if (mode === 'pause' && !txMode) beginStory(seatOf(level), true); });
   ui.post.addEventListener('click', postBoard);
   try { ui.boardName.value = cleanName(localStorage.getItem('atumaa.name')); } catch (e) { /* storage blocked */ }
   ui.endless.addEventListener('click', () => { setMode('play'); setupLevel(level + 1); });
@@ -3522,8 +3466,6 @@
   ui.free.addEventListener('click', () => { signal = null; startGame(far); });
   // ?seat=8 starts a run at that seat, for trying a world without playing up to it
   try { const v = parseInt(new URLSearchParams(location.search).get('seat') || '', 10); if (v >= 1 && v <= WORLDS.length) urlSeat = v; } catch (e) { /* no query */ }
-  loadStill(1);
-  loadStill(firstSeat());
   ui.glyphTitle.addEventListener('click', () => { if (signal) { initAudio(); playMotif(signal); } });
   window.addEventListener('resize', resize);
 

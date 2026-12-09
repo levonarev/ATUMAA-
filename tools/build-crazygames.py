@@ -41,7 +41,7 @@ os.makedirs(OUT)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 for f in ['style.css', 'game.js', 'favicon.svg']:
     shutil.copy(os.path.join(ROOT, f), OUT)
-shutil.copytree(os.path.join(ROOT, 'story'), os.path.join(OUT, 'story'))
+# no story pictures: the cards are drawn by the game
 # nine tracks at the site's bitrate would pass the 20 MB mark, so the portal copy is encoded lighter
 os.makedirs(os.path.join(OUT, 'music'))
 for f in sorted(os.listdir(os.path.join(ROOT, 'music'))):
