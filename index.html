@@ -105,6 +105,7 @@
   <div class="panel small">
     <h2 id="pause-title">Paused</h2>
     <div id="pause-menu">
+      <ul id="legend" class="legend" aria-label="The moves"></ul>
       <button id="btn-resume" class="primary" type="button">Resume</button>
       <button id="btn-speed2" class="secondary" type="button">Speed: normal</button>
       <button id="btn-music2" class="secondary" type="button">Music: on</button>
@@ -134,6 +135,7 @@
     <canvas id="glyph-over" class="glyph" width="192" height="192" hidden></canvas>
     <p id="signal-result" hidden></p>
     <button id="btn-retry" class="primary" type="button" hidden>Replay this seat</button>
+    <p id="retry-note" class="controls" hidden>A replay restarts this seat and keeps the score you arrived with. You get three per run. Starting again resets the score.</p>
     <p id="streak-line" class="best" hidden></p>
     <div id="week-over" class="week" hidden></div>
     <div id="board" hidden>
