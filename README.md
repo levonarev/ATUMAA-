@@ -252,3 +252,11 @@ python3 -m http.server 8000
 - **Result grid.** A transmission ends with one square per signal (🟨 resonant, 🟩 answered, ⬜ silence respected, ⬛ missed). The share is plain text, `ATUMAA No. N  11/13` then the grid and the link, so it pastes anywhere.
 - **Portal build starts playing.** On CrazyGames there are no story cards; the first run goes straight to the guided signals, and the "happy" moment fires when Seat I is cleared as well as at the ending.
 - Covers in `crazygames/` are drawn from the game.
+
+## Fourth review pass
+
+- **How to play waits for the player.** Five pages, each looping until a tap, click, Space or →; ← goes back; the last one starts the game and the corner button reads "Start".
+- **Slower opening.** `EASY_PACE` is now `[0.52, 0.58, 0.66, 0.76, 0.88]` for Seats I–V.
+- **Legend.** The moves in play are listed at the left on wide screens and at the top of the pause panel everywhere.
+- **Silence says "DON'T TOUCH"** under the front Gap through Seat III and in transmissions.
+- **Replays are explained** under the replay button; the bonus round is labelled as one.

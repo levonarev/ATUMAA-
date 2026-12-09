@@ -68,7 +68,7 @@
     bestTitle: $('best-title'), bestOver: $('best-over'),
     sound: $('btn-sound'),
     // send a signal
-    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), gridOver: $('grid-over'), composeBtn: $('btn-compose'), weekBtn: $('btn-week'), latest: $('btn-latest'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
+    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), legend: $('legend'), retryNote: $('retry-note'), gridOver: $('grid-over'), composeBtn: $('btn-compose'), weekBtn: $('btn-week'), latest: $('btn-latest'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
     glyphTitle: $('glyph-title'), glyphCompose: $('glyph-compose'), glyphOver: $('glyph-over'),
     tapPad: $('tap-pad'), composeHint: $('compose-hint'), composeCount: $('compose-count'),
     playSignal: $('btn-play-signal'), redo: $('btn-redo'),
@@ -734,7 +734,7 @@
 
   /* ---------- State ---------- */
   let mode = 'title'; // title | compose | intro | play | pause | interlude | over
-  let time = 0, level = 1, score = 0, light = 1, introT = 0, bannerT = 0;
+  let time = 0, level = 1, score = 0, light = 1, introT = 0, introI = 0, introAt = 0, bannerT = 0;
   let combo = 0, bestCombo = 0, cleared = 0, goal = 13, totalCleared = 0, spawned = 0;
   let spawnTimer = 0, interlude = 0, shake = 0, lastVoid = false;
   let scrollY = 0, scrollKick = 0, jolt = 0, heartPulse = 0, hitStop = 0, flash = 0;
@@ -1348,7 +1348,7 @@
   // The early seats run well below full speed so a newcomer has time to read each signal; the pace
   // climbs to full by Seat VI. The speed switch puts every seat a little above full speed for
   // players who want it, and pays more for it. Transmissions keep one pace so scores compare.
-  const EASY_PACE = [0.62, 0.66, 0.72, 0.8, 0.9];
+  const EASY_PACE = [0.52, 0.58, 0.66, 0.76, 0.88];
   function pace() {
     if (txMode) return 0.75;
     if (fast) return 1.15;
@@ -1451,7 +1451,9 @@
     initAudio();
     resetRun();
     introT = 0;
+    introI = 0;
     setMode('intro');
+    ui.skip.textContent = 'Skip ›';
     buildBackdrop();
   }
 
@@ -2143,7 +2145,7 @@
       ui.share.textContent = them ? 'Send it back' : sig.mine ? 'Send this signal' : 'Challenge a friend';
     }
     const canRetry = !txMode && retries > 0;
-    ui.retry.hidden = !canRetry;
+    ui.retry.hidden = ui.retryNote.hidden = !canRetry;
     if (canRetry) ui.retry.textContent = 'Replay ' + seatLabel() + ' · ' + retries + ' left';
     // a fall never sends the player back to the start: the next run begins at the seat they fell in
     const seatN = Math.min(level, LAST);
@@ -2616,6 +2618,12 @@
       ctx.restore();
     } else if (t.shade) {
       drawVoid(x, y, t.ph, isFront);
+      if (isFront && (txMode || seatOf(level) <= 3)) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,170,160,0.95)';
+        ctx.font = `700 ${Math.round(11.5 * U)}px ${FONT}`;
+        ctx.fillText("DON'T TOUCH", x, y + 46 * U);
+      }
     } else if (isCloaked(t)) {
       orbBody(x, y, r, '170,175,190', 0.9);
       ctx.fillStyle = 'rgba(220,225,240,0.9)';
@@ -2756,7 +2764,7 @@
     const top = b.top;
     ctx.fillStyle = 'rgb(230,196,106)';
     ctx.font = `700 ${Math.round(22 * U)}px ${FONT}`;
-    ctx.fillText('A MEMORY SURFACES', field.cx, top - 44 * U);
+    ctx.fillText('BONUS ROUND · A MEMORY SURFACES', field.cx, top - 44 * U);
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = `600 ${Math.round(13 * U)}px ${FONT}`;
     const picked = b.picked >= 0 ? b.tiles[b.picked] : null;
@@ -2947,10 +2955,43 @@
   }
 
   // ten-second opening: the premise in one line, then each gesture shown once
+  function introStep(d) {
+    if (mode !== 'intro' || performance.now() - introAt < 350) return; // one page per press
+    introAt = performance.now();
+    if (introI + d >= INTRO.length) { startGame(); return; }
+    introI = clamp(introI + d, 0, INTRO.length - 1);
+    introT = 0;
+    ui.skip.textContent = introI === INTRO.length - 1 ? 'Start ›' : 'Skip ›';
+    sfx.tick && sfx.tick();
+  }
+  // which moves are in play, for the legend
+  function movesNow() {
+    const n = txMode ? 3 : seatOf(level);
+    const list = [['Pulse', 0, 'swipe up', '↑'], ['Echo', 1, 'swipe down', '↓']];
+    if (n >= 2) list.push(['Flare', 2, 'double-tap', 'Space']);
+    if (n >= 4 && !txMode) list.push(['Lock', 3, 'press and hold', 'Shift']);
+    list.push(['Gap', -1, "don't touch", '']);
+    return list;
+  }
+  function drawLegend() {
+    if (W < H * 1.3 || W < 760) return; // phones keep the playfield clear; the legend is on the pause screen
+    const x = 26 * U, r = 10 * U;
+    let y = H * 0.36;
+    ctx.textAlign = 'left';
+    for (const [name, el, how, key] of movesNow()) {
+      ctx.globalAlpha = 0.85;
+      if (el < 0) { ctx.strokeStyle = 'rgba(255,150,140,0.9)'; ctx.lineWidth = 1.5 * U; ctx.beginPath(); ctx.arc(x + r, y, r * 0.8, 0, TAU); ctx.moveTo(x + r * 0.4, y - r * 0.6); ctx.lineTo(x + r * 1.6, y + r * 0.6); ctx.stroke(); }
+      else drawSolid(el, x + r, y, r, 1, ELEMENTS[el].rgb, 0.6);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.font = `600 ${Math.round(11.5 * U)}px ${FONT}`;
+      ctx.fillText(name + ': ' + how + (key && !TOUCH ? '  ·  ' + key : ''), x + r * 2 + 10 * U, y + 4 * U);
+      y += 30 * U;
+    }
+    ctx.globalAlpha = 1;
+  }
   function drawIntro() {
-    let t = introT, i = 0;
-    while (i < INTRO.length - 1 && t >= INTRO[i].dur) { t -= INTRO[i].dur; i++; }
-    const beat = INTRO[i], k = clamp(t / beat.dur, 0, 1);
+    // each page loops until the player moves on; nothing starts by itself
+    const i = introI, beat = INTRO[i], k = clamp((introT % (beat.dur + 0.7)) / beat.dur, 0, 1);
     const cx = field.cx, r = 27 * U;
     const y0 = field.top + 130 * U, yMid = lerp(y0, field.heartY, 0.42);
     const base = Math.min(field.heartY - 56 * U, yMid + 190 * U);
@@ -2961,8 +3002,7 @@
     ctx.fillText('NOVEMBER 2026. ASTEROID 1998 KY26 IS ACCELERATING.', cx, field.top - 14 * U);
     ctx.fillStyle = 'rgba(230,196,106,0.95)';
     ctx.fillText('IT IS SENDING A SIGNAL. ANSWER IT.', cx, field.top + 6 * U);
-    const capA = clamp(Math.min(k * 6, (1 - k) * 6), 0, 1);
-    ctx.fillStyle = `rgba(255,251,230,${capA})`;
+    ctx.fillStyle = 'rgba(255,251,230,1)';
     ctx.font = `600 ${Math.round(30 * U)}px ${FONT}`;
     ctx.fillText(TOUCH ? beat.touch : beat.desk, cx, field.top + 62 * U);
     for (let d = 0; d < INTRO.length; d++) {
@@ -2972,6 +3012,12 @@
       ctx.fill();
     }
 
+    {
+      const last = i === INTRO.length - 1, word = last ? 'START PLAYING' : 'NEXT';
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = `600 ${Math.round(12 * U)}px ${FONT}`;
+      ctx.fillText((i + 1) + ' OF ' + INTRO.length + '  ·  ' + (TOUCH ? 'TAP FOR ' + word : 'CLICK OR PRESS SPACE FOR ' + word), cx, H - 62 * U);
+    }
     drawSeat();
     if (beat.el < 0) {
       // the void drifts all the way down while the thumb stays lifted
@@ -3073,6 +3119,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    if (mode === 'play') drawLegend();
     // on the last seat, a faint line marks where cloaked signals show themselves
     if (ruleLevel() >= 7 && mode === 'play') {
       ctx.strokeStyle = 'rgba(255,220,130,0.22)';
@@ -3216,7 +3263,6 @@
       time += dt;
       introT += dt;
       scrollY += H * 0.14 * dt;
-      if (introT >= INTRO_TOTAL) startGame();
     } else if (mode === 'title' || mode === 'over' || mode === 'compose' || mode === 'collection') { time += dt; scrollY += H * 0.06 * dt; }
     if (mode === 'over' && overT < 1) {
       // the score counts up with a ticking tally once the falling tones have played
@@ -3277,6 +3323,8 @@
     ui.pauseTitle.textContent = !asking ? 'Paused' : txMode ? 'Play this transmission again?' : 'Start again from Seat I?';
     ui.restart2.textContent = txMode ? 'Start this transmission again' : 'Start over from Seat I';
     ui.speed2.hidden = txMode;
+    ui.legend.textContent = '';
+    for (const [name, , how, key] of movesNow()) { const li = document.createElement('li'); li.textContent = name + ': ' + how + (key && !TOUCH ? ' (' + key + ')' : ''); ui.legend.appendChild(li); }
   }
   function restartRun() {
     track('restart');
@@ -3302,6 +3350,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     initAudio();
     initHaptics();
+    if (mode === 'intro') { introStep(1); return; }
     if (mode === 'story') {
       if (firstCard()) { storyPtr = { id: e.pointerId, y0: e.clientY, dy: 0 }; return; }
       endStory();
@@ -3381,7 +3430,12 @@
     if (mode === 'title') { if (k === ' ' || k === 'Enter') { e.preventDefault(); startGame(firstSeat()); } return; }
     if (mode === 'collection') { if (k === 'Escape') setMode('title'); return; }
     if (mode === 'over') { if (k === ' ' || k === 'Enter') { e.preventDefault(); startGame(); } return; }
-    if (mode === 'intro') { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); startGame(); } return; }
+    if (mode === 'intro') {
+      if (k === 'Escape') { e.preventDefault(); startGame(); }
+      else if (k === ' ' || k === 'Enter' || k === 'ArrowRight') { e.preventDefault(); if (!e.repeat) introStep(1); }
+      else if (k === 'ArrowLeft') { e.preventDefault(); introStep(-1); }
+      return;
+    }
     if (mode === 'story') {
       if ((k === 'ArrowUp' || k === 'w' || k === 'W') && firstCard()) { e.preventDefault(); wakeBySwipe(); }
       else if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); endStory(); }
