@@ -124,7 +124,43 @@
   function cgHappy() { if (cg.sdk) { try { cg.sdk.game.happytime(); } catch (e) { /* ignore */ } } }
   // A link back into the game. On the portal it is the portal's own invite link, never an
   // outside address; if the SDK is not there, shares go out as text with no link at all.
+  /* ---------- Telegram Mini App ---------- */
+  // Inside Telegram the same page runs as a mini app: links reopen it in the chat, sharing goes
+  // through Telegram's own picker, and its haptics replace the browser's. Elsewhere this is inert
+  // and Telegram's script is never loaded.
+  const TG_APP = 'https://t.me/atumaa_bot/play';
+  let tgStart = '', tg = null;
+  try {
+    tgStart = new URLSearchParams(location.search).get('tgWebAppStartParam') || '';
+    const m = /tgWebAppData=([^&]*)/.exec(location.hash);
+    if (!tgStart && m) tgStart = new URLSearchParams(decodeURIComponent(m[1])).get('start_param') || '';
+  } catch (e) { /* not in Telegram */ }
+  const TG = !PORTAL && (/tgWebApp/.test(location.hash) || !!tgStart);
+  // a start parameter may only hold letters, digits, _ and -, so pairs are joined as k-v_k-v
+  const tgPack = (params) => Object.keys(params).map((k) => k + '-' + params[k]).join('_');
+  const tgUnpack = (str) => { const o = {}; for (const part of str.split('_')) { const i = part.indexOf('-'); if (i > 0) o[part.slice(0, i)] = part.slice(i + 1); } return o; };
+  if (TG) {
+    const sc = document.createElement('script');
+    sc.src = 'https://telegram.org/js/telegram-web-app.js';
+    sc.onload = () => {
+      try {
+        tg = window.Telegram && window.Telegram.WebApp;
+        if (!tg) return;
+        tg.ready();
+        tg.expand();
+        if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); // or every swipe down would close the game
+        if (tg.setHeaderColor) tg.setHeaderColor('#040a0c');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#040a0c');
+      } catch (e) { tg = null; }
+    };
+    document.head.appendChild(sc);
+  }
+  function tgShare(text, url) {
+    if (!tg || !tg.openTelegramLink) return false;
+    try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url || TG_APP) + '&text=' + encodeURIComponent(text)); track('tg/shared'); return true; } catch (e) { return false; }
+  }
   function linkFor(params) {
+    if (TG) { const q = tgPack(params); return TG_APP + (q ? '?startapp=' + q : ''); }
     if (PORTAL) {
       if (cg.sdk) { try { return cg.sdk.game.inviteLink(params) || ''; } catch (e) { return ''; } }
       return '';
@@ -671,6 +707,12 @@
   function buzz(pattern) {
     if (!hapticsOn || !pattern) return;
     try {
+      if (tg && tg.HapticFeedback) {
+        const ms = Array.isArray(pattern) ? pattern.reduce((a, b) => a + b, 0) : pattern;
+        if (ms >= 150) tg.HapticFeedback.notificationOccurred('error');
+        else tg.HapticFeedback.impactOccurred(ms <= 20 ? 'light' : ms <= 45 ? 'medium' : 'heavy');
+        return;
+      }
       if (canVibrate) navigator.vibrate(pattern);
       else if (iosSwitch) {
         const ticks = Array.isArray(pattern) ? Math.min(3, Math.ceil(pattern.length / 2)) : 1;
@@ -809,7 +851,10 @@
     } catch (e) { return null; }
   }
   function signalFromUrl() {
-    try { const p = new URLSearchParams(location.search); return signalFrom((k) => p.get(k)); } catch (e) { return null; }
+    try {
+      if (tgStart) { const o = tgUnpack(tgStart); return signalFrom((k) => (k in o ? o[k] : null)); }
+      const p = new URLSearchParams(location.search); return signalFrom((k) => p.get(k));
+    } catch (e) { return null; }
   }
 
   // one signal a day, the same for everyone: the date is hashed into a signal code
@@ -938,6 +983,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => { track(kind + '/copied'); note('Copied. Paste it to a friend.'); }, () => note(text + (url ? ' ' + url : '')));
       else note(text + (url ? ' ' + url : ''));
     };
+    if (tgShare(text, url)) return;
     if (!navigator.share) { copy(); return; }
     navigator.share({ title: 'Atumaa — The Seventh Seat', text, ...(url ? { url } : {}) }).then(() => track(kind + '/sent'), (err) => { if (err && err.name === 'AbortError') track(kind + '/share-cancelled'); else copy(); });
   }
@@ -1316,6 +1362,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => { track(kind + '-copied'); note('Copied. Paste it to a friend.'); }, () => note(text + (url ? ' ' + url : '')));
       else note(text + (url ? ' ' + url : ''));
     };
+    if (tgShare(text, url)) return;
     if (!navigator.share) { copy(); return; }
     let withCard = false;
     try { withCard = !txMode && !!(cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })); } catch (e) { withCard = false; }
@@ -3500,6 +3547,7 @@
     const copy = () => {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => { ui.endShare.textContent = 'Copied'; }, () => {});
     };
+    if (tgShare(text, url)) return;
     if (!navigator.share) { copy(); return; }
     navigator.share({ title: 'Atumaa — The Seventh Seat', text, ...(url ? { url } : {}) }).catch((err) => { if (!err || err.name !== 'AbortError') copy(); });
   });
@@ -3548,6 +3596,7 @@
     if (signal) { showWaitingSignal(); if (mode === 'title') setMode('title'); }
   });
   resize();
+  if (TG) track(tgStart ? 'tg/open-from-link' : 'tg/open', true);
   setMode('title');
   requestAnimationFrame(frame);
 })();

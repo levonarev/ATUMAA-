@@ -260,3 +260,15 @@ python3 -m http.server 8000
 - **Legend.** The moves in play are listed at the left on wide screens and at the top of the pause panel everywhere.
 - **Silence says "DON'T TOUCH"** under the front Gap through Seat III and in transmissions.
 - **Replays are explained** under the replay button; the bonus round is labelled as one.
+
+## Telegram Mini App
+
+The same page runs as a Telegram Mini App; there is no separate build and no server.
+
+- Detected from Telegram's launch parameters (`tgWebApp…` in the address). Only then is Telegram's script loaded.
+- Calls `expand()` and `disableVerticalSwipes()` so a swipe down plays Echo instead of closing the app.
+- Links are `TG_APP?startapp=…` (`TG_APP` is at the top of the Telegram section in `game.js`), with the signal packed as `k-v_k-v`, e.g. `s-a3f9c_p-nc_r-11` or `daily-2026-12-08_p-5k_r-9`.
+- Share buttons open Telegram's chat picker; vibration uses Telegram's haptics.
+- Counted as `tg/open`, `tg/open-from-link` and `tg/shared`.
+
+BotFather setup: `/newapp` on the bot, web app address `https://atumaa.com/`, short name `play`.
