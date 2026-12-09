@@ -128,7 +128,7 @@
   // Inside Telegram the same page runs as a mini app: links reopen it in the chat, sharing goes
   // through Telegram's own picker, and its haptics replace the browser's. Elsewhere this is inert
   // and Telegram's script is never loaded.
-  const TG_APP = 'https://t.me/atumaa_ai/play';
+  const TG_APP = 'https://t.me/atumaa_ai_bot/play';
   let tgStart = '', tg = null;
   try {
     tgStart = new URLSearchParams(location.search).get('tgWebAppStartParam') || '';
