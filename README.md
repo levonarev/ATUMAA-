@@ -273,4 +273,4 @@ The same page runs as a Telegram Mini App; there is no separate build and no ser
 
 BotFather setup: `/newapp` on the bot, web app address `https://atumaa.com/`, short name `play`.
 
-The bot's handle is `@atumaa_ai`; `atumaa_bot` is only its display name, so links must use `atumaa_ai`.
+The mini app is registered on `@atumaa_ai_bot` with the short name `play`, so links are `t.me/atumaa_ai_bot/play` (BotFather's confirmation message shows the exact link).
