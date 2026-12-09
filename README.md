@@ -31,8 +31,8 @@ from the trailer that adds one complication on top of the last:
 | VI | The Corridor | Inside | Mirrored signals (swipe the opposite way) |
 | VII | The Seventh Seat | The chamber | Cloaked signals (revealed late) |
 
-The first time a seat is reached (and never again automatically), a story card appears before the signals: a still from the
-film (`story/1.jpg` to `story/10.jpg`), the date and two or three lines of story. The text lives
+The first time a seat is reached (and never again automatically), a story card appears before the signals: the seat's own scenery,
+the date and two or three lines of story. The text lives
 in the `WORLDS` table at the top of `game.js`. Cards move on by themselves after seven seconds
 (four and a half for Seats VIII–X, which come after the ending) or on a tap, and the current
 seat's card can be reopened from the pause screen. A fall is not the end of a run: the seat can be
@@ -154,8 +154,8 @@ GoatCounter does not time sessions itself, so those four marks are how session l
   Seat I unless they choose it. The end screen also offers today's transmission and the
   composer, and says what the run added to the collection.
 - **Progress that carries over.** The furthest seat reached is kept, and the title offers
-  "Continue · Seat N". Story stills unlock as seats are reached and tracks as they are heard;
-  the Collection screen shows them, replays a still's story card and plays an unlocked track.
+  "Continue · Seat N". Tracks unlock as they are heard;
+  the Music screen lists them and plays an unlocked track.
 
 ## Difficulty
 
@@ -201,7 +201,6 @@ python3 -m http.server 8000
 - `game.js` — the whole game (canvas rendering, gestures, audio)
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `og.png` — install and link-preview assets
 - `music/` — the soundtrack
-- `story/` — one still per seat, taken from the film's episodes
 - `backend/` — the board server and how to deploy it (not served as part of the game)
 - `CNAME` — custom domain for GitHub Pages
 
@@ -246,3 +245,10 @@ python3 -m http.server 8000
 - **Daily** transmissions are numbered from 1 November 2026 (`dayNumber`). The seven-day row on the title sits behind "This week".
 - **Counting** separates `first-move` from `first-answer`, and shares into asked / done / cancelled / copied; `challenge/completed`, `reply/compose`, `reply/sent`.
 - Devices set to reduce motion get no screen shake or scroll kick.
+
+## Stand-alone game and third review pass
+
+- **No film material.** The game is its own thing: no photographs, no wording about a film. Story cards are drawn from each seat's scenery, the `story/` folder is gone, and the Collection became a Music screen.
+- **Result grid.** A transmission ends with one square per signal (🟨 resonant, 🟩 answered, ⬜ silence respected, ⬛ missed). The share is plain text, `ATUMAA No. N  11/13` then the grid and the link, so it pastes anywhere.
+- **Portal build starts playing.** On CrazyGames there are no story cards; the first run goes straight to the guided signals, and the "happy" moment fires when Seat I is cleared as well as at the ending.
+- Covers in `crazygames/` are drawn from the game.
