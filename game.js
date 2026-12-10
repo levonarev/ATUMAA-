@@ -68,7 +68,7 @@
     bestTitle: $('best-title'), bestOver: $('best-over'),
     sound: $('btn-sound'),
     // send a signal
-    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), legend: $('legend'), retryNote: $('retry-note'), gridOver: $('grid-over'), composeBtn: $('btn-compose'), weekBtn: $('btn-week'), latest: $('btn-latest'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
+    compose: $('screen-compose'), start: $('btn-start'), premise: $('premise'), duelLine: $('duel-line'), legend: $('legend'), retryNote: $('retry-note'), gridOver: $('grid-over'), composeBtn: $('btn-compose'), weekBtn: $('btn-week'), latest: $('btn-latest'), week: $('week'), weekOver: $('week-over'), menuBtn: $('btn-menu'),
     glyphTitle: $('glyph-title'), glyphCompose: $('glyph-compose'), glyphOver: $('glyph-over'),
     tapPad: $('tap-pad'), composeHint: $('compose-hint'), composeCount: $('compose-count'),
     playSignal: $('btn-play-signal'), redo: $('btn-redo'),
@@ -1146,7 +1146,7 @@
     buildBackdrop();
     last = performance.now();
     showBanner(world().name + '<small>' + seatLabel() + ' · ' + world().adds + '</small>', 2.4);
-    sfx.call();
+    sfx.best();
   }
   function wrapText(text, x, y, maxW, lineH) {
     let line = '';
@@ -1258,6 +1258,49 @@
   let practiceQ = [], practising = false, jumped = false, seatSpawned = 0, endKind = 'seat';
   let fails = {};
   let urlSeat = 0; // ?seat=N, for trying a seat directly
+  /* ---------- Challenge a friend to a campaign run ----------
+     A run that began at Seat I can be sent as a challenge: the link carries the seat reached,
+     the points and, in Telegram, the sender's first name. The friend plays from Seat I with that
+     result on screen the whole time, and can send their own result back. */
+  let duel = null, duelRun = false, duelPassed = false, fromOne = false;
+  const hexName = (name) => { // a start parameter cannot hold letters outside a-z, so the name travels as hex
+    let out = '';
+    try { for (const ch of String(name || '').replace(/[^\p{L}\p{N} ]/gu, '').trim().slice(0, 14)) { const h = [...new TextEncoder().encode(ch)].map((b) => b.toString(16).padStart(2, '0')).join(''); if (out.length + h.length > 40) break; out += h; } } catch (e) { out = ''; }
+    return out;
+  };
+  const unhexName = (hex) => {
+    try { if (!/^([0-9a-f]{2}){1,20}$/.test(hex || '')) return ''; return new TextDecoder().decode(new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16)))).replace(/[^\p{L}\p{N} ]/gu, '').slice(0, 14); } catch (e) { return ''; }
+  };
+  function duelFrom(get) {
+    const c = parseInt(get('c') || '', 10), q = parseInt(get('q') || '', 36);
+    if (!(c >= 1 && c <= WORLDS.length) || !Number.isFinite(q) || q < 0 || q > 9999999) return null;
+    return { c, q, n: unhexName(get('n')) };
+  }
+  function duelFromUrl() {
+    try {
+      if (tgStart) { const o = tgUnpack(tgStart); return duelFrom((k) => (k in o ? o[k] : null)); }
+      const p = new URLSearchParams(location.search); return duelFrom((k) => p.get(k));
+    } catch (e) { return null; }
+  }
+  const myName = () => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || ''; } catch (e) { return ''; } };
+  const mySeat = () => Math.min(seatOf(level), WORLDS.length);
+  const duelWho = (cap) => (duel && duel.n ? duel.n : cap ? 'Your friend' : 'your friend');
+  const duelMark = () => 'Seat ' + ROMAN[duel.c - 1] + ' · ' + duel.q.toLocaleString();
+  const duelAhead = () => !!duel && (mySeat() > duel.c || (mySeat() === duel.c && score > duel.q));
+  function duelLine() {
+    ui.duelLine.hidden = !duelRun;
+    if (!duelRun) return;
+    ui.duelLine.textContent = (duelPassed ? 'Ahead of ' : 'Beat ') + duelWho() + ': ' + duelMark();
+    ui.duelLine.classList.toggle('ahead', duelPassed);
+  }
+  function duelCheck() {
+    if (!duelRun || duelPassed || !duelAhead()) return;
+    duelPassed = true;
+    duelLine();
+    track('duel/passed');
+    showBanner('You passed ' + duelWho() + '<small>' + duelMark() + ' is behind you. Keep going.</small>', 2.4);
+    sfx.best();
+  }
   const firstSeat = () => (signal ? 1 : urlSeat || far);
   let overLine = '';
   // A signal run is a transmission: thirteen signals, identical for everyone who opens it,
@@ -1352,11 +1395,17 @@
   }
 
   function shareSignal() {
-    const kind = txMode ? 'share/challenge' : 'share/run';
+    const asDuel = !txMode && fromOne;
+    const kind = txMode ? 'share/challenge' : asDuel ? 'share/duel' : 'share/run';
     track(kind + '-asked');
-    const url = signal ? signalUrl(signal, score) : linkFor({});
+    const mine = 'Seat ' + ROMAN[mySeat() - 1] + ' with ' + score.toLocaleString() + ' points';
+    const nm = hexName(myName());
+    const url = signal ? signalUrl(signal, score) : asDuel ? linkFor({ c: mySeat(), q: Math.round(score).toString(36), ...(nm ? { n: nm } : {}) }) : linkFor({});
     const lead = !signal ? '' : signal.daily ? dayLabel(signal.daily) + '. ' : signal.mine ? 'I sent you a signal. Answer it. ' : 'I answered this signal. Your turn. ';
-    const text = txMode ? resultLine() : lead + resultLine();
+    const text = txMode ? resultLine()
+      : asDuel && duelRun ? 'ATUMAA: I reached ' + mine + '. You had Seat ' + ROMAN[duel.c - 1] + ' with ' + duel.q.toLocaleString() + '. Your move.'
+      : asDuel ? 'ATUMAA: I reached ' + mine + '. Start from Seat I and beat me.'
+      : lead + resultLine();
     const note = (msg) => { ui.shareNote.textContent = msg; };
     const copy = () => {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + (url ? ' ' + url : '')).then(() => { track(kind + '-copied'); note('Copied. Paste it to a friend.'); }, () => note(text + (url ? ' ' + url : '')));
@@ -1449,6 +1498,7 @@
     spawnTimer = 1.2;
     ui.grove.textContent = seatLabel();
     buildBackdrop();
+    duelCheck();
     showBanner(world().name + '<small>' + seatLabel() + (level <= LAST ? ' · ' + world().adds : ' · faster') + '</small>', 2.4);
     if (txMode) {
       goal = TX_N;
@@ -1510,10 +1560,15 @@
     const from = !txMode && Number.isInteger(at) && at > 1 ? Math.min(at, WORLDS.length) : 1;
     if (from > 1) guided = false;
     jumped = !!urlSeat; // only a run opened by a ?seat link is kept out of the best score
+    fromOne = from === 1 && !txMode && !urlSeat && !PORTAL;
+    duelRun = !!duel && fromOne;
+    duelPassed = false;
+    if (duelRun) track('duel/start');
     playSong(txMode ? 'prelude' : trackFor(from));
     track('run/' + (!txMode ? 'campaign' : signal.daily ? 'daily' : signal.mine ? 'signal-own' : 'signal-friend'));
     setMode('play');
     setupLevel(txMode ? 3 : from);
+    duelLine();
   }
 
   // a fall is not the end: the seat can be replayed, three times in a run
@@ -1551,12 +1606,12 @@
       ui.weekBtn.hidden = fresh || !!signal;
       ui.weekBtn.textContent = 'This week · ' + weekCount() + ' of 7';
       // someone who followed a friend's link sees only that challenge until it is played
-      ui.title.classList.toggle('arrival', !!signal);
-      ui.menuBtn.hidden = !signal;
+      ui.title.classList.toggle('arrival', !!signal || !!duel);
+      ui.menuBtn.hidden = !signal && !duel;
       ui.daily.textContent = "Today's transmission · No. " + dayNumber() + (run ? ' · streak ' + days(run) : '');
       // a returning player picks up at the furthest seat they have reached
-      const resume = !signal && !urlSeat && far > 1;
-      if (!signal) ui.start.textContent = resume ? 'Continue · Seat ' + ROMAN[far - 1] : 'Answer the signal';
+      const resume = !signal && !duel && !urlSeat && far > 1;
+      if (!signal) ui.start.textContent = duel ? 'Take the challenge' : resume ? 'Continue · Seat ' + ROMAN[far - 1] : 'Answer the signal';
       ui.restart.hidden = !resume;
       ui.collectBtn.hidden = fresh;
       ui.collectBtn.textContent = 'Music · ' + heard.size + ' of ' + ORDER.length + ' tracks';
@@ -1961,6 +2016,7 @@
   }
 
   function clearedOne() {
+    duelCheck();
     cleared++;
     totalCleared++;
     if (guided && level === 1 && spawned < 4 && !targets.length) spawnTimer = Math.min(spawnTimer, 0.6);
@@ -2191,13 +2247,20 @@
         : 'Send it on and see who can match you.');
       ui.share.textContent = them ? 'Send it back' : sig.mine ? 'Send this signal' : 'Challenge a friend';
     }
+    if (duelRun) {
+      const won = duelAhead(), tie = mySeat() === duel.c && score === duel.q;
+      ui.signalResult.hidden = false;
+      ui.signalResult.textContent = duelWho(true) + ' reached Seat ' + ROMAN[duel.c - 1] + ' with ' + duel.q.toLocaleString() + '. You reached Seat ' + ROMAN[mySeat() - 1] + ' with ' + score.toLocaleString() + '. ' + (tie ? 'A dead heat.' : won ? 'You win.' : 'Not yet. Replay the seat or go again.');
+      track(won ? 'duel/won' : tie ? 'duel/tied' : 'duel/lost');
+    }
+    if (!sig && fromOne) ui.share.textContent = duelRun ? 'Send it back' : 'Challenge a friend';
     const canRetry = !txMode && retries > 0;
     ui.retry.hidden = ui.retryNote.hidden = !canRetry;
     if (canRetry) ui.retry.textContent = 'Replay ' + seatLabel() + ' · ' + retries + ' left';
     // a fall never sends the player back to the start: the next run begins at the seat they fell in
     const seatN = Math.min(level, LAST);
-    ui.again.textContent = sig ? 'Rematch' : canRetry ? 'Start again at Seat ' + ROMAN[seatN - 1] : 'Play Seat ' + ROMAN[seatN - 1] + ' again';
-    ui.fromOne.hidden = txMode || seatN === 1;
+    ui.again.textContent = sig ? 'Rematch' : duelRun ? 'Try again from Seat I' : canRetry ? 'Start again at Seat ' + ROMAN[seatN - 1] : 'Play Seat ' + ROMAN[seatN - 1] + ' again';
+    ui.fromOne.hidden = txMode || seatN === 1 || duelRun;
     ui.free.textContent = far > 1 ? 'Back to the campaign · Seat ' + ROMAN[far - 1] : 'Play the campaign';
     ui.daily2.textContent = "Today's transmission" + (dailyBest(today()) ? '' : ' · new today');
     const got = [];
@@ -2207,7 +2270,7 @@
     // one main action per outcome: replay the seat, start again, or send the challenge
     ui.again.className = !txMode && !canRetry ? 'primary' : 'secondary';
     const friend = !!(sig && !sig.daily && !sig.mine);
-    ui.share.className = txMode && !friend ? 'primary' : 'secondary';
+    ui.share.className = (txMode && !friend) || (duelRun && duelAhead()) ? 'primary' : 'secondary';
     ui.composeBtn.textContent = friend ? 'Send a rhythm back' : 'Send a signal of your own';
     ui.composeBtn.className = friend ? 'primary' : 'secondary';
     ui.composeBtn.parentNode.insertBefore(ui.composeBtn, friend ? ui.share : ui.free);
@@ -3510,7 +3573,7 @@
   window.addEventListener('blur', () => { keyHold = false; endHold(); if (mode === 'play') setMode('pause'); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') setMode('pause'); });
 
-  $('btn-start').addEventListener('click', () => startGame(firstSeat()));
+  $('btn-start').addEventListener('click', () => startGame(duel && !signal ? 1 : firstSeat()));
   ui.restart.addEventListener('click', () => startGame(1));
   ui.collectBtn.addEventListener('click', openCollection);
   $('btn-collection-back').addEventListener('click', () => setMode('title'));
@@ -3519,8 +3582,8 @@
   $('btn-how').addEventListener('click', startIntro);
   ui.weekBtn.addEventListener('click', () => { ui.week.hidden = !ui.week.hidden; if (!ui.week.hidden) { track('week/open'); renderWeek(ui.week); } });
   ui.latest.addEventListener('click', () => { const l = [...heard].pop(); if (l) playPreview(l); });
-  ui.menuBtn.addEventListener('click', () => { signal = null; ui.glyphTitle.hidden = true; ui.premise.textContent = 'Six heard the signal. The seventh seat is yours.'; setMode('title'); });
-  $('btn-again').addEventListener('click', () => { track(txMode ? 'next/rematch' : 'next/play-seat-again'); startGame(txMode ? undefined : level); });
+  ui.menuBtn.addEventListener('click', () => { signal = null; duel = null; ui.glyphTitle.hidden = true; ui.premise.textContent = 'Six heard the signal. The seventh seat is yours.'; setMode('title'); });
+  $('btn-again').addEventListener('click', () => { track(txMode ? 'next/rematch' : 'next/play-seat-again'); startGame(txMode ? undefined : duelRun ? 1 : level); });
   $('btn-resume').addEventListener('click', togglePause);
   $('btn-pause').addEventListener('click', togglePause);
   ui.skip.addEventListener('click', startGame);
@@ -3586,6 +3649,11 @@
     ui.start.textContent = 'Answer it';
   }
   if (signal) showWaitingSignal();
+  if (!signal && !urlSeat && !PORTAL) duel = duelFromUrl();
+  if (duel) {
+    track('opened/duel-link');
+    ui.premise.textContent = duelWho(true) + ' reached Seat ' + ROMAN[duel.c - 1] + ' with ' + duel.q.toLocaleString() + ' points. Start from Seat I and go further.';
+  }
   // iOS suspends audio when the app is left; it may only be resumed from a touch
   for (const ev of ['touchend', 'click']) document.addEventListener(ev, () => { if (ac && ac.state === 'suspended') ac.resume(); });
   // on the portal, a friend's invite arrives through the SDK once it has started
