@@ -274,3 +274,12 @@ The same page runs as a Telegram Mini App; there is no separate build and no ser
 BotFather setup: `/newapp` on the bot, web app address `https://atumaa.com/`, short name `play`.
 
 The mini app is registered on `@atumaa_ai_bot` with the short name `play`, so links are `t.me/atumaa_ai_bot/play` (BotFather's confirmation message shows the exact link).
+
+## Challenge a friend
+
+A run that began at Seat I can be sent as a challenge. The link carries the seat reached (`c`), the
+points in base 36 (`q`) and, inside Telegram, the sender's first name as hex (`n`). The friend sees the
+result on the title screen, plays from Seat I with a "Beat Anna: Seat V · 1,240" line under the seat
+name for the whole run, gets a banner at the moment they pass it, and sees both results side by side at
+the end with a "Send it back" button. Further seat wins; points break a tie. Runs that began at a later
+seat are shared the ordinary way, so every challenge is like for like.
