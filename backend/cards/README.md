@@ -6,7 +6,7 @@ rules in `cards/engine.js` (the same file the page uses for practice), and sends
 only their own cards. The free Cloudflare plan is enough.
 
 Until this is deployed and its address is put in `SERVER_URL` at the top of `cards/cards.js`,
-the card table offers practice against bots only.
+tables with friends are trial tables run by the initiator's own page (`cards/p2p.js`).
 
 ## Deploy
 
