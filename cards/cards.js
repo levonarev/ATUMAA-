@@ -237,9 +237,13 @@ function onTable(m) {
 
 function joinTable(id, game, seats) {
   S.note = t('connecting'); S.dead = false;
-  if (!P.isTrialId(id)) S.conn = new RemoteTable(id, onTable);
-  else if (game || P.savedHost() === id) S.conn = new P.HostTable(id, me(), game, seats, onTable, RELAY); // my own table, new or picked up again
-  else S.conn = new P.GuestTable(id, me(), onTable, RELAY);
+  // a table that has been left may still have a message on its way: only the current one is heard
+  let conn = null;
+  const on = (m) => { if (S.conn === conn) onTable(m); };
+  if (!P.isTrialId(id)) conn = new RemoteTable(id, on);
+  else if (game || P.savedHost() === id) conn = new P.HostTable(id, me(), game, seats, on, RELAY); // my own table, new or picked up again
+  else conn = new P.GuestTable(id, me(), on, RELAY);
+  S.conn = conn;
   render();
 }
 
