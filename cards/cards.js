@@ -2,9 +2,11 @@
 // The rules live in engine.js. Practice runs them here against bots; a table with friends is
 // run by the server in backend/cards, which this page talks to over a WebSocket.
 import * as E from './engine.js';
+import * as P from './p2p.js';
 
 // The table server's address, e.g. 'https://atumaa-cards.<name>.workers.dev'. While this is
-// empty there are no online tables: only practice is offered.
+// empty, tables with friends are trial tables: the initiator's page runs the game and the
+// players reach it through a public relay (see p2p.js).
 const SERVER_URL = '';
 const TG_APP = 'https://t.me/atumaa_ai_bot/play';
 const LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -12,6 +14,8 @@ const QS = new URLSearchParams(location.search);
 // a local server may be named in the address, but only on a developer's own machine:
 // the page's Telegram sign-in is never sent to an address taken from a link
 const SERVER = LOCALHOST && QS.get('server') ? QS.get('server') : SERVER_URL;
+const RELAY = LOCALHOST && QS.get('relay') ? QS.get('relay') : '';
+const TRIAL = !SERVER && P.available();
 
 /* ---------- words ---------- */
 
@@ -34,6 +38,7 @@ const TEXT = {
     again: 'Play again', againWait: 'Waiting for the others… {a}/{b}', toLobby: 'Choose another game', out: 'out', leftTag: 'left',
     chat: 'Table talk', say: 'Say something…', yourTurn: 'Your turn',
     inviteText: 'Join me for a game of {g}. Tap to sit down at the table.',
+    trialNote: 'Trial table: it lives on the phone of whoever opens it. Keep the game open while you play.', hostAway: 'The host is away. Waiting for them to come back…', yourName: 'Your name', noRelay: 'The table could not be reached. Check the connection and try again.',
     rulesDurak: ['36 cards, six each. The last card of the stock shows the trump suit.', 'The attacker plays a card. The defender beats it with a higher card of the same suit, or with any trump.', 'Others may add cards of a rank already on the table, up to six.', 'Beaten cards leave the game and the defender attacks next. A defender who cannot beat takes everything and misses a turn.', 'Everyone draws back up to six. When the stock is gone, the last player holding cards is the durak.'],
     rules21: ['Everyone gets two cards. Pictures count 10, an ace 11 or 1.', 'On your turn take another card or say enough. Over 21 and you are out of the round.', 'Closest to 21 takes the round. 21 in two cards beats any other 21. A tie is shared.', 'First to five rounds wins the match. Points only: nothing is staked.'],
     rulesBust: ['36 cards, six each, a trump suit as in Durak. Cards count 6–10 as written, jack 2, queen 3, king 4, ace 11.', 'The attacker lays one to three cards. Their sum is the attack.', 'The defender lays cards that add up to more than the attack, but never over 21.', 'Short of the mark? Take a card off the stock, blind. Over 21 and you pick up everything.', 'An attack with a trump is answered only with a trump. A defence with a trump wins a tie.', 'Beat it and the cards leave the game, and you attack next. The last player holding cards loses.'],
@@ -56,6 +61,7 @@ const TEXT = {
     again: 'Сыграть ещё', againWait: 'Ждём остальных… {a}/{b}', toLobby: 'Выбрать другую игру', out: 'вышел', leftTag: 'ушёл',
     chat: 'Разговор за столом', say: 'Скажите что-нибудь…', yourTurn: 'Ваш ход',
     inviteText: 'Сыграем в «{g}»? Нажми, чтобы сесть за стол.',
+    trialNote: 'Пробный стол: он живёт в телефоне того, кто его открыл. Не закрывайте игру, пока играете.', hostAway: 'Хозяин стола отошёл. Ждём, когда вернётся…', yourName: 'Ваше имя', noRelay: 'Не удалось связаться со столом. Проверьте связь и попробуйте ещё раз.',
     rulesDurak: ['36 карт, по шесть каждому. Последняя карта колоды показывает козырь.', 'Ходящий кладёт карту. Отбивающийся бьёт её старшей картой той же масти или любым козырем.', 'Остальные могут подкидывать карты тех достоинств, что уже лежат на столе, всего до шести.', 'Отбитые карты уходят в отбой, и отбившийся ходит следующим. Кто не отбился, забирает всё и пропускает ход.', 'Все добирают до шести. Когда колода кончится, последний с картами на руках остаётся в дураках.'],
     rules21: ['Каждому по две карты. Картинки считаются за 10, туз за 11 или 1.', 'В свой ход возьмите ещё карту или скажите «хватит». Больше 21, и раунд для вас окончен.', 'Раунд берёт тот, кто ближе к 21. 21 на двух картах старше любого другого 21. Ничья делится.', 'Партия идёт до пяти раундов. Только очки: ставок нет.'],
     rulesBust: ['36 карт, по шесть каждому, козырь как в «Дураке». Карты от 6 до 10 считаются по номиналу, валет 2, дама 3, король 4, туз 11.', 'Ходящий кладёт от одной до трёх карт. Их сумма и есть атака.', 'Отбивающийся выкладывает карты на сумму больше атаки, но не выше 21.', 'Не хватает? Тяните карту из колоды вслепую. Перебор, и вы забираете всё.', 'На атаку с козырем отвечают только с козырем. Защита с козырем выигрывает при равной сумме.', 'Отбились: карты уходят из игры, и вы ходите следующим. Проигрывает последний, у кого остались карты.'],
@@ -118,6 +124,13 @@ function authString() {
   return 'dev:' + id + ':' + (QS.get('name') || 'Guest ' + id.slice(0, 3));
 }
 
+// who the player says they are at a trial table (nobody checks it there)
+function me() {
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u) return { name: u.first_name || 'Player', photo: typeof u.photo_url === 'string' && u.photo_url.startsWith('https://t.me/') ? u.photo_url : '' };
+  return { name: QS.get('name') || S.name || (S.lang === 'ru' ? 'Гость' : 'Guest'), photo: '' };
+}
+
 /* ---------- state ---------- */
 
 const S = {
@@ -133,6 +146,7 @@ const S = {
   const saved = store.get('cards.lang');
   const guess = (navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
   S.lang = saved === 'ru' || saved === 'en' ? saved : guess;
+  S.name = (store.get('cards.name') || '').slice(0, 24);
   if (GAME_KEY[store.get('cards.game')]) S.game = store.get('cards.game');
 }
 const t = (key, vars) => {
@@ -210,23 +224,34 @@ function practice() {
   S.conn = new LocalTable(S.game, S.seats, (T) => { S.T = T; render(); });
 }
 
-function joinTable(id) {
-  S.note = t('connecting');
-  S.conn = new RemoteTable(id, (m) => {
-    if (m.t === 'table') { S.T = m; S.skew = Date.now() - (m.now || Date.now()); S.note = ''; if (S.wantInvite && m.phase === 'lobby') { S.wantInvite = false; askInvite(); } render(); }
-    else if (m.t === 'lost') { if (S.T) toast(t('lost')); else { S.note = t('lost'); render(); } }
-    else if (m.t === 'err') {
-      if (['full', 'gone', 'auth'].includes(m.code)) { S.T = null; S.note = t(m.code); S.dead = true; render(); }
-    } else if (m.t === 'chat') addChat(m.from, m.text);
-    else if (m.t === 'invite') shareInvite(m.prepared);
-  });
-  S.dead = false;
+// what a table says, whether it is run by the server or by a friend's phone
+function onTable(m) {
+  if (m.t === 'table') { S.T = m; S.skew = Date.now() - (m.now || Date.now()); S.note = ''; if (S.wantInvite && m.phase === 'lobby') { S.wantInvite = false; askInvite(); } render(); }
+  else if (m.t === 'lost') { if (S.T) toast(t('lost')); else { S.note = t('lost'); render(); } }
+  else if (m.t === 'away') toast(t('hostAway'));
+  else if (m.t === 'err') {
+    if (['full', 'gone', 'auth'].includes(m.code)) { S.T = null; S.conn = null; S.note = t(m.code); S.dead = true; render(); }
+  } else if (m.t === 'chat') addChat(m.from, m.text);
+  else if (m.t === 'invite') shareInvite(m.prepared);
+}
+
+function joinTable(id, game, seats) {
+  S.note = t('connecting'); S.dead = false;
+  if (!P.isTrialId(id)) S.conn = new RemoteTable(id, onTable);
+  else if (game || P.savedHost() === id) S.conn = new P.HostTable(id, me(), game, seats, onTable, RELAY); // my own table, new or picked up again
+  else S.conn = new P.GuestTable(id, me(), onTable, RELAY);
   render();
 }
 
 async function openTable() {
   store.set('cards.game', S.game);
   S.note = t('connecting'); S.dead = false; render();
+  if (!SERVER) {
+    const relay = await P.pickRelay(RELAY);
+    if (relay < 0) { S.note = t('noRelay'); S.dead = true; return render(); }
+    S.wantInvite = true;
+    return joinTable(P.newTrialId(relay), S.game, S.seats);
+  }
   try {
     const r = await fetch(SERVER + '/table', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth: authString(), game: S.game, seats: S.seats }) });
     const j = await r.json();
@@ -238,9 +263,14 @@ async function openTable() {
 
 /* ---------- the invitation ---------- */
 
-const tableLink = () => (tg || !LOCALHOST ? TG_APP + '?startapp=t-' + S.T.id : location.origin + location.pathname + '?server=' + encodeURIComponent(SERVER) + '&t=' + S.T.id);
+function tableLink() {
+  const id = S.T.id, here = location.origin + location.pathname;
+  if (tg) return TG_APP + '?startapp=t-' + id;
+  if (S.T.trial) return here + '?t=' + id + (RELAY ? '&relay=' + encodeURIComponent(RELAY) : ''); // a trial table also opens in any browser
+  return LOCALHOST ? here + '?server=' + encodeURIComponent(SERVER) + '&t=' + id : TG_APP + '?startapp=t-' + id;
+}
 // inside Telegram the server prepares a card with a button; the answer comes back as 'invite'
-function askInvite() { if (tg && tg.shareMessage) S.conn.send({ t: 'invite', lang: S.lang }); else shareInvite(null); }
+function askInvite() { if (tg && tg.shareMessage && !S.T.trial) S.conn.send({ t: 'invite', lang: S.lang }); else shareInvite(null); }
 function shareInvite(prepared) {
   if (!S.T) return;
   const text = t('inviteText', { g: gameName(S.T.game) }), link = tableLink();
@@ -324,15 +354,18 @@ function lobby() {
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
     </button>`).join('');
   const seats = [2, 3, 4].map((n) => `<button type="button" class="${n === S.seats ? 'on' : ''}" data-seats="${n}">${n}</button>`).join('');
-  const online = SERVER && authString();
+  const online = SERVER ? authString() : TRIAL;
   const why = !SERVER ? t('soon') : t('needTg');
+  const ask = TRIAL && !tg && !QS.get('name');
   return `<section class="lobby">
     <h1>${t('title')}</h1><p class="lead">${t('lead')}</p>
     <div class="games">${games}</div>
     <button type="button" class="link" data-do="rules">${S.rules ? t('hide') : t('rules') + ': ' + gameName(S.game)}</button>
     ${S.rules ? `<ol class="rules">${t(RULES_KEY[S.game]).map((r) => `<li>${r}</li>`).join('')}</ol>` : ''}
     <div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>
+    ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
     <button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button>
+    ${TRIAL ? `<p class="note">${t('trialNote')}</p>` : ''}
     ${online ? '' : `<p class="note">${why}</p>${SERVER && !inTg ? `<a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>` : ''}`}
     <button type="button" class="secondary" data-do="practice">${t('practice')}</button>
     <a class="link" href="../?home=1${location.hash}">${t('back')}</a>
@@ -356,7 +389,7 @@ function room(T) {
     <button type="button" class="primary" data-do="invite">${t('sendInvite')}</button>
     <button type="button" class="secondary" data-do="copy">${t('copy')}</button>
     ${host && T.players.length >= 2 ? `<button type="button" class="secondary" data-do="start">${t('start')}</button>` : ''}
-    <p class="note">${t('startNote')}</p>
+    <p class="note">${t('startNote')}${T.trial ? ' ' + t('trialNote') : ''}</p>
     <button type="button" class="link" data-do="leave">${t('leave')}</button>
   </section>`;
 }
@@ -542,6 +575,7 @@ $('main').addEventListener('click', (e) => {
     if (a) { buzz('light'); S.conn.act(a); }
   }
 });
+$('main').addEventListener('input', (e) => { if (e.target.id === 'name') { S.name = e.target.value.trim().slice(0, 24); store.set('cards.name', S.name); } });
 $('btn-lang').addEventListener('click', () => { S.lang = S.lang === 'en' ? 'ru' : 'en'; store.set('cards.lang', S.lang); renderChat(); render(); });
 $('btn-back').addEventListener('click', () => {
   const T = S.T;
@@ -558,6 +592,7 @@ $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat(
 
 loadTelegram().then(() => {
   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && !store.get('cards.lang')) S.lang = (tg.initDataUnsafe.user.language_code || '').startsWith('ru') ? 'ru' : S.lang;
-  const m = /^t-([a-z0-9]{6,16})$/.exec(startParam) || (LOCALHOST && /^([a-z0-9]{6,16})$/.exec(QS.get('t') || ''));
-  if (m && SERVER && authString()) joinTable(m[1]); else render();
+  const m = /^t-([a-z0-9]{6,16})$/.exec(startParam) || /^([a-z0-9]{6,16})$/.exec(QS.get('t') || '');
+  const id = m ? m[1] : TRIAL ? P.savedHost() : null; // no invitation, but a table of my own still open: back to it
+  if (id && P.isTrialId(id) ? TRIAL : id && SERVER && authString() && (startParam || LOCALHOST)) joinTable(id); else render();
 });

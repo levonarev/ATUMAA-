@@ -51,6 +51,7 @@ h2 { margin: 0; font: 700 22px/1.2 Georgia, "Times New Roman", serif; color: var
 .seg { display: flex; border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .28); }
 .seg button { width: 56px; height: 40px; font-weight: 700; }
 .seg .on { background: var(--brass); color: #2a2003; }
+#name { height: 46px; padding: 0 14px; border-radius: 14px; border: 0; font: inherit; text-align: center; background: var(--cream); color: var(--ink); user-select: text; -webkit-user-select: text; }
 .primary, .secondary { min-height: 48px; padding: 0 18px; border-radius: 14px; font-weight: 700; }
 .primary { background: linear-gradient(var(--brass), var(--brass-deep)); color: #2a2003; box-shadow: 0 2px 0 #7d6220, 0 6px 14px rgba(0, 0, 0, .3); }
 .secondary { background: rgba(0, 0, 0, .3); border: 1px solid rgba(232, 198, 106, .5); }

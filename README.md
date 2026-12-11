@@ -300,9 +300,18 @@ and quick reactions.
 - `cards/engine.js` — the rules of all three games, with no page or network in it. The page
   runs it for practice against bots; the server runs the same file for real tables.
 - `cards/cards.js`, `cards.css`, `index.html` — lobby, waiting room and table.
-- `backend/cards/` — the table server and how to deploy it. **Not deployed yet:** `SERVER_URL`
-  in `cards/cards.js` is empty, so only practice is offered and "Invite friends" is greyed out.
-  Do not describe the game as having online tables until the server is deployed.
+- `cards/p2p.js` — trial tables, used while there is no table server (`SERVER_URL` in
+  `cards/cards.js` is empty). The initiator's page runs the game and the other players reach it
+  through a free public MQTT relay (`broker.emqx.io`, with `broker.hivemq.com` as the second
+  choice). Everything on the relay is encrypted with keys derived from the table's id, which
+  travels only in the invitation link, and each player's cards are sealed with a key agreed
+  between that player and the host. What a trial table cannot do: it stops if the initiator
+  closes the game (reopening it within two hours picks the table up again); names are not
+  checked by Telegram; the invitation is a plain link, not a card with a button; and the relay
+  is a public service with no promises. A trial link also opens in an ordinary browser
+  (`atumaa.com/cards/?t=<id>`).
+- `backend/cards/` — the real table server and how to deploy it. **Not deployed.** Once its
+  address is in `SERVER_URL`, tables move to it and trial tables are no longer used.
 
 ## Challenge a friend
 
