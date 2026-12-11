@@ -1,0 +1,274 @@
+// Atumaa card table: a Cloudflare Worker that seats friends at one table and runs the game.
+// One Durable Object per table holds the deck and every hand, checks each move against the
+// rules in cards/engine.js, and sends each player only what they are allowed to see.
+//
+// Bindings: a Durable Object namespace TABLE (class Table), the secret BOT_TOKEN.
+// Optional variables: ALLOW_ORIGIN (default https://atumaa.com), BOT_NAME (atumaa_ai_bot),
+// APP_NAME (play), DEV ("1" accepts unsigned test players; never set it on the live server).
+//
+//   POST /table  { auth, game, seats }   -> { id }
+//   GET  /ws?table=ID  (WebSocket)       first message { t:'hello', auth }
+//
+// The player sends: hello, start, act { a }, again, leave, chat { text }, invite { lang }.
+// The server sends: table (the whole picture for that player), chat, invite { prepared }, err { code }.
+
+import * as E from '../../cards/engine.js';
+
+const TURN_MS = 40000;          // time for one move
+const SHOW_MS = 4500;           // how long a finished round of 21 stays on the table
+const LOBBY_MS = 30 * 60000;    // an invitation nobody took up
+const OVER_MS = 15 * 60000;     // a finished game waiting for a rematch
+const AUTH_MS = 24 * 3600000;   // how old a Telegram sign-in may be
+const MISSES = 3;               // moves missed in a row before a player is counted out (2 if offline)
+
+const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+const clean = (s, n = 24) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+const enc = new TextEncoder();
+
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? enc.encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(data)));
+}
+
+// Who is this? Telegram signs the mini app's launch data with the bot's token; only a player
+// whose data carries a valid signature is let in.
+async function identify(auth, env) {
+  if (typeof auth !== 'string' || !auth || auth.length > 4096) return null;
+  if (env.DEV === '1' && auth.startsWith('dev:')) {
+    const [, id, name] = auth.split(':');
+    return /^[a-z0-9]{1,16}$/i.test(id || '') ? { uid: 'd' + id, name: clean(name) || 'Guest', photo: '' } : null;
+  }
+  if (!env.BOT_TOKEN) return null;
+  try {
+    const p = new URLSearchParams(auth), hash = p.get('hash') || '';
+    p.delete('hash');
+    const check = [...p.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
+    const sig = await hmac(await hmac('WebAppData', env.BOT_TOKEN), check);
+    const hex = [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
+    let diff = hex.length ^ hash.length;
+    for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ hash.charCodeAt(i % (hash.length || 1));
+    if (diff) return null;
+    if (Math.abs(Date.now() - Number(p.get('auth_date')) * 1000) > AUTH_MS) return null;
+    const u = JSON.parse(p.get('user'));
+    if (!Number.isSafeInteger(u.id)) return null;
+    const photo = typeof u.photo_url === 'string' && u.photo_url.startsWith('https://t.me/') ? u.photo_url : '';
+    return { uid: 't' + u.id, tg: u.id, name: clean(u.first_name) || 'Player', photo };
+  } catch (e) { return null; }
+}
+
+function cors(request, env) {
+  const allow = env.ALLOW_ORIGIN || 'https://atumaa.com', origin = request.headers.get('origin') || '';
+  return { ok: env.DEV === '1' || origin === allow, headers: { 'access-control-allow-origin': env.DEV === '1' ? origin || '*' : allow, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' } };
+}
+const json = (body, status, headers) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url), c = cors(request, env);
+    if (request.method === 'OPTIONS') return json({}, 200, c.headers);
+    if (!c.ok) return json({ error: 'origin' }, 403, c.headers);
+
+    if (url.pathname === '/table' && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, c.headers); }
+      const user = await identify(body.auth, env);
+      if (!user) return json({ error: 'auth' }, 401, c.headers);
+      const seats = Number(body.seats);
+      if (!E.GAMES.includes(body.game) || ![2, 3, 4].includes(seats)) return json({ error: 'setup' }, 400, c.headers);
+      const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+      const made = await env.TABLE.get(env.TABLE.idFromName(id)).fetch('https://table/init', { method: 'POST', body: JSON.stringify({ id, game: body.game, seats, user }) });
+      return made.ok ? json({ id }, 200, c.headers) : json({ error: 'failed' }, 500, c.headers);
+    }
+
+    if (url.pathname === '/ws' && request.headers.get('upgrade') === 'websocket') {
+      const id = url.searchParams.get('table') || '';
+      if (!/^[a-z0-9]{6,16}$/.test(id)) return json({ error: 'table' }, 400, c.headers);
+      return env.TABLE.get(env.TABLE.idFromName(id)).fetch(request);
+    }
+    return json({ error: 'not found' }, 404, c.headers);
+  },
+};
+
+export class Table {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.T = undefined; }
+
+  async load() {
+    if (this.T === undefined) this.T = (await this.ctx.storage.get('T')) || null;
+    return this.T;
+  }
+  async save() {
+    const T = this.T;
+    await this.ctx.storage.put('T', T);
+    const wake = T.phase === 'lobby' ? T.made + LOBBY_MS : T.phase === 'play' ? T.deadline : T.overAt + OVER_MS;
+    await this.ctx.storage.setAlarm(wake);
+  }
+  async drop() {
+    for (const ws of this.ctx.getWebSockets()) { this.tell(ws, { t: 'err', code: 'gone' }); try { ws.close(1000, 'gone'); } catch (e) { /* already closed */ } }
+    this.T = null;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
+  tell(ws, m) { try { ws.send(JSON.stringify(m)); } catch (e) { /* gone */ } }
+  who(ws) { const a = ws.deserializeAttachment(); return a ? a.uid : null; }
+  online() { return new Set(this.ctx.getWebSockets().map((ws) => this.who(ws)).filter(Boolean)); }
+  seat(uid) { return this.T.players.findIndex((p) => p.uid === uid); }
+
+  // everyone gets the same table, each with their own hand
+  cast() {
+    const T = this.T, on = this.online();
+    const players = T.players.map((p) => ({ name: p.name, photo: p.photo, on: on.has(p.uid), gone: !!p.gone }));
+    const again = T.again.map((uid) => this.seat(uid)).filter((i) => i >= 0);
+    for (const ws of this.ctx.getWebSockets()) {
+      const uid = this.who(ws);
+      if (!uid) continue;
+      const you = this.seat(uid);
+      this.tell(ws, { t: 'table', id: T.id, game: T.game, seats: T.seats, phase: T.phase, host: this.seat(T.host), you, players, again,
+        view: T.g ? E.view(T.g, you) : null, deadline: T.phase === 'play' ? T.deadline : 0, turnMs: TURN_MS, now: Date.now() });
+    }
+  }
+
+  begin() {
+    const T = this.T;
+    T.players = T.players.filter((p) => !p.gone);
+    for (const p of T.players) p.miss = 0;
+    T.seats = T.players.length;
+    T.g = E.create(T.game, T.players.length, rnd);
+    T.phase = 'play';
+    T.again = [];
+    this.moved();
+  }
+  // after anything changes in the game: is it over, and when does the clock next run out
+  moved() {
+    const T = this.T;
+    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? SHOW_MS : TURN_MS);
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/init') {
+      if (await this.load()) return new Response('taken', { status: 409 });
+      const b = await request.json();
+      this.T = { id: b.id, game: b.game, seats: b.seats, host: b.user.uid, phase: 'lobby', made: Date.now(), players: [], g: null, deadline: 0, overAt: 0, again: [] };
+      await this.save();
+      return new Response('ok');
+    }
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1]);
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+
+  async webSocketMessage(ws, raw) {
+    let m;
+    try { m = JSON.parse(raw); } catch (e) { return; }
+    if (typeof raw !== 'string' || raw.length > 6000 || !m || typeof m.t !== 'string') return;
+    const T = await this.load();
+    const refuse = (code) => { this.tell(ws, { t: 'err', code }); try { ws.close(1000, code); } catch (e) { /* closed */ } };
+    if (!T) return refuse('gone');
+
+    if (m.t === 'hello') {
+      const user = await identify(m.auth, this.env);
+      if (!user) return refuse('auth');
+      let i = this.seat(user.uid);
+      if (i < 0 || T.players[i].gone) {
+        if (T.phase !== 'lobby' || T.players.length >= T.seats) return refuse('full');
+        T.players.push({ uid: user.uid, tg: user.tg || 0, name: user.name, photo: user.photo, miss: 0 });
+      } else Object.assign(T.players[i], { name: user.name, photo: user.photo });
+      // one seat, one connection: a second window takes over from the first
+      for (const other of this.ctx.getWebSockets()) if (other !== ws && this.who(other) === user.uid) { try { other.close(1000, 'moved'); } catch (e) { /* closed */ } }
+      ws.serializeAttachment({ uid: user.uid });
+      if (T.phase === 'lobby' && T.players.length >= T.seats) this.begin();
+      await this.save();
+      return this.cast();
+    }
+
+    const uid = this.who(ws), you = uid ? this.seat(uid) : -1;
+    if (you < 0) return;
+    const me = T.players[you];
+
+    if (m.t === 'act' && T.phase === 'play') {
+      try { E.apply(T.g, you, m.a, rnd); } catch (e) { return this.tell(ws, { t: 'err', code: 'move' }); }
+      me.miss = 0;
+      this.moved();
+    } else if (m.t === 'start' && T.phase === 'lobby' && uid === T.host && T.players.length >= 2) {
+      this.begin();
+    } else if (m.t === 'again' && T.phase === 'over') {
+      if (!T.again.includes(uid)) T.again.push(uid);
+      // everyone still here has to agree; people who closed the game are not waited for
+      const on = this.online(), here = T.players.filter((p) => !p.gone && on.has(p.uid));
+      if (here.length >= 2 && here.every((p) => T.again.includes(p.uid))) {
+        for (const p of T.players) if (!on.has(p.uid)) p.gone = true;
+        this.begin();
+      }
+    } else if (m.t === 'leave') {
+      ws.serializeAttachment(null);
+      try { ws.close(1000, 'left'); } catch (e) { /* closed */ }
+      if (T.phase === 'lobby') {
+        T.players.splice(you, 1);
+        if (!T.players.length) return this.drop();
+        if (T.host === uid) T.host = T.players[0].uid;
+      } else if (T.phase === 'play') {
+        E.forfeit(T.g, you, rnd);
+        me.gone = true;
+        this.moved();
+      } else {
+        me.gone = true;
+        T.again = T.again.filter((x) => x !== uid);
+        if (T.players.every((p) => p.gone)) return this.drop();
+      }
+    } else if (m.t === 'chat') {
+      const text = clean(m.text, 200), now = Date.now();
+      if (!text || now - (me.said || 0) < 700) return;
+      me.said = now;
+      for (const other of this.ctx.getWebSockets()) if (this.who(other)) this.tell(other, { t: 'chat', from: you, text });
+      return;
+    } else if (m.t === 'invite') {
+      return this.tell(ws, { t: 'invite', prepared: await this.invitation(me, m.lang === 'ru' ? 'ru' : 'en') });
+    } else return;
+
+    await this.save();
+    this.cast();
+  }
+
+  async webSocketClose() { if (await this.load()) this.cast(); }
+  async webSocketError() { if (await this.load()) this.cast(); }
+
+  // the clock: a move nobody made, a round of 21 to clear away, a table nobody came back to
+  async alarm() {
+    const T = await this.load(), now = Date.now();
+    if (!T) return;
+    if (T.phase === 'lobby') { if (now >= T.made + LOBBY_MS) return this.drop(); return this.save(); }
+    if (T.phase === 'over') { if (now >= T.overAt + OVER_MS) return this.drop(); return this.save(); }
+    if (now < T.deadline - 50) return this.save();
+    const auto = E.autoMove(T.g);
+    if (auto.seat >= 0) {
+      const p = T.players[auto.seat];
+      p.miss = (p.miss || 0) + 1;
+      if (p.miss >= (this.online().has(p.uid) ? MISSES : MISSES - 1)) { E.forfeit(T.g, auto.seat, rnd); p.gone = true; } else E.apply(T.g, auto.seat, auto.action, rnd);
+    } else E.apply(T.g, auto.seat, auto.action, rnd);
+    this.moved();
+    await this.save();
+    this.cast();
+  }
+
+  // The invitation card: Telegram keeps a message the bot prepared, and the mini app lets the
+  // player choose the chat it goes to. The button brings whoever taps it to this table.
+  async invitation(player, lang) {
+    const T = this.T, env = this.env;
+    if (!env.BOT_TOKEN || !player.tg) return null;
+    const names = { en: { durak: 'Durak', 21: '21', bust: 'Bust' }, ru: { durak: 'Дурак', 21: '21', bust: 'Перебор' } };
+    const caption = lang === 'ru'
+      ? `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`
+      : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`;
+    const link = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=t-${T.id}`;
+    const picture = (env.ALLOW_ORIGIN || 'https://atumaa.com') + '/cards/invite.jpg';
+    const result = { type: 'photo', id: T.id + Date.now().toString(36), photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
+      reply_markup: { inline_keyboard: [[{ text: lang === 'ru' ? 'Сесть за стол' : 'Join the table', url: link }]] } };
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/savePreparedInlineMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ user_id: player.tg, result, allow_user_chats: true, allow_group_chats: true, allow_bot_chats: false, allow_channel_chats: false }) });
+      const j = await r.json();
+      return j.ok ? j.result.id : null;
+    } catch (e) { return null; }
+  }
+}

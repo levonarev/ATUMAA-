@@ -1,0 +1,16 @@
+name = "atumaa-cards"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+[[durable_objects.bindings]]
+name = "TABLE"
+class_name = "Table"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Table"]
+
+[vars]
+ALLOW_ORIGIN = "https://atumaa.com"
+BOT_NAME = "atumaa_ai_bot"
+APP_NAME = "play"

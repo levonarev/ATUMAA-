@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Atumaa — Card Table</title>
+<meta name="description" content="Durak, 21 and Bust at one table. Invite friends and family in Telegram and play together, wherever each of you is.">
+<meta name="theme-color" content="#0b3d2a">
+<meta property="og:title" content="Atumaa — Card Table">
+<meta property="og:description" content="Durak, 21 and Bust. A table for people who are apart.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://atumaa.com/cards/">
+<meta property="og:image" content="https://atumaa.com/cards/invite.jpg">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cards.css">
+</head>
+<body>
+<header id="bar">
+  <button id="btn-back" type="button" aria-label="Back">‹</button>
+  <div id="bar-title"></div>
+  <button id="btn-chat" type="button" aria-label="Chat" hidden>💬<i id="chat-dot" hidden></i></button>
+  <button id="btn-lang" type="button" aria-label="Language"></button>
+</header>
+<main id="main"></main>
+<aside id="chat" hidden>
+  <div id="chat-head"><b id="chat-title"></b><button id="chat-close" type="button" aria-label="Close">×</button></div>
+  <div id="chat-list"></div>
+  <div id="chat-quick"></div>
+  <form id="chat-form"><input id="chat-input" type="text" maxlength="200" autocomplete="off" enterkeyhint="send"><button id="chat-send" type="submit">➤</button></form>
+</aside>
+<div id="toast" hidden></div>
+<script type="module" src="cards.js"></script>
+</body>
+</html>
