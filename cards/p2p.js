@@ -291,8 +291,11 @@ export class HostTable {
     clearInterval(this.tick);
     store.del('cards.host');
     // the table goes with the host: everyone is told it has closed
-    await Promise.all(this.T.players.filter((p) => !p.gone && p.pid !== this.me).map((p) => this.tell(p, { t: 'err', code: 'gone' })));
-    setTimeout(() => this.relay.close(), 300);
+    for (let i = 0; i < 3; i++) { // said three times: the relay may lose one
+      await Promise.all(this.T.players.filter((p) => !p.gone && p.pid !== this.me).map((p) => this.tell(p, { t: 'err', code: 'gone' })));
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    this.relay.close();
   }
 }
 
@@ -323,6 +326,9 @@ export class GuestTable {
     if (this.rev < 0) { if (this.clock % 2 === 1) this.hello(); } // keep knocking until the table answers
     else if (this.clock % (PING_MS / 1000) === 0) this.say({ t: 'ping', rev: this.rev });
     if (this.pending && now - this.pending.at > 2000 && this.pending.tries < 6) { this.pending.at = now; this.pending.tries++; this.say(this.pending.m); }
+    // a wish to play again is repeated until the table shows it
+    const T = this.last;
+    if (this.wantAgain && T && T.phase === 'over' && !T.again.includes(T.you)) { if (this.clock % 2 === 0) this.say({ t: 'again' }); } else if (T && T.phase !== 'over') this.wantAgain = false;
     const away = now - this.heard > AWAY_MS;
     if (away !== this.away) { this.away = away; this.on({ t: away ? 'away' : 'back' }); }
   }
@@ -341,12 +347,19 @@ export class GuestTable {
       if (m.rev <= this.rev && m.rev > this.rev - 1000) return; // an older picture arriving late
       if (m.rev !== this.rev) this.pending = null;
       this.rev = m.rev;
+      this.last = m;
     }
     this.on(m);
   }
   send(m) { if (m.t !== 'invite') this.ready.then(() => this.say(m)); }
   act(a) { const m = { t: 'act', a, n: ++this.n + ':' + this.rev }; this.pending = { m, at: Date.now(), tries: 0 }; this.send(m); }
-  again() { this.send({ t: 'again' }); }
+  again() { this.wantAgain = true; this.send({ t: 'again' }); }
   stop() { this.closed = true; clearInterval(this.tick); store.del('cards.seat.' + this.id); setTimeout(() => this.relay && this.relay.close(), 300); }
-  async leave() { await this.ready; if (this.closed) return; await this.say({ t: 'leave' }); this.stop(); }
+  async leave() {
+    await this.ready;
+    if (this.closed) return;
+    this.closed = true; clearInterval(this.tick);
+    for (let i = 0; i < 3; i++) { await this.say({ t: 'leave' }); await new Promise((r) => setTimeout(r, 250)); } // said three times: the relay may lose one
+    this.stop();
+  }
 }
