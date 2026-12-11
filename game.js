@@ -155,6 +155,11 @@
     };
     document.head.appendChild(sc);
   }
+  // the card table (Durak, 21, Bust) is its own page in the same mini app; the portal build has no such page
+  {
+    const b = document.getElementById('btn-cards');
+    if (b && !PORTAL) { b.hidden = false; b.addEventListener('click', () => { location.href = 'cards/' + location.hash; }); }
+  }
   function tgShare(text, url) {
     if (!tg || !tg.openTelegramLink) return false;
     try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url || TG_APP) + '&text=' + encodeURIComponent(text)); track('tg/shared'); return true; } catch (e) { return false; }

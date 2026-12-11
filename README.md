@@ -202,6 +202,7 @@ python3 -m http.server 8000
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `og.png` — install and link-preview assets
 - `music/` — the soundtrack
 - `backend/` — the board server and how to deploy it (not served as part of the game)
+- `cards/` — the card table (see Card table below); `backend/cards/` is its server
 - `CNAME` — custom domain for GitHub Pages
 
 ## Pace, speed switch and starting over
@@ -274,6 +275,34 @@ The same page runs as a Telegram Mini App; there is no separate build and no ser
 BotFather setup: `/newapp` on the bot, web app address `https://atumaa.com/`, short name `play`.
 
 The mini app is registered on `@atumaa_ai_bot` with the short name `play`, so links are `t.me/atumaa_ai_bot/play` (BotFather's confirmation message shows the exact link).
+
+## Card table
+
+A second game in the same mini app, at `cards/`: a green-felt table for two to four people who
+are apart. The title screen's "Card table" button opens it, and so does an invitation link.
+English and Russian, chosen from the player's language with a switch in the corner.
+
+- **Durak.** Classic throw-in rules, 36 cards.
+- **21.** No house: closest to 21 takes the round, 21 in two cards beats any other 21, first to
+  five rounds. Points only, nothing is staked.
+- **Bust (Перебор).** Made for this table. The attacker lays one to three cards and their sum
+  is the attack (6–10 as written, jack 2, queen 3, king 4, ace 11). The defender must lay a
+  higher sum without passing 21, and may take a blind card off the stock to get there; over 21
+  and they pick everything up. An attack with a trump needs a trump in the answer, and a trump
+  wins a tie. The last player holding cards loses.
+
+How a table with friends works: the initiator picks a game and the number of seats, the page
+opens a table on the server and Telegram's chat picker sends an invitation card with a
+"Join the table" button (`t.me/atumaa_ai_bot/play?startapp=t-<id>`). The front page forwards
+such links to `cards/`. The game starts when every seat is taken. The table has its own chat
+and quick reactions.
+
+- `cards/engine.js` — the rules of all three games, with no page or network in it. The page
+  runs it for practice against bots; the server runs the same file for real tables.
+- `cards/cards.js`, `cards.css`, `index.html` — lobby, waiting room and table.
+- `backend/cards/` — the table server and how to deploy it. **Not deployed yet:** `SERVER_URL`
+  in `cards/cards.js` is empty, so only practice is offered and "Invite friends" is greyed out.
+  Do not describe the game as having online tables until the server is deployed.
 
 ## Challenge a friend
 
