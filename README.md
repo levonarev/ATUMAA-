@@ -304,6 +304,23 @@ switch in the corner. Music by Project LA (the space game's tracks) with a ♪ s
   duplicate scoring, nobody vulnerable. An empty seat, or the seat of someone who leaves, is
   played by a bot. Rules in `cards/bridge.js`.
 
+**Board games** (the third tile of the hub, `cards/?kind=board`, Telegram link `?startapp=board`) share the same
+tables, invitations, bots and server; each is for two players. Rules and bots in `cards/boards.js`.
+
+- **Chess** — full rules: castling, en passant, promotion, mate, stalemate, threefold repetition, the fifty-move
+  rule, insufficient material. Colours are drawn by lot. 90 seconds a move at a friends' table.
+- **Checkers** — Russian rules: men capture backwards, flying kings, compulsory capture carried to its end.
+- **Backgammon** — standard rules without the doubling cube; the dice roll by themselves.
+
+A player may resign at any time. The bots search a bounded number of positions (`tune()`): more in the browser,
+few on the server, whose processor time is short.
+
+**Counting.** The card table reports anonymous events to the same GoatCounter as the space game
+(`track()` in `cards/cards.js`): tables opened, invitations opened / really sent / cancelled /
+copied, guests sitting down, games started and finished, rematches, warm-ups, and a guest later
+opening a table of their own. No names, cards or chat. Only a link carrying one of the space
+game's own parameters skips the first screen, so advertising links (`?utm_…`) land on it.
+
 **Bots.** "Play with bots" runs any game in the page alone, with no network. At a table with
 friends the host can also "Seat a bot" in any empty seat.
 
@@ -318,7 +335,7 @@ opens a table on the server and Telegram's chat picker sends an invitation card 
 such links to `cards/`. The game starts when every seat is taken. The table has its own chat
 and quick reactions.
 
-- `cards/engine.js` (with `betting.js` and `bridge.js`) — the rules of all six games, with no page or network in it. The page
+- `cards/engine.js` (with `betting.js` and `bridge.js`) — the rules of the card games (`boards.js` holds chess, checkers and backgammon), with no page or network in it. The page
   runs it for practice against bots; the server runs the same file for real tables.
 - `cards/cards.js`, `cards.css`, `index.html` — lobby, waiting room and table.
 - `cards/p2p.js` — trial tables, the fallback when the table server cannot be reached. The initiator's page runs the game and the other players reach it

@@ -412,3 +412,9 @@ button.secondary:hover { filter: brightness(1.3); }
 .hub-tile.space .hub-art { gap: 9px; }
 .hub-tile.space .hub-art em { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .5); }
 .hub-tile.space .hub-art em.lit { background: #ffd98a; border-color: #ffd98a; box-shadow: 0 0 14px #ffd98a; }
+.hub-tile.board { background: radial-gradient(ellipse at 50% 20%, #7a4f2c, #3a2413 75%); border-color: #d9b95a; }
+.hub-tile.board .hub-art { gap: 10px; font-size: 54px; line-height: 1; }
+.hub-tile.board .hub-art i, .hub-tile.board .hub-art u { font-style: normal; text-decoration: none; color: #fbf8ee; }
+.hub-tile.board .hub-art em { width: 34px; height: 34px; border-radius: 50%; background: #f6efd9; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .18), 0 3px 6px rgba(0, 0, 0, .45); }
+.hub-tile.board .hub-art em.d { background: #241d1a; margin-left: -18px; }
+.hub-tile { padding: 14px 16px; }

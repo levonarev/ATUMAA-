@@ -1,7 +1,7 @@
 {
-  "name": "Atumaa — The Seventh Seat",
+  "name": "Atumaa — play together",
   "short_name": "Atumaa",
-  "description": "Asteroid 1998 KY26 is sending a signal. Answer it with one thumb.",
+  "description": "Card games with friends, wherever each of you is, and a one-thumb space arcade.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

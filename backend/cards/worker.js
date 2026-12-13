@@ -14,6 +14,7 @@
 
 import * as E from '../../cards/engine.js';
 
+E.tune({ nodes: 350 });        // the board-game bots think briefly here: the server's time is short
 const TURN_MS = 40000;          // time for one move
 const BOT_MS = 1200;            // how long a bot "thinks"
 const SHOW_MS = 4500;           // how long a finished round of 21 stays on the table
@@ -165,7 +166,7 @@ export class Table {
       if (!uid) continue;
       const you = this.seat(uid);
       this.tell(ws, { t: 'table', id: T.id, game: T.game, seats: T.seats, phase: T.phase, host: this.seat(T.host), you, players, again,
-        view: T.g ? E.view(T.g, you) : null, deadline: T.phase === 'play' ? T.deadline : 0, turnMs: TURN_MS, now: Date.now() });
+        view: T.g ? E.view(T.g, you) : null, deadline: T.phase === 'play' ? T.deadline : 0, turnMs: (T.g && T.g.think) || TURN_MS, now: Date.now() });
     }
   }
 
@@ -182,7 +183,7 @@ export class Table {
   // after anything changes in the game: is it over, and when does the clock next run out
   moved() {
     const T = this.T;
-    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : this.botTurn() ? BOT_MS : TURN_MS);
+    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : this.botTurn() ? BOT_MS : T.g.think || TURN_MS);
   }
   botTurn() { const T = this.T, p = T.g && T.g.phase === 'play' ? T.players[T.g.turn] : null; return !!(p && p.bot); }
   // bridge needs all four: whoever leaves is replaced by a bot rather than dropped
@@ -318,10 +319,11 @@ export class Table {
   async invitation(player, lang) {
     const T = this.T, env = this.env;
     if (!env.BOT_TOKEN || !player.tg) return null;
-    const names = { en: { durak: 'Durak', 21: '21', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge' }, ru: { durak: 'Дурак', 21: '21', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж' } };
+    const names = { en: { durak: 'Durak', 21: '21', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge', chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon' }, ru: { durak: 'Дурак', 21: '21', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж', chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды' } };
+    const board = E.BOARD.includes(T.game);
     const caption = lang === 'ru'
-      ? `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`
-      : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`;
+      ? (board ? `♟ ${player.name} зовёт сыграть: «${names.ru[T.game]}», один на один. Место ждёт.` : `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`)
+      : (board ? `♟ ${player.name} invites you to a game of ${names.en[T.game]}, one on one. Your seat is waiting.` : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`);
     const link = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=t-${T.id}`;
     const picture = (env.ALLOW_ORIGIN || 'https://atumaa.com') + '/cards/invite.jpg';
     const result = { type: 'photo', id: T.id + Date.now().toString(36), photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,

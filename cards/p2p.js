@@ -175,7 +175,7 @@ export class HostTable {
     return { t: 'table', trial: true, rev: this.rev, id: T.id, game: T.game, seats: T.seats, phase: T.phase, host: 0, you,
       players: T.players.map((q) => ({ name: q.name, photo: q.photo, on: this.isOn(q), gone: !!q.gone, bot: !!q.bot })),
       again: T.again.map((pid) => this.seat(pid)).filter((i) => i >= 0),
-      view: T.g ? E.view(T.g, you) : null, deadline: T.phase === 'play' ? T.deadline : 0, turnMs: TURN_MS, now: Date.now() };
+      view: T.g ? E.view(T.g, you) : null, deadline: T.phase === 'play' ? T.deadline : 0, turnMs: (T.g && T.g.think) || TURN_MS, now: Date.now() };
   }
   cast() {
     if (this.closed) return;
@@ -195,7 +195,7 @@ export class HostTable {
   }
   moved() {
     const T = this.T;
-    if (T.g.phase === 'over') { T.phase = 'over'; T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : TURN_MS);
+    if (T.g.phase === 'over') { T.phase = 'over'; T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : T.g.think || TURN_MS);
   }
   // once a second: has someone's time run out, has someone come or gone
   // bridge needs all four: whoever leaves is replaced by a bot rather than dropped

@@ -13,12 +13,15 @@
 
 import * as Betting from './betting.js';
 import * as Bridge from './bridge.js';
+import * as Boards from './boards.js';
 
-export const GAMES = ['durak', '21', 'bust', 'seka', 'poker', 'bridge'];
+export const GAMES = ['durak', '21', 'bust', 'seka', 'poker', 'bridge', 'chess', 'checkers', 'backgammon'];
+export const BOARD = ['chess', 'checkers', 'backgammon'];
+export const tune = Boards.tune;
 // the games kept in files of their own
-const MODS = { seka: Betting, poker: Betting, bridge: Bridge };
+const MODS = { seka: Betting, poker: Betting, bridge: Bridge, chess: Boards, checkers: Boards, backgammon: Boards };
 // how many may sit down to each game
-export const seatsFor = (game) => (game === 'bridge' ? [4] : [2, 3, 4]);
+export const seatsFor = (game) => (game === 'bridge' ? [4] : BOARD.includes(game) ? [2] : [2, 3, 4]);
 export const SUITS = ['s', 'h', 'd', 'c'];
 const R36 = ['6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'];
 const R52 = ['2', '3', '4', '5', ...R36];
