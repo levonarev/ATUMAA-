@@ -388,3 +388,27 @@ button.secondary:hover { filter: brightness(1.3); }
 #duel-line { margin-top: 4px; display: inline-block; padding: 2px 8px; border: 1px solid rgba(230,196,106,0.55); border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #ffe9b0; background: rgba(20,14,4,0.55); letter-spacing: 0.02em; }
 #duel-line[hidden] { display: none; }
 #duel-line.ahead { border-color: rgba(120,232,150,0.7); color: #b9f5c8; }
+
+/* ---------- the first screen: card games or the space game ---------- */
+#hub { position: fixed; inset: 0; z-index: 50; display: flex; overflow-y: auto; padding: 16px; background: radial-gradient(ellipse at 50% 0%, #12203a, #05070d 70%); }
+#hub[hidden] { display: none; }
+.hub-in { position: relative; margin: auto; width: min(100%, 420px); display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.hub-in h1 { margin: 0; font-size: 34px; letter-spacing: .32em; text-indent: .32em; }
+.hub-lead { margin: 0 0 4px; opacity: .7; }
+#hub-lang { position: absolute; top: -46px; right: 0; min-width: 40px; height: 34px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.hub-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .18); color: #f3efe0; font: inherit; cursor: pointer; transition: transform .12s; }
+.hub-tile:active { transform: scale(.98); }
+.hub-tile b { font-size: 22px; }
+.hub-tile small { font-size: 13px; line-height: 1.35; opacity: .78; }
+.hub-tile.cards { background: radial-gradient(ellipse at 50% 20%, #1c6b47, #0b3d2a 75%); border-color: #d9b95a; }
+.hub-tile.space { background: radial-gradient(ellipse at 50% 20%, #1b2a4d, #090d1a 75%); }
+.hub-art { display: flex; justify-content: center; align-items: center; height: 70px; }
+.hub-tile.cards .hub-art i { width: 44px; height: 62px; margin: 0 -5px; border-radius: 6px; background: #fbf8ee; color: #1b1b1b; font: 700 18px/1 Georgia, serif; font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.hub-tile.cards .hub-art i:first-child { transform: rotate(-10deg); }
+.hub-tile.cards .hub-art i:last-child { transform: rotate(10deg); }
+.hub-tile.cards .hub-art i:nth-child(2) { transform: translateY(-6px); z-index: 1; }
+.hub-tile.cards .hub-art i.r { color: #c0261f; }
+.hub-tile.cards .hub-art u { text-decoration: none; font-size: 20px; }
+.hub-tile.space .hub-art { gap: 9px; }
+.hub-tile.space .hub-art em { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .5); }
+.hub-tile.space .hub-art em.lit { background: #ffd98a; border-color: #ffd98a; box-shadow: 0 0 14px #ffd98a; }

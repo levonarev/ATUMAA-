@@ -162,7 +162,7 @@ export class HostTable {
     })();
   }
   seat(pid) { return this.T.players.findIndex((p) => p.pid === pid); }
-  isOn(p) { return p.pid === this.me || Date.now() - (p.seen || 0) < AWAY_MS; }
+  isOn(p) { return p.bot || p.pid === this.me || Date.now() - (p.seen || 0) < AWAY_MS; }
   save() { store.set('cards.host', { at: Date.now(), T: this.T, pair: this.pair, rev: this.rev }); }
 
   async tell(p, m, withTableKey) {
@@ -173,7 +173,7 @@ export class HostTable {
   picture(p) {
     const T = this.T, you = this.seat(p.pid);
     return { t: 'table', trial: true, rev: this.rev, id: T.id, game: T.game, seats: T.seats, phase: T.phase, host: 0, you,
-      players: T.players.map((q) => ({ name: q.name, photo: q.photo, on: this.isOn(q), gone: !!q.gone })),
+      players: T.players.map((q) => ({ name: q.name, photo: q.photo, on: this.isOn(q), gone: !!q.gone, bot: !!q.bot })),
       again: T.again.map((pid) => this.seat(pid)).filter((i) => i >= 0),
       view: T.g ? E.view(T.g, you) : null, deadline: T.phase === 'play' ? T.deadline : 0, turnMs: TURN_MS, now: Date.now() };
   }
@@ -195,17 +195,34 @@ export class HostTable {
   }
   moved() {
     const T = this.T;
-    if (T.g.phase === 'over') { T.phase = 'over'; T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? SHOW_MS : TURN_MS);
+    if (T.g.phase === 'over') { T.phase = 'over'; T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : TURN_MS);
   }
   // once a second: has someone's time run out, has someone come or gone
+  // bridge needs all four: whoever leaves is replaced by a bot rather than dropped
+  retire(p, seat) {
+    const T = this.T;
+    delete this.keys[p.pid];
+    T.again = T.again.filter((x) => x !== p.pid);
+    if (E.seatsFor(T.game).length === 1) { p.bot = true; p.photo = ''; return; }
+    if (T.phase === 'play') E.forfeit(T.g, seat);
+    p.gone = true;
+  }
   beat() {
     const T = this.T;
+    if (T.phase === 'play' && T.g.phase === 'play' && T.players[T.g.turn] && T.players[T.g.turn].bot) {
+      if (this.botSeq !== T.g.seq) { this.botSeq = T.g.seq; return; } // a second to "think"
+      const s = T.g.turn;
+      try { E.apply(T.g, s, E.botMove(T.g, s)); } catch (e) { const auto = E.autoMove(T.g); E.apply(T.g, auto.seat, auto.action); }
+      this.botSeq = -1;
+      this.moved();
+      return this.cast();
+    }
     if (T.phase === 'play' && Date.now() >= T.deadline) {
       const auto = E.autoMove(T.g);
       if (auto.seat >= 0) {
         const p = T.players[auto.seat];
         p.miss = (p.miss || 0) + 1;
-        if (p.miss >= (this.isOn(p) ? MISSES : MISSES - 1)) { E.forfeit(T.g, auto.seat); p.gone = true; } else E.apply(T.g, auto.seat, auto.action);
+        if (p.miss >= (this.isOn(p) ? MISSES : MISSES - 1) && p.pid !== this.me) { this.retire(p, auto.seat); if (p.bot) return this.cast(); } else E.apply(T.g, auto.seat, auto.action);
       } else E.apply(T.g, auto.seat, auto.action);
       this.moved();
       return this.cast();
@@ -221,7 +238,7 @@ export class HostTable {
       const m = await unseal(bytes, this.sec.key);
       if (!m || m.t !== 'hello' || m.pid !== h.pid || !/^[a-z0-9]{8}$/.test(m.pid) || typeof m.pub !== 'string') return;
       let p = T.players[this.seat(m.pid)];
-      if (p && (p.gone || p.pub !== m.pub)) return this.tell({ pid: m.pid }, { t: 'err', code: 'full' }, true); // a seat is never handed to a different key
+      if (p && (p.gone || p.bot || p.pub !== m.pub)) return this.tell({ pid: m.pid }, { t: 'err', code: 'full' }, true); // a seat is never handed to a different key
       if (!p) {
         if (T.phase !== 'lobby' || T.players.length >= T.seats) return this.tell({ pid: m.pid }, { t: 'err', code: 'full' }, true);
         let k;
@@ -239,7 +256,7 @@ export class HostTable {
       return this.cast();
     }
     const p = T.players[this.seat(h.pid)], key = this.keys[h.pid];
-    if (!p || p.gone || !key) return;
+    if (!p || p.gone || p.bot || !key) return;
     const m = await unseal(bytes, key);
     if (!m) return;
     p.seen = Date.now();
@@ -255,20 +272,24 @@ export class HostTable {
       try { E.apply(T.g, you, m.a); } catch (e) { return this.tell(p, this.picture(p)); }
       p.lastN = m.n; p.miss = 0;
       this.moved();
-    } else if (m.t === 'start' && T.phase === 'lobby' && p.pid === this.me && T.players.length >= 2) {
+    } else if (m.t === 'start' && T.phase === 'lobby' && p.pid === this.me && E.seatsFor(T.game).includes(T.players.length)) {
       this.begin();
+    } else if (m.t === 'bot' && T.phase === 'lobby' && p.pid === this.me && T.players.length < T.seats) {
+      T.players.push({ pid: 'bot' + rid(4), name: clean(m.name) || 'Bot', photo: '', bot: true, miss: 0 });
+      if (T.players.length >= T.seats) this.begin();
+    } else if (m.t === 'unbot' && T.phase === 'lobby' && p.pid === this.me && T.players[m.seat] && T.players[m.seat].bot) {
+      T.players.splice(m.seat, 1);
     } else if (m.t === 'again' && T.phase === 'over') {
       if (!T.again.includes(p.pid)) T.again.push(p.pid);
       const here = T.players.filter((q) => !q.gone && this.isOn(q));
-      if (here.length >= 2 && here.every((q) => T.again.includes(q.pid))) {
-        for (const q of T.players) if (!this.isOn(q)) q.gone = true;
+      if (here.length >= 2 && here.every((q) => q.bot || T.again.includes(q.pid))) {
+        T.players.forEach((q, i) => { if (!q.gone && !this.isOn(q)) this.retire(q, i); });
         this.begin();
       }
     } else if (m.t === 'leave') {
       if (T.phase === 'lobby') { T.players.splice(you, 1); delete this.keys[p.pid]; } else {
-        if (T.phase === 'play') { E.forfeit(T.g, you); this.moved(); }
-        p.gone = true;
-        T.again = T.again.filter((x) => x !== p.pid);
+        this.retire(p, you);
+        if (T.phase === 'play') this.moved();
       }
     } else if (m.t === 'chat') {
       const text = clean(m.text, 200);

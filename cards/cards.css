@@ -181,3 +181,65 @@ em { font-style: normal; }
 
 @media (max-height: 640px) { :root { --cw: 50px; --ch: 70px; } .opp { padding: 5px 8px; } .mini { min-height: 40px; } }
 @media (min-width: 700px) { .table { max-width: 720px; margin: 0 auto; } :root { --cw: 66px; --ch: 94px; } }
+
+/* ---------- six games in the lobby ---------- */
+.games { display: grid; grid-template-columns: 1fr 1fr; }
+.game { flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; text-align: center; }
+.game .fan { flex: 0 0 auto; height: 50px; align-items: center; }
+.game-text b { font-size: 17px; }
+.game-text small { font-size: 12px; line-height: 1.25; }
+#btn-music.off { opacity: .45; text-decoration: line-through; }
+
+/* ---------- poker and seka ---------- */
+.opp.won { border-color: #b9f2a1; }
+.dealer { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--cream); color: var(--ink) !important; font-size: 11px; font-weight: 800; }
+.mini .bet { position: relative; left: 24px; padding: 2px 9px; border-radius: 12px; background: var(--brass); color: #2a2003; font-weight: 800; font-size: 13px; }
+.mini .card:not(.back) + .bet { left: 12px; }
+.opp .tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.felt.bet { flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
+.board { display: flex; gap: 6px; justify-content: center; --cw: 52px; --ch: 74px; }
+.slot { display: block; width: var(--cw); height: var(--ch); border-radius: 7px; border: 1px dashed rgba(243, 239, 224, .25); }
+.pot { margin: 0; color: var(--dim); }
+.pot b { font: 700 24px/1 Georgia, serif; color: var(--brass); margin-left: 6px; }
+.joker { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--dim); font-size: 13px; }
+.btns { flex-wrap: wrap; }
+
+/* ---------- bridge ---------- */
+.opps.br .opp { padding: 6px; column-gap: 6px; }
+.opps.br .mini { min-height: 40px; }
+.auction { width: 100%; max-width: 360px; margin: 6px auto 0; border-collapse: collapse; table-layout: fixed; }
+.auction th { padding: 4px 2px; font-size: 12px; font-weight: 600; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid rgba(243, 239, 224, .2); }
+.auction td { padding: 5px 2px; font-size: 17px; height: 30px; }
+.auction .pass { color: var(--dim); font-size: 13px; }
+.auction .q { color: var(--brass); font-style: normal; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.felt .red, .bidbox .red { color: #ff8f84; }
+.felt .card.red { color: var(--red); }
+.felt.br { align-items: stretch; gap: 8px; padding: 6px 8px; }
+.dummy { flex: 0 1 46%; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 12px; background: rgba(0, 0, 0, .2); border: 2px solid transparent; }
+.dummy.act { border-color: var(--brass); }
+.dummy small { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suitrow { display: flex; min-height: 34px; --cw: 26px; --ch: 34px; }
+.suitrow .card { margin-right: -7px; }
+.suitrow .card.sm b { font-size: 13px; top: 2px; left: 3px; }
+.suitrow .card.sm i { font-size: 11px; top: 17px; left: 3px; }
+.suitrow .card.live { transform: translateY(-3px); }
+.play { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.contract { margin: 0; font-size: 15px; }
+.trick { position: relative; width: 150px; height: 150px; flex: 0 0 150px; --cw: 42px; --ch: 60px; }
+.trick .card { position: absolute; }
+.trick .p0 { left: 54px; top: 86px; }
+.trick .p2 { left: 54px; top: 2px; }
+.trick .p1 { left: 8px; top: 44px; }
+.trick .p3 { left: 100px; top: 44px; }
+.trick.old .card { filter: brightness(.7); }
+.trick.old .card.took { filter: none; box-shadow: 0 0 0 2px #b9f2a1, 0 2px 6px rgba(0, 0, 0, .5); z-index: 1; }
+.bidbox { display: flex; flex-direction: column; gap: 6px; align-items: center; width: 100%; }
+.bidbox .seg button { width: 46px; height: 40px; font-size: 17px; }
+.bidbox .seg button.wide { width: auto; padding: 0 16px; font-size: 15px; font-weight: 700; }
+.bidbox .seg button:disabled { opacity: .3; }
+.bidbox .seg.lv button { width: 40px; }
+
+/* Bust: what a card is worth, in its corner */
+.card .pv { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--rail, #0a2a1d); color: var(--brass); border: 1px solid var(--brass); font: 800 12px/18px system-ui, sans-serif; text-align: center; text-decoration: none; z-index: 1; }
+.row .card .pv { top: auto; bottom: -6px; right: 12px; }
