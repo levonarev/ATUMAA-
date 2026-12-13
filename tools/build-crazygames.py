@@ -18,6 +18,7 @@ def drop(pattern, count=None):
     html, n = re.subn(pattern, '', html, flags=re.M)
     assert n >= 1 and (count is None or n == count), (pattern, n)
 
+drop(r'^<section id="hub"[\s\S]*?^</section>\n', 1)  # the portal copy is the space game alone
 drop(r'^<meta property="og:[^>]*>\n')
 drop(r'^<meta name="twitter:[^>]*>\n')
 drop(r'^<meta name="(apple-)?mobile-web-app[^>]*>\n')

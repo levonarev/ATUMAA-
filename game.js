@@ -155,10 +155,10 @@
     };
     document.head.appendChild(sc);
   }
-  // the card table (Durak, 21, Bust) is its own page in the same mini app; the portal build has no such page
+  // the first screen offers the card games and this one; the portal build has no such screen
   {
     const b = document.getElementById('btn-cards');
-    if (b && !PORTAL) { b.hidden = false; b.addEventListener('click', () => { location.href = 'cards/' + location.hash; }); }
+    if (b && !PORTAL && window.atumaaHub) { b.hidden = false; b.addEventListener('click', () => window.atumaaHub()); }
   }
   function tgShare(text, url) {
     if (!tg || !tg.openTelegramLink) return false;

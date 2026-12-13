@@ -278,9 +278,13 @@ The mini app is registered on `@atumaa_ai_bot` with the short name `play`, so li
 
 ## Card table
 
-A second game in the same mini app, at `cards/`: a green-felt table for two to four people who
-are apart. The title screen's "Card table" button opens it, and so does an invitation link.
-English and Russian, chosen from the player's language with a switch in the corner.
+The mini app opens on a first screen with two doors: **Card Games** and **Space Game** (the
+`#hub` section at the top of `index.html`). A link that already points into one of the games
+skips it; "‹ All games" in either game returns to it. The CrazyGames build drops it.
+
+The card games live at `cards/`: a green-felt table for two to four people who are apart, or
+for one person against bots. English and Russian, chosen from the player's language with a
+switch in the corner. Music by Project LA (the space game's tracks) with a ♪ switch.
 
 - **Durak.** Classic throw-in rules, 36 cards.
 - **21.** No house: closest to 21 takes the round, 21 in two cards beats any other 21, first to
@@ -290,6 +294,22 @@ English and Russian, chosen from the player's language with a switch in the corn
   higher sum without passing 21, and may take a blind card off the stock to get there; over 21
   and they pick everything up. An attack with a trump needs a trump in the answer, and a trump
   wins a tie. The last player holding cards loses.
+- **Seka.** 36 cards, three each, one round of bets and a showdown. The best single suit
+  counts (ace 11, pictures 10); two aces 22; three of a kind beat any sum, three sixes beat
+  all; the seven of clubs is the joker. Rules in `cards/betting.js`.
+- **Poker.** Texas hold'em, no limit, blinds 10/20 doubling every four hands. Everyone starts
+  with 1,000 chips, which are only points. Also in `cards/betting.js`.
+- **Bridge.** Contract bridge for four in two partnerships: auction, dummy, four deals with
+  duplicate scoring, nobody vulnerable. An empty seat, or the seat of someone who leaves, is
+  played by a bot. Rules in `cards/bridge.js`.
+
+**Bots.** "Play with bots" runs any game in the page alone, with no network. At a table with
+friends the host can also "Seat a bot" in any empty seat.
+
+**Offline.** `sw.js` keeps a copy of the first screen, the card games and the space game
+(network first, the copy as a fallback), so games against bots open without a connection once
+the site has been visited. Tables with friends need a connection, and Telegram itself needs one
+to open the mini app.
 
 How a table with friends works: the initiator picks a game and the number of seats, the page
 opens a table on the server and Telegram's chat picker sends an invitation card with a
@@ -297,7 +317,7 @@ opens a table on the server and Telegram's chat picker sends an invitation card 
 such links to `cards/`. The game starts when every seat is taken. The table has its own chat
 and quick reactions.
 
-- `cards/engine.js` — the rules of all three games, with no page or network in it. The page
+- `cards/engine.js` (with `betting.js` and `bridge.js`) — the rules of all six games, with no page or network in it. The page
   runs it for practice against bots; the server runs the same file for real tables.
 - `cards/cards.js`, `cards.css`, `index.html` — lobby, waiting room and table.
 - `cards/p2p.js` — trial tables, used while there is no table server (`SERVER_URL` in

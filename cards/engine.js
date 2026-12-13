@@ -1,4 +1,4 @@
-// The card table's rules: Durak, 21 and Bust. No page and no network in here, so the same file
+// The card table's rules: Durak, 21 and Bust here; Seka and Poker in betting.js, Bridge in bridge.js. No page and no network in here, so the same file
 // runs in the browser (practice against bots) and in the table server (friends online).
 //
 //   create(game, n, rnd)          -> state for n players
@@ -11,7 +11,14 @@
 //
 // A card is two characters, rank then suit: '6s', 'Th', 'Ac'.
 
-export const GAMES = ['durak', '21', 'bust'];
+import * as Betting from './betting.js';
+import * as Bridge from './bridge.js';
+
+export const GAMES = ['durak', '21', 'bust', 'seka', 'poker', 'bridge'];
+// the games kept in files of their own
+const MODS = { seka: Betting, poker: Betting, bridge: Bridge };
+// how many may sit down to each game
+export const seatsFor = (game) => (game === 'bridge' ? [4] : [2, 3, 4]);
 export const SUITS = ['s', 'h', 'd', 'c'];
 const R36 = ['6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'];
 const R52 = ['2', '3', '4', '5', ...R36];
@@ -58,7 +65,8 @@ const say = (st, ev) => { st.seq++; st.ev = { ...ev, seq: st.seq }; };
 /* ---------- starting ---------- */
 
 export function create(game, n, rnd = Math.random) {
-  if (!GAMES.includes(game) || !(n >= 2 && n <= 4)) fail('setup');
+  if (!GAMES.includes(game) || !seatsFor(game).includes(n)) fail('setup');
+  if (MODS[game]) return MODS[game].create(game, n, rnd);
   if (game === '21') {
     const st = { game, n, seq: 0, phase: 'play', turn: -1, round: 0, starter: -1, target: TARGET, final: null, winners: [], result: null, ev: null,
       players: Array.from({ length: n }, () => ({ hand: [], done: false, bust: false, nat: false, out: false, score: 0 })) };
@@ -312,6 +320,7 @@ function apply21(st, seat, a, rnd) {
 /* ---------- one door for all three ---------- */
 
 export function legal(st, seat) {
+  if (MODS[st.game]) return MODS[st.game].legal(st, seat);
   if (st.phase !== 'play') return [];
   if (st.game === 'durak') return durakLegal(st, seat);
   if (st.game === 'bust') return bustLegal(st, seat);
@@ -320,6 +329,7 @@ export function legal(st, seat) {
 
 export function apply(st, seat, a, rnd = Math.random) {
   if (!a || typeof a.t !== 'string') fail('move');
+  if (MODS[st.game]) return MODS[st.game].apply(st, seat, a, rnd);
   if (st.game === '21') return apply21(st, seat, a, rnd);
   if (st.phase !== 'play') fail('over');
   return st.game === 'durak' ? durakApply(st, seat, a) : bustApply(st, seat, a);
@@ -328,6 +338,7 @@ export function apply(st, seat, a, rnd = Math.random) {
 export function forfeit(st, seat, rnd = Math.random) {
   const p = st.players[seat];
   if (!p || p.out || st.phase === 'over') return;
+  if (MODS[st.game]) return MODS[st.game].forfeit(st, seat, rnd);
   p.out = true;
   p.left = true;
   say(st, { t: 'left', seat });
@@ -351,6 +362,7 @@ export function forfeit(st, seat, rnd = Math.random) {
 }
 
 export function view(st, seat) {
+  if (MODS[st.game]) return MODS[st.game].view(st, seat);
   const me = st.players[seat];
   const v = { game: st.game, n: st.n, seq: st.seq, phase: st.phase, turn: st.turn, ev: st.ev, result: st.result, legal: me ? legal(st, seat) : [] };
   if (st.game === '21') {
@@ -376,6 +388,7 @@ const cheapest = (cards, trump) => cards.slice().sort((a, b) => cost(a, trump) -
 
 // the harmless move for someone whose time ran out
 export function autoMove(st) {
+  if (MODS[st.game]) return MODS[st.game].autoMove(st);
   if (st.game === '21') return st.phase === 'show' ? { seat: -1, action: { t: 'next' } } : { seat: st.turn, action: { t: 'stand' } };
   const seat = st.turn, hand = st.players[seat].hand;
   if (st.game === 'durak') {
@@ -403,15 +416,17 @@ function subsets(cards, max, room, visit) {
 function bustBot(st, seat, rnd) {
   const hand = st.players[seat].hand, trump = st.trump, dear = st.stock.length ? 4 : 1;
   const trumps = (cs) => cs.filter((c) => suit(c) === trump).length;
+  const long = st.seq > 300; // two bots can chase each other round for ever: after a while they play looser
   if (st.stage === 'attack') {
     let best = null, top = -1e9;
     subsets(hand, BUST_MAX, 21, (cs) => {
-      const s = cs.length * 3 + sum(cs) * (st.stock.length ? 0.25 : 0.5) - trumps(cs) * dear + rnd() * 0.5;
+      const s = cs.length * 3 + sum(cs) * (st.stock.length ? 0.25 : 0.5) - trumps(cs) * dear + rnd() * (long ? 40 : 0.5);
       if (s > top) { top = s; best = cs.slice(); }
     });
     return { t: 'attack', cs: best };
   }
   if (bustBeats(st)) return { t: 'beat' };
+  if (long && !st.stock.length && rnd() < 0.2) return { t: 'take' };
   const ds = sum(defCards(st)), as = sum(st.attack);
   let best = null, top = -1e9;
   subsets(hand, 4, 21 - ds, (cs) => {
@@ -437,6 +452,7 @@ function bustBot(st, seat, rnd) {
 }
 
 export function botMove(st, seat, rnd = Math.random) {
+  if (MODS[st.game]) return MODS[st.game].botMove(st, seat, rnd);
   if (st.game === '21') {
     const h = st.players[seat].hand, v = value(h);
     return { t: v < 17 || (v === 17 && soft(h)) ? 'hit' : 'stand' };

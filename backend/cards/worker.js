@@ -74,7 +74,7 @@ export default {
       const user = await identify(body.auth, env);
       if (!user) return json({ error: 'auth' }, 401, c.headers);
       const seats = Number(body.seats);
-      if (!E.GAMES.includes(body.game) || ![2, 3, 4].includes(seats)) return json({ error: 'setup' }, 400, c.headers);
+      if (!E.GAMES.includes(body.game) || !E.seatsFor(body.game).includes(seats)) return json({ error: 'setup' }, 400, c.headers);
       const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
       const made = await env.TABLE.get(env.TABLE.idFromName(id)).fetch('https://table/init', { method: 'POST', body: JSON.stringify({ id, game: body.game, seats, user }) });
       return made.ok ? json({ id }, 200, c.headers) : json({ error: 'failed' }, 500, c.headers);
@@ -141,7 +141,7 @@ export class Table {
   // after anything changes in the game: is it over, and when does the clock next run out
   moved() {
     const T = this.T;
-    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? SHOW_MS : TURN_MS);
+    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : TURN_MS);
   }
 
   async fetch(request) {
@@ -190,7 +190,7 @@ export class Table {
       try { E.apply(T.g, you, m.a, rnd); } catch (e) { return this.tell(ws, { t: 'err', code: 'move' }); }
       me.miss = 0;
       this.moved();
-    } else if (m.t === 'start' && T.phase === 'lobby' && uid === T.host && T.players.length >= 2) {
+    } else if (m.t === 'start' && T.phase === 'lobby' && uid === T.host && E.seatsFor(T.game).includes(T.players.length)) {
       this.begin();
     } else if (m.t === 'again' && T.phase === 'over') {
       if (!T.again.includes(uid)) T.again.push(uid);

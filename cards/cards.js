@@ -22,7 +22,7 @@ const TRIAL = !SERVER && P.available();
 const TEXT = {
   en: {
     title: 'Card table', lead: 'A table for people who are apart.', seats: 'Seats', players: 'players',
-    invite: 'Invite friends', practice: 'Practice with bots', rules: 'Rules', hide: 'Hide rules', back: '‹ The Seventh Seat',
+    invite: 'Invite friends', practice: 'Play with bots', rules: 'Rules', hide: 'Hide rules', back: '‹ All games',
     soon: 'Tables with friends are opening soon. Practice is open now.', needTg: 'Tables with friends open inside Telegram.', openTg: 'Open in Telegram',
     durak: 'Durak', g21: '21', bust: 'Bust',
     durakPitch: 'The classic. Beat every card or pick them up.', g21Pitch: 'Closest to 21 takes the round. First to five.', bustPitch: 'Only here. Durak’s attack, 21’s nerve.',
@@ -39,13 +39,26 @@ const TEXT = {
     chat: 'Table talk', say: 'Say something…', yourTurn: 'Your turn',
     inviteText: 'Join me for a game of {g}. Tap to sit down at the table.',
     trialNote: 'Trial table: it lives on the phone of whoever opens it. Keep the game open while you play.', hostAway: 'The host is away. Waiting for them to come back…', yourName: 'Your name', noRelay: 'The table could not be reached. Check the connection and try again.',
+    seka: 'Seka', poker: 'Poker', bridge: 'Bridge',
+    sekaPitch: 'Three cards, one round of bets, steady nerves.', pokerPitch: 'Texas hold’em. The chips are only points.', bridgePitch: 'Four players, two partnerships, thirteen tricks.',
+    addBot: 'Seat a bot', musicBy: 'Music by Project LA', music: 'Music',
+    fold: 'Fold', check: 'Check', callBtn: 'Call', raise: 'Raise', allin: 'All-in', minBtn: 'Min', pot: 'Pot', handNo: 'Hand {h}', blinds: 'blinds {a}/{b}', ante: 'ante {a}',
+    toCall: 'To call: {a}', yourMove: 'Your move', folded: 'folded', noChips: 'out of chips', betLbl: 'bet', folds: '{n} folds', raises: '{n} raises to {a}', goesAllin: '{n} is all-in', jokerIs: 'Joker:',
+    pk: ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'],
+    pass: 'pass', nt: 'NT', dbl: 'Double', rdbl: 'Redouble', passBtn: 'Pass', yourCall: 'Your call', bids: '{n} is bidding', yourLead: 'Your lead', yourCard: 'Your card', dummyCard: 'Play a card from the dummy',
+    toPlay: '{n} to play', dummy: 'dummy', partner: 'partner', tricks: 'tricks', dealNo: 'Deal {d} of {n}', us: 'We', them: 'They', passedOut: 'Passed out: nobody bid',
+    made: '{m} tricks, made.', down: '{m} tricks, {d} down.', toUs: 'to us', toThem: 'to them',
+    weWin: 'Your side wins {a} : {b}', theyWin: '{n} win {a} : {b}', brDraw: 'A draw, {a} : {b}', stopped: 'The match stopped: a player left',
+    rulesSeka: ['36 cards, three each, and everyone puts in the ante. The chips are points: nothing is staked.', 'Cards of one suit add up: ace 11, pictures and the ten 10, the rest as written. Your hand is worth its best suit.', 'Two aces make 22. Three of a kind beat any suit, and three sixes beat everything.', 'The seven of clubs is the joker: it stands for whatever card helps you most.', 'One round of bets: fold, check or call, or raise. The best hand left takes the pot; equal hands share it.', 'The ante doubles every four hands. The last player with chips wins.'],
+    rulesPoker: ['Texas hold’em. Everyone starts with 1,000 chips. They are points: nothing is staked.', 'Two cards each, then five on the table in three steps: three, one, one. Bets before each step and after the last.', 'On your turn: fold, check or call, or raise.', 'Make the best five cards from your two and the five on the table. From the top: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.', 'The blinds double every four hands. The last player with chips wins.'],
+    rulesBridge: ['Four players, partners facing each other. 13 cards each.', 'The auction: in turn, bid a number of tricks over six and a trump suit (or no trumps), each bid higher than the last; or pass, or double the other side. Three passes end it.', 'The last bid is the contract. Whoever of that side named the suit first plays the hand; their partner’s cards go face up as the dummy, and the declarer plays both.', 'Follow suit if you can. The highest card of the suit led wins the trick, unless a trump is played.', 'Make the contract and your side scores; fall short and the defenders score. Four deals, duplicate scoring, nobody vulnerable. The higher total wins.', 'An empty seat is taken by a bot.'],
     rulesDurak: ['36 cards, six each. The last card of the stock shows the trump suit.', 'The attacker plays a card. The defender beats it with a higher card of the same suit, or with any trump.', 'Others may add cards of a rank already on the table, up to six.', 'Beaten cards leave the game and the defender attacks next. A defender who cannot beat takes everything and misses a turn.', 'Everyone draws back up to six. When the stock is gone, the last player holding cards is the durak.'],
     rules21: ['Everyone gets two cards. Pictures count 10, an ace 11 or 1.', 'On your turn take another card or say enough. Over 21 and you are out of the round.', 'Closest to 21 takes the round. 21 in two cards beats any other 21. A tie is shared.', 'First to five rounds wins the match. Points only: nothing is staked.'],
     rulesBust: ['36 cards, six each, a trump suit as in Durak. Cards count 6–10 as written, jack 2, queen 3, king 4, ace 11.', 'The attacker lays one to three cards. Their sum is the attack.', 'The defender lays cards that add up to more than the attack, but never over 21.', 'Short of the mark? Take a card off the stock, blind. Over 21 and you pick up everything.', 'An attack with a trump is answered only with a trump. A defence with a trump wins a tie.', 'Beat it and the cards leave the game, and you attack next. The last player holding cards loses.'],
   },
   ru: {
     title: 'Карточный стол', lead: 'Стол для тех, кто сейчас далеко друг от друга.', seats: 'Мест', players: 'игрока',
-    invite: 'Позвать друзей', practice: 'Тренировка с ботами', rules: 'Правила', hide: 'Скрыть правила', back: '‹ The Seventh Seat',
+    invite: 'Позвать друзей', practice: 'Играть с ботами', rules: 'Правила', hide: 'Скрыть правила', back: '‹ Все игры',
     soon: 'Столы с друзьями скоро откроются. Тренировка уже работает.', needTg: 'Столы с друзьями открываются внутри Telegram.', openTg: 'Открыть в Telegram',
     durak: 'Дурак', g21: '21', bust: 'Перебор',
     durakPitch: 'Классика. Отбейся или забирай.', g21Pitch: 'Кто ближе к 21, берёт раунд. Игра до пяти.', bustPitch: 'Только здесь. Атака из «Дурака», нервы из «21».',
@@ -62,13 +75,26 @@ const TEXT = {
     chat: 'Разговор за столом', say: 'Скажите что-нибудь…', yourTurn: 'Ваш ход',
     inviteText: 'Сыграем в «{g}»? Нажми, чтобы сесть за стол.',
     trialNote: 'Пробный стол: он живёт в телефоне того, кто его открыл. Не закрывайте игру, пока играете.', hostAway: 'Хозяин стола отошёл. Ждём, когда вернётся…', yourName: 'Ваше имя', noRelay: 'Не удалось связаться со столом. Проверьте связь и попробуйте ещё раз.',
+    seka: 'Сека', poker: 'Покер', bridge: 'Бридж',
+    sekaPitch: 'Три карты, один круг ставок, крепкие нервы.', pokerPitch: 'Техасский холдем. Фишки тут просто очки.', bridgePitch: 'Четверо, две пары, тринадцать взяток.',
+    addBot: 'Посадить бота', musicBy: 'Музыка: Project LA', music: 'Музыка',
+    fold: 'Пас', check: 'Чек', callBtn: 'Уравнять', raise: 'Повысить', allin: 'Ва-банк', minBtn: 'Мин', pot: 'Банк', handNo: 'Раздача {h}', blinds: 'блайнды {a}/{b}', ante: 'анте {a}',
+    toCall: 'Уравнять: {a}', yourMove: 'Ваше слово', folded: 'пас', noChips: 'без фишек', betLbl: 'ставка', folds: '{n} пасует', raises: '{n} повышает до {a}', goesAllin: '{n} идёт ва-банк', jokerIs: 'Джокер:',
+    pk: ['Старшая карта', 'Пара', 'Две пары', 'Тройка', 'Стрит', 'Флеш', 'Фулл-хаус', 'Каре', 'Стрит-флеш'],
+    pass: 'пас', nt: 'БК', dbl: 'Контра', rdbl: 'Реконтра', passBtn: 'Пас', yourCall: 'Ваша заявка', bids: '{n} торгуется', yourLead: 'Ваш ход', yourCard: 'Ваша карта', dummyCard: 'Сыграйте картой болвана',
+    toPlay: 'Ходит {n}', dummy: 'болван', partner: 'партнёр', tricks: 'взятки', dealNo: 'Сдача {d} из {n}', us: 'Мы', them: 'Они', passedOut: 'Все спасовали',
+    made: '{m} взяток, контракт выполнен.', down: '{m} взяток, без {d}.', toUs: 'нам', toThem: 'им',
+    weWin: 'Ваша пара победила {a} : {b}', theyWin: 'Победили {n}, {a} : {b}', brDraw: 'Ничья, {a} : {b}', stopped: 'Матч остановлен: игрок вышел',
+    rulesSeka: ['36 карт, по три каждому, все ставят анте. Фишки это очки: на кону ничего нет.', 'Карты одной масти складываются: туз 11, картинки и десятка 10, остальные по номиналу. Рука стоит столько, сколько её лучшая масть.', 'Два туза дают 22. Три одинаковые карты старше любой масти, а три шестёрки старше всего.', 'Семёрка треф это джокер: она заменяет любую карту.', 'Один круг ставок: пас, чек или уравнять, либо повысить. Банк забирает лучшая из оставшихся рук; равные делят его.', 'Анте удваивается каждые четыре раздачи. Побеждает последний, у кого остались фишки.'],
+    rulesPoker: ['Техасский холдем. У каждого на старте 1000 фишек. Это очки: на кону ничего нет.', 'По две карты каждому, затем пять на стол в три приёма: три, одна, одна. Ставки перед каждым приёмом и после последнего.', 'В свой ход: пас, чек или уравнять, либо повысить.', 'Соберите лучшие пять карт из своих двух и пяти на столе. Сверху вниз: стрит-флеш, каре, фулл-хаус, флеш, стрит, тройка, две пары, пара, старшая карта.', 'Блайнды удваиваются каждые четыре раздачи. Побеждает последний, у кого остались фишки.'],
+    rulesBridge: ['Четыре игрока, партнёры сидят напротив. По 13 карт.', 'Торговля: по очереди заявляйте число взяток сверх шести и козырь (или «без козыря»), каждая заявка выше предыдущей; либо пас, либо контра сопернику. Три паса завершают торг.', 'Последняя заявка становится контрактом. Разыгрывает тот из пары, кто первым назвал эту масть; карты его партнёра открываются, это болван, и разыгрывающий ходит за обоих.', 'Ходите в масть, если она есть. Взятку берёт старшая карта масти хода, если не сыгран козырь.', 'Выполнили контракт: очки вашей паре; не добрали: очки защите. Четыре сдачи, спортивный подсчёт, без зон. Побеждает пара с большей суммой.', 'Свободное место занимает бот.'],
     rulesDurak: ['36 карт, по шесть каждому. Последняя карта колоды показывает козырь.', 'Ходящий кладёт карту. Отбивающийся бьёт её старшей картой той же масти или любым козырем.', 'Остальные могут подкидывать карты тех достоинств, что уже лежат на столе, всего до шести.', 'Отбитые карты уходят в отбой, и отбившийся ходит следующим. Кто не отбился, забирает всё и пропускает ход.', 'Все добирают до шести. Когда колода кончится, последний с картами на руках остаётся в дураках.'],
     rules21: ['Каждому по две карты. Картинки считаются за 10, туз за 11 или 1.', 'В свой ход возьмите ещё карту или скажите «хватит». Больше 21, и раунд для вас окончен.', 'Раунд берёт тот, кто ближе к 21. 21 на двух картах старше любого другого 21. Ничья делится.', 'Партия идёт до пяти раундов. Только очки: ставок нет.'],
     rulesBust: ['36 карт, по шесть каждому, козырь как в «Дураке». Карты от 6 до 10 считаются по номиналу, валет 2, дама 3, король 4, туз 11.', 'Ходящий кладёт от одной до трёх карт. Их сумма и есть атака.', 'Отбивающийся выкладывает карты на сумму больше атаки, но не выше 21.', 'Не хватает? Тяните карту из колоды вслепую. Перебор, и вы забираете всё.', 'На атаку с козырем отвечают только с козырем. Защита с козырем выигрывает при равной сумме.', 'Отбились: карты уходят из игры, и вы ходите следующим. Проигрывает последний, у кого остались карты.'],
   },
 };
-const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust' };
-const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust' };
+const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge' };
+const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust', seka: 'rulesSeka', poker: 'rulesPoker', bridge: 'rulesBridge' };
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const RU_RANK = { J: 'В', Q: 'Д', K: 'К', A: 'Т' };
 const BOTS = { en: ['Mila', 'Oscar', 'Vera'], ru: ['Мила', 'Оскар', 'Вера'] };
@@ -140,6 +166,7 @@ const S = {
   note: '',         // a line shown instead of a table: connecting, full, closed
   sel: [],          // cards picked for a Bust attack
   bubbles: {},      // seat -> { text, until }
+  raising: false, bidLevel: 0, // the raise sizes are open; the level picked in the bidding box
   chat: [], unread: false, wantInvite: false, lastEv: 0, wasTurn: false, shown: new Set(),
 };
 {
@@ -176,7 +203,7 @@ class LocalTable {
     clearTimeout(this.timer);
     const st = this.st;
     if (st.phase === 'over') return;
-    if (st.phase === 'show') this.timer = setTimeout(() => { E.apply(st, -1, { t: 'next' }); this.push(); }, 3800);
+    if (st.phase === 'show') this.timer = setTimeout(() => { E.apply(st, -1, { t: 'next' }); this.push(); }, st.wait || 3800);
     else if (st.turn !== 0) this.timer = setTimeout(() => { E.apply(st, st.turn, E.botMove(st, st.turn)); this.push(); }, 750 + Math.random() * 650);
   }
   act(a) { try { E.apply(this.st, 0, a); } catch (e) { return; } this.push(); }
@@ -354,10 +381,10 @@ function clock(T) {
 function lobby() {
   const games = E.GAMES.map((g) => `
     <button type="button" class="game${g === S.game ? ' on' : ''}" data-game="${g}">
-      <span class="fan">${g === 'durak' ? card('6s') + card('Ah') : g === '21' ? card('Ad') + card('Ks') : card('7c') + card('Jd') + card('Ah')}</span>
+      <span class="fan">${{ durak: ['6s', 'Ah'], 21: ['Ad', 'Ks'], bust: ['7c', 'Jd', 'Ah'], seka: ['7c', 'As', 'Ks'], poker: ['Ah', 'Kh'], bridge: ['As', 'Qh', 'Jd'] }[g].map((c) => card(c)).join('')}</span>
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
     </button>`).join('');
-  const seats = [2, 3, 4].map((n) => `<button type="button" class="${n === S.seats ? 'on' : ''}" data-seats="${n}">${n}</button>`).join('');
+  const seats = E.seatsFor(S.game).map((n) => `<button type="button" class="${n === S.seats ? 'on' : ''}" data-seats="${n}">${n}</button>`).join('');
   const online = SERVER ? authString() : TRIAL;
   const why = !SERVER ? t('soon') : t('needTg');
   const ask = TRIAL && !tg && !QS.get('name');
@@ -372,6 +399,7 @@ function lobby() {
     ${TRIAL ? `<p class="note">${t('trialNote')}</p>` : ''}
     ${online ? '' : `<p class="note">${why}</p>${SERVER && !inTg ? `<a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>` : ''}`}
     <button type="button" class="secondary" data-do="practice">${t('practice')}</button>
+    <p class="note">${t('musicBy')}</p>
     <a class="link" href="../?home=1${location.hash}">${t('back')}</a>
   </section>`;
 }
@@ -392,7 +420,8 @@ function room(T) {
     <ul class="room">${seats}</ul>
     <button type="button" class="primary" data-do="invite">${t('sendInvite')}</button>
     <button type="button" class="secondary" data-do="copy">${t('copy')}</button>
-    ${host && T.players.length >= 2 ? `<button type="button" class="secondary" data-do="start">${t('start')}</button>` : ''}
+    ${host && T.trial && T.players.length < T.seats ? `<button type="button" class="secondary" data-do="bot">${t('addBot')}</button>` : ''}
+    ${host && T.players.length >= 2 && E.seatsFor(T.game).includes(T.players.length) ? `<button type="button" class="secondary" data-do="start">${t('start')}</button>` : ''}
     <p class="note">${t('startNote')}${T.trial ? ' ' + t('trialNote') : ''}</p>
     <button type="button" class="link" data-do="leave">${t('leave')}</button>
   </section>`;
@@ -400,6 +429,7 @@ function room(T) {
 
 function opponents(T) {
   const v = T.view, n = T.players.length;
+  if (EXTRA[v.game]) return EXTRA[v.game].opps(T);
   let html = '';
   for (let k = 1; k < n; k++) {
     const i = (T.you + k) % n, p = v.players[i], turn = v.turn === i;
@@ -425,6 +455,7 @@ function stock(v) {
 
 function centre(T) {
   const v = T.view;
+  if (EXTRA[v.game]) return EXTRA[v.game].centre(T);
   if (v.game === 'durak') {
     const pairs = v.table.map((x, i) => `<div class="pair">${card(x.a, { fresh: 'a' + x.a })}${x.d ? card(x.d, { cls: 'cover', fresh: 'd' + x.d }) : ''}</div>`).join('');
     return `<div class="felt">${stock(v)}<div class="pairs">${pairs}</div></div>`;
@@ -443,6 +474,7 @@ function centre(T) {
 function statusLine(T) {
   const v = T.view, mine = v.turn === T.you, who = esc(nameOf(T, v.turn));
   if (v.phase !== 'play') return '';
+  if (EXTRA[v.game]) return EXTRA[v.game].status(T);
   if (v.game === '21') return mine ? t('hitOrStand', { v: v.players[T.you].value }) : t('thinks', { n: who });
   if (v.game === 'durak') {
     if (mine) return T.you === v.defender ? t('yourDefend') : v.table.length ? t('yourAdd') : t('yourAttack');
@@ -458,6 +490,7 @@ function buttons(T) {
   const v = T.view, can = (k) => v.legal.some((a) => a.t === k);
   const b = (act, label, cls = 'secondary', off = false) => `<button type="button" class="${cls}" data-act="${act}"${off ? ' disabled' : ''}>${label}</button>`;
   if (v.turn !== T.you || v.phase !== 'play') return '';
+  if (EXTRA[v.game]) return EXTRA[v.game].buttons(T);
   if (v.game === '21') return b('hit', t('hit'), 'primary') + b('stand', t('stand'));
   if (v.game === 'durak') return (can('take') ? b('take', t('take')) : '') + (can('pass') ? b('pass', t('done'), 'primary') : '');
   if (v.stage === 'attack') return b('attack', t('attackBtn') + (S.sel.length ? ' · ' + E.sum(S.sel) : ''), 'primary', !S.sel.length);
@@ -465,6 +498,7 @@ function buttons(T) {
 }
 
 function hand(T) {
+  if (EXTRA[T.view.game]) return EXTRA[T.view.game].hand(T);
   const v = T.view, me = v.players[T.you], mine = v.turn === T.you && v.phase === 'play';
   if (v.game === '21') {
     const tag = me.bust ? `<em class="bad">${t('over21')}</em>` : me.nat ? `<em class="good">${t('natural')}</em>` : `<em>${me.value}</em>`;
@@ -489,15 +523,164 @@ function hand(T) {
   return `<div class="hand rows${rows}">${html}</div>`;
 }
 
+/* ---------- poker and seka ---------- */
+
+const bubble = (i, cls = '') => (S.bubbles[i] && S.bubbles[i].until > Date.now() ? `<span class="bubble ${cls}">${esc(S.bubbles[i].text)}</span>` : '');
+// what a hand is called: a poker category, or a seka count
+const rankName = (v, x) => (x === null || x === undefined ? '' : v.game === 'poker' ? t('pk')[x] : String(Math.floor(x)));
+
+function betOpps(T) {
+  const v = T.view, n = T.players.length;
+  let html = '';
+  for (let k = 1; k < n; k++) {
+    const i = (T.you + k) % n, p = v.players[i], turn = v.turn === i, won = !!v.shown && v.shown.winners.includes(i);
+    const state = p.left ? t('leftTag') : p.out ? t('noChips') : p.folded ? t('folded') : p.allin ? t('allin') : '';
+    const tag = `<em class="score">◎ ${p.chips}</em>` + (i === v.dealer ? '<em class="dealer">D</em>' : '') + (state ? `<em>${state}</em>` : '')
+      + (p.hand && v.shown && v.shown.ranks[i] !== undefined ? `<em class="${won ? 'good' : ''}">${rankName(v, v.shown.ranks[i])}</em>` : '');
+    const cards = p.out || p.folded ? '' : p.hand ? p.hand.map((c) => card(c, { cls: 'sm', fresh: 'o' + i + c + v.handNo })).join('') : back('sm').repeat(p.n);
+    html += `<div class="opp${turn ? ' turn' : ''}${p.out || p.folded ? ' gone' : ''}${won ? ' won' : ''}">${avatar(T, i)}<span class="who">${esc(T.players[i].name)}</span><span class="tags">${tag}</span><span class="mini">${cards}${p.bet ? `<span class="bet">${p.bet}</span>` : ''}</span>${turn ? clock(T) : ''}${bubble(i)}</div>`;
+  }
+  return `<div class="opps n${n - 1}">${html}</div>`;
+}
+
+function betCentre(T) {
+  const v = T.view;
+  const info = t('handNo', { h: v.handNo }) + ' · ' + (v.game === 'poker' ? t('blinds', { a: v.blinds[0], b: v.blinds[1] }) : t('ante', { a: v.blinds[0] }));
+  const board = v.game === 'poker'
+    ? `<div class="board">${v.board.map((c) => card(c, { fresh: 'b' + c + v.handNo })).join('')}${'<i class="slot"></i>'.repeat(5 - v.board.length)}</div>`
+    : `<p class="joker">${t('jokerIs')} ${card('7c', { cls: 'sm' })}</p>`;
+  const call = v.shown ? v.shown.winners.map((i) => nameOf(T, i) + ' +' + v.shown.gain[i]).join(', ') : '';
+  return `<div class="felt bet"><p class="round">${info}</p>${board}<p class="pot">${t('pot')} <b>${v.pot}</b></p>${call ? `<p class="call">${esc(call)}</p>` : ''}</div>`;
+}
+
+function betStatus(T) {
+  const v = T.view, call = v.legal.find((a) => a.t === 'call');
+  if (v.turn !== T.you) return t('thinks', { n: esc(nameOf(T, v.turn)) });
+  return call ? t('toCall', { a: call.amount }) : t('yourMove');
+}
+
+function betButtons(T) {
+  const v = T.view, call = v.legal.find((a) => a.t === 'call'), raise = v.legal.find((a) => a.t === 'raise');
+  const b = (act, label, cls = 'secondary') => `<button type="button" class="${cls}" data-act="${act}">${label}</button>`;
+  if (S.raising && raise) {
+    // a few sensible sizes, each named by the bet it raises to
+    const fit = (x) => Math.max(raise.min, Math.min(raise.max, Math.round(x / 10) * 10));
+    const sizes = [[t('minBtn'), raise.min], ['½', fit(v.toCall + v.pot / 2)], [t('pot'), fit(v.toCall + v.pot)], [t('allin'), raise.max]];
+    const seen = new Set();
+    return sizes.filter(([, x]) => !seen.has(x) && seen.add(x)).map(([l, x]) => `<button type="button" class="secondary" data-raise="${x}">${l} · ${x}</button>`).join('')
+      + `<button type="button" class="secondary" data-do="noraise">×</button>`;
+  }
+  return b('fold', t('fold')) + (call ? b('call', t('callBtn') + ' ' + call.amount, 'primary') : b('check', t('check'), 'primary'))
+    + (raise ? `<button type="button" class="secondary" data-do="raise">${t('raise')}</button>` : '');
+}
+
+function betHand(T) {
+  const v = T.view, me = v.players[T.you];
+  const cards = me.hand && !me.out ? me.hand.map((c) => card(c, { fresh: 'm' + c + v.handNo, cls: me.folded ? 'dim' : '' })).join('') : '';
+  const tag = me.out ? t('noChips') : me.folded ? t('folded') : me.allin ? t('allin') : rankName(v, v.mine);
+  return `<div class="hand g21">${cards}<span class="mine">◎ ${me.chips}${me.bet ? ` · ${t('betLbl')} ${me.bet}` : ''}${T.you === v.dealer ? ' · D' : ''} <em>${tag}</em></span></div>`;
+}
+
+/* ---------- bridge ---------- */
+
+function callText(b) {
+  if (b === 'P') return `<span class="pass">${t('pass')}</span>`;
+  if (b === 'X') return '<b class="red">×</b>';
+  if (b === 'XX') return '<b class="red">××</b>';
+  return `<b>${b[0]}${b[1] === 'n' ? t('nt') : `<span class="${'hd'.includes(b[1]) ? 'red' : ''}">${SUIT[b[1]]}</span>`}</b>`;
+}
+const contractText = (c) => callText(c.level + c.strain) + (c.dbl === 1 ? ' <b class="red">×</b>' : c.dbl === 2 ? ' <b class="red">××</b>' : '');
+const brSort = (hand, trump) => sortHand(hand.map((c) => c), trump && trump !== 'n' ? trump : null).reverse();
+
+function brOpps(T) {
+  const v = T.view;
+  let html = '';
+  for (let k = 1; k < 4; k++) {
+    const i = (T.you + k) % 4, p = v.players[i], turn = v.phase === 'play' && (v.stage === 'card' ? v.toPlay === i : v.turn === i);
+    const tag = (k === 2 ? `<em class="score">${t('partner')}</em>` : '') + (v.stage === 'bid' && i === v.dealer ? '<em class="dealer">D</em>' : '')
+      + (v.contract && i === v.contract.by ? '<em class="good">★</em>' : '') + (v.contract && i === v.dummy ? `<em>${t('dummy')}</em>` : '');
+    html += `<div class="opp${turn ? ' turn' : ''}">${avatar(T, i)}<span class="who">${esc(T.players[i].name)}</span><span class="tags">${tag}</span><span class="mini">${back('sm').repeat(Math.min(p.n, 5))}<span class="count">${p.n}</span></span>${turn ? clock(T) : ''}${bubble(i)}</div>`;
+  }
+  return `<div class="opps n3 br">${html}</div>`;
+}
+
+function brCentre(T) {
+  const v = T.view, my = T.you % 2;
+  const score = `<p class="round">${t('dealNo', { d: v.deal, n: v.deals })} · ${t('us')} ${v.score[my]} : ${v.score[1 - my]} ${t('them')}</p>`;
+  if (v.phase !== 'play' && v.last) {
+    const L = v.last, c = L.contract;
+    const line = L.passed ? t('passedOut') : `${contractText(c)} · ${esc(nameOf(T, c.by))}: ` + (L.made >= L.need ? t('made', { m: L.made }) : t('down', { m: L.made, d: L.need - L.made }))
+      + ` <span class="${L.side === my ? 'good' : 'bad'}">+${L.pts} ${L.side === my ? t('toUs') : t('toThem')}</span>`;
+    return `<div class="felt g21">${score}<p class="call">${line}</p></div>`;
+  }
+  if (v.stage === 'bid') {
+    const cols = [1, 2, 3, 0].map((k) => (T.you + k) % 4);
+    const cells = Array(cols.indexOf(v.dealer)).fill('').concat(v.auction.map((a) => callText(a.b)), ['<i class="q">?</i>']);
+    let rows = '';
+    for (let i = 0; i < cells.length; i += 4) rows += '<tr>' + cells.slice(i, i + 4).map((x) => `<td>${x}</td>`).join('') + '</tr>';
+    return `<div class="felt g21">${score}<table class="auction"><tr>${cols.map((i) => `<th>${esc(nameOf(T, i))}</th>`).join('')}</tr>${rows}</table></div>`;
+  }
+  const c = v.contract, side = c.by % 2;
+  const head = `<p class="contract">${contractText(c)} · ${esc(nameOf(T, c.by))} · ${t('tricks')} ${v.tricks[side]}/${c.level + 6}</p>`;
+  let dummy = '';
+  if (v.dummyHand && v.dummy !== T.you) {
+    const mine = v.turn === T.you && v.toPlay === v.dummy, ok = new Set(v.legal.map((a) => a.c));
+    const order = ['s', 'h', 'c', 'd'].filter((s) => s !== c.strain);
+    if (c.strain !== 'n') order.unshift(c.strain);
+    dummy = `<div class="dummy${mine ? ' act' : ''}"><small>${t('dummy')}: ${esc(nameOf(T, v.dummy))}</small>` + order.map((s) => `<div class="suitrow">` + v.dummyHand.filter((x) => x[1] === s).sort((a, b) => '23456789TJQKA'.indexOf(b[0]) - '23456789TJQKA'.indexOf(a[0]))
+      .map((x) => card(x, { cls: 'sm' + (mine ? (ok.has(x) ? ' live' : ' dim') : ''), tap: mine })).join('') + '</div>').join('') + '</div>';
+  }
+  const shown = v.trick.length ? v.trick : v.prev ? v.prev.cards : [];
+  const trick = `<div class="trick${v.trick.length ? '' : ' old'}">` + shown.map((x) => card(x.c, { cls: 'p' + ((x.seat - T.you + 4) % 4) + (!v.trick.length && v.prev.won === x.seat ? ' took' : ''), fresh: 't' + x.c + v.deal })).join('') + '</div>';
+  return `<div class="felt br">${dummy}<div class="play">${score}${head}${trick}</div></div>`;
+}
+
+function brStatus(T) {
+  const v = T.view, mine = v.turn === T.you;
+  if (v.stage === 'bid') return mine ? t('yourCall') : t('bids', { n: esc(nameOf(T, v.turn)) });
+  if (!mine) return t('toPlay', { n: esc(nameOf(T, v.toPlay)) });
+  return v.toPlay === v.dummy ? t('dummyCard') : v.trick.length ? t('yourCard') : t('yourLead');
+}
+
+// the bidding box: a level, then a strain; pass, double and redouble beside them
+function brButtons(T) {
+  const v = T.view;
+  if (v.stage !== 'bid') return '';
+  const can = new Set(v.legal.map((a) => a.b)), levels = [1, 2, 3, 4, 5, 6, 7].filter((l) => ['c', 'd', 'h', 's', 'n'].some((s) => can.has(l + s)));
+  if (!levels.includes(S.bidLevel)) S.bidLevel = levels[0] || 0;
+  const lv = levels.map((l) => `<button type="button" class="${l === S.bidLevel ? 'on' : ''}" data-level="${l}">${l}</button>`).join('');
+  const st = S.bidLevel ? ['c', 'd', 'h', 's', 'n'].map((s) => `<button type="button" data-bid="${S.bidLevel + s}"${can.has(S.bidLevel + s) ? '' : ' disabled'}>${callText(S.bidLevel + s)}</button>`).join('') : '';
+  return `<div class="bidbox"><div class="seg lv">${lv}</div><div class="seg">${st}</div><div class="seg"><button type="button" class="wide" data-bid="P">${t('passBtn')}</button>`
+    + (can.has('X') ? `<button type="button" class="wide" data-bid="X">${t('dbl')}</button>` : '') + (can.has('XX') ? `<button type="button" class="wide" data-bid="XX">${t('rdbl')}</button>` : '') + '</div></div>';
+}
+
+function brHand(T) {
+  const v = T.view, mine = v.turn === T.you && v.stage === 'card' && v.toPlay === T.you, ok = new Set(mine ? v.legal.map((a) => a.c) : []);
+  const cards = brSort(v.hand, v.contract ? v.contract.strain : null);
+  const rows = cards.length > 9 ? 2 : 1, per = Math.ceil(cards.length / rows);
+  let html = '';
+  for (let r = 0; r < rows; r++) {
+    const part = cards.slice(r * per, (r + 1) * per);
+    html += `<div class="fanrow" style="--n:${part.length}">` + part.map((c) => card(c, { tap: true, cls: (mine ? (ok.has(c) ? 'live' : 'dim') : '') + (v.contract && c[1] === v.contract.strain ? ' tr' : '') })).join('') + '</div>';
+  }
+  return `<div class="hand rows${rows}">${html}</div>`;
+}
+
+// the games drawn by the functions above, rather than by the ones written for Durak, Bust and 21
+const BET = { opps: betOpps, centre: betCentre, status: betStatus, buttons: betButtons, hand: betHand };
+const EXTRA = { poker: BET, seka: BET, bridge: { opps: brOpps, centre: brCentre, status: brStatus, buttons: brButtons, hand: brHand } };
+
 function overPanel(T) {
   const v = T.view, r = v.result, n = (i) => esc(nameOf(T, i));
   let line;
-  if (v.game === '21') line = r.winner === T.you ? (r.left ? t('lastYou') : t('youWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('wins', { n: n(r.winner) });
+  const solo = ['21', 'poker', 'seka'].includes(v.game), my = T.you % 2;
+  if (v.game === 'bridge') line = r.left ? t('stopped') : r.team === null ? t('brDraw', { a: r.score[0], b: r.score[1] }) : r.team === my ? t('weWin', { a: r.score[my], b: r.score[1 - my] }) : t('theyWin', { n: n(1 - my) + ' & ' + n(3 - my), a: r.score[1 - my], b: r.score[my] });
+  else if (solo) line = r.winner === T.you ? (r.left ? t('lastYou') : t('youWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('wins', { n: n(r.winner) });
   else if (r.left) line = r.winner === T.you ? t('lastYou') : t('lastOne', { n: n(r.winner) });
   else if (r.loser === null) line = t('draw');
   else if (v.game === 'durak') line = r.loser === T.you ? t('youDurak') : t('isDurak', { n: n(r.loser) });
   else line = r.loser === T.you ? t('youLeft') : t('isLeft', { n: n(r.loser) });
-  const good = v.game === '21' ? r.winner === T.you : r.left ? r.winner === T.you : r.loser !== T.you;
+  const good = v.game === 'bridge' ? r.team === my : solo ? r.winner === T.you : r.left ? r.winner === T.you : r.loser !== T.you;
   const voted = T.again.includes(T.you), here = T.players.filter((p) => p.on !== false && !p.gone).length;
   return `<div class="over"><div class="panel"><p class="big">${good ? '🏆' : '🃏'}</p><h2>${line}</h2>
     ${voted ? `<p class="note">${t('againWait', { a: T.again.length, b: here })}</p>` : `<button type="button" class="primary" data-do="again">${t('again')}</button>`}
@@ -523,6 +706,8 @@ function announce(T) {
   if (ev.t === 'take') toast(me ? t('takesYou') : t('takes', { n }));
   else if (ev.t === 'beaten') toast(t('beaten'));
   else if (ev.t === 'bust') toast(me ? t('bustsYou') : t('busts', { n }));
+  else if (ev.t === 'fold' && !me) toast(t('folds', { n }));
+  else if (ev.t === 'raise' && !me) toast(ev.allin ? t('goesAllin', { n }) : t('raises', { n, a: ev.to }));
   if (ev.t === 'bust' || ev.t === 'take') buzz('medium');
 }
 
@@ -544,6 +729,7 @@ function render() {
     const mine = T.view.turn === T.you && T.view.phase === 'play';
     if (mine && !S.wasTurn) buzz('light');
     S.wasTurn = mine;
+    if (!mine) S.raising = false;
     try { if (tg && tg.enableClosingConfirmation && !T.local) T.phase === 'play' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) { /* ignore */ }
   }
 }
@@ -551,10 +737,10 @@ function render() {
 /* ---------- taps ---------- */
 
 $('main').addEventListener('click', (e) => {
-  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card]');
+  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card],[data-bid],[data-level],[data-raise]');
   if (!el || el.disabled) return;
   const d = el.dataset, T = S.T, v = T && T.view;
-  if (d.game) { S.game = d.game; return render(); }
+  if (d.game) { S.game = d.game; if (!E.seatsFor(S.game).includes(S.seats)) S.seats = E.seatsFor(S.game)[0]; return render(); }
   if (d.seats) { S.seats = +d.seats; return render(); }
   if (d.do === 'rules') { S.rules = !S.rules; return render(); }
   if (d.do === 'practice') return practice();
@@ -565,7 +751,12 @@ $('main').addEventListener('click', (e) => {
   if (d.do === 'copy') return copyLink();
   if (d.do === 'start') return S.conn.send({ t: 'start' });
   if (d.do === 'again') return S.conn.again();
+  if (d.do === 'bot') return S.conn.send({ t: 'bot', name: BOTS[S.lang].find((b) => !T.players.some((p) => p.name === b)) || 'Bot' });
+  if (d.do === 'raise' || d.do === 'noraise') { S.raising = d.do === 'raise'; return render(); }
+  if (d.level) { S.bidLevel = +d.level; return render(); }
   if (!v || v.turn !== T.you) return;
+  if (d.raise) { S.raising = false; return S.conn.act({ t: 'raise', to: +d.raise }); }
+  if (d.bid) return S.conn.act({ t: 'bid', b: d.bid });
   if (d.act === 'attack') { const cs = S.sel.slice(); S.sel = []; return S.conn.act({ t: 'attack', cs }); }
   if (d.act) return S.conn.act({ t: d.act });
   if (d.card) {
@@ -580,6 +771,35 @@ $('main').addEventListener('click', (e) => {
   }
 });
 $('main').addEventListener('input', (e) => { if (e.target.id === 'name') { S.name = e.target.value.trim().slice(0, 24); store.set('cards.name', S.name); } });
+/* ---------- music: Project LA, the tracks of the space game ---------- */
+const TRACKS = ['prelude', 'blue', 'snow', 'curtains', 'afterwords', 'marionettes', 'tothefuture', 'scarletrose', 'projectla'];
+const music = { on: store.get('cards.music') !== '0', el: null, i: 0, bad: 0 };
+function musicNext() { music.i = (music.i + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length; music.el.src = '../music/' + TRACKS[music.i] + '.mp3'; musicPlay(); }
+function musicPlay() {
+  if (!music.on || document.hidden) return;
+  if (!music.el) {
+    const el = music.el = new Audio();
+    el.volume = 0.3; el.preload = 'auto';
+    el.addEventListener('ended', () => { music.bad = 0; musicNext(); });
+    el.addEventListener('playing', () => { music.bad = 0; });
+    // a track that cannot be fetched (no connection, not kept yet): try another, but not for ever
+    el.addEventListener('error', () => { if (++music.bad < TRACKS.length) setTimeout(() => { if (music.on) musicNext(); }, 1500); });
+    el.src = '../music/' + TRACKS[0] + '.mp3';
+  }
+  const p = music.el.play();
+  if (p && p.catch) p.catch(() => { /* waits for the first tap */ });
+}
+function musicPaint() { $('btn-music').classList.toggle('off', !music.on); $('btn-music').title = t('music'); }
+$('btn-music').addEventListener('click', () => {
+  music.on = !music.on; store.set('cards.music', music.on ? '1' : '0'); music.bad = 0;
+  if (music.on) musicPlay(); else if (music.el) music.el.pause();
+  musicPaint();
+});
+document.addEventListener('pointerdown', () => { if (!music.el) musicPlay(); }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!music.el) return; if (document.hidden) music.el.pause(); else musicPlay(); });
+musicPaint();
+if ('serviceWorker' in navigator && !window.ATUMAA_PORTAL) { try { navigator.serviceWorker.register('../sw.js'); } catch (e) { /* no offline copy */ } }
+
 $('btn-lang').addEventListener('click', () => { S.lang = S.lang === 'en' ? 'ru' : 'en'; store.set('cards.lang', S.lang); renderChat(); render(); });
 $('btn-back').addEventListener('click', () => {
   const T = S.T;
