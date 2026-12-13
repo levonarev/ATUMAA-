@@ -31,7 +31,7 @@ const TEXT = {
     connecting: 'Finding the table…', lost: 'Connection lost. Reconnecting…', full: 'This table is full.', gone: 'This table has closed.', auth: 'Telegram could not confirm who you are. Open the game again from the chat.', newTable: 'Open my own table', failed: 'The table could not be opened. Try again.',
     yourAttack: 'Your attack: play any card', yourAdd: 'Add a card of the same rank, or finish', yourDefend: 'Beat the card, or take', attacks: '{n} attacks', defends: '{n} defends', adds: '{n} may add a card',
     take: 'Take', done: 'Done', beaten: 'Beaten', takes: '{n} takes', takesYou: 'You take',
-    bustAttack: 'Your attack: choose 1–3 cards, 21 or less', bustDefend: 'Beat {a}: go higher, never over 21', bustTrump: ' · a trump is needed', bustTie: ' · your trump wins the tie',
+    bustAttack: 'Your attack: pick 1–3 cards, 21 or less in total', bustDefend: 'Beat {a} with up to {k} of your cards. Never over 21.', bustMore: 'You have {d} against {a}. Up to {k} more of your cards.', bustShort: 'You have {d} against {a}. Risk a blind card from the stock, or take.', bustStuck: 'You have {d} against {a}. Nothing left but to take.', bustTrump: ' You need a trump.', bustTie: ' With a trump, a tie wins.',
     attackBtn: 'Attack', hitStock: 'Card from the stock', beat: 'Beat', busts: '{n} goes over!', bustsYou: 'Over 21!', attackLbl: 'Attack', defenceLbl: 'Defence', stockLbl: 'stock', trumpLbl: 'Trump',
     hit: 'Card', stand: 'Enough', hitOrStand: 'You have {v}. Another card?', thinks: '{n} is thinking', round: 'Round {r} · first to {t}', roundWin: '{n} takes the round', roundYou: 'You take the round', roundWins: '{n} share the round', roundNone: 'Everyone went over', stood: 'enough', over21: 'over', natural: '21!',
     youWin: 'You win the match', wins: '{n} wins the match', youDurak: 'You are the durak', isDurak: '{n} is the durak', youLeft: 'You are left holding the cards', isLeft: '{n} is left holding the cards', draw: 'A draw', lastOne: '{n} wins: everyone else left', lastYou: 'You win: everyone else left',
@@ -54,7 +54,7 @@ const TEXT = {
     rulesBridge: ['Four players, partners facing each other. 13 cards each.', 'The auction: in turn, bid a number of tricks over six and a trump suit (or no trumps), each bid higher than the last; or pass, or double the other side. Three passes end it.', 'The last bid is the contract. Whoever of that side named the suit first plays the hand; their partner’s cards go face up as the dummy, and the declarer plays both.', 'Follow suit if you can. The highest card of the suit led wins the trick, unless a trump is played.', 'Make the contract and your side scores; fall short and the defenders score. Four deals, duplicate scoring, nobody vulnerable. The higher total wins.', 'An empty seat is taken by a bot.'],
     rulesDurak: ['36 cards, six each. The last card of the stock shows the trump suit.', 'The attacker plays a card. The defender beats it with a higher card of the same suit, or with any trump.', 'Others may add cards of a rank already on the table, up to six.', 'Beaten cards leave the game and the defender attacks next. A defender who cannot beat takes everything and misses a turn.', 'Everyone draws back up to six. When the stock is gone, the last player holding cards is the durak.'],
     rules21: ['Everyone gets two cards. Pictures count 10, an ace 11 or 1.', 'On your turn take another card or say enough. Over 21 and you are out of the round.', 'Closest to 21 takes the round. 21 in two cards beats any other 21. A tie is shared.', 'First to five rounds wins the match. Points only: nothing is staked.'],
-    rulesBust: ['36 cards, six each, a trump suit as in Durak. Cards count 6–10 as written, jack 2, queen 3, king 4, ace 11.', 'The attacker lays one to three cards. Their sum is the attack.', 'The defender lays cards that add up to more than the attack, but never over 21.', 'Short of the mark? Take a card off the stock, blind. Over 21 and you pick up everything.', 'An attack with a trump is answered only with a trump. A defence with a trump wins a tie.', 'Beat it and the cards leave the game, and you attack next. The last player holding cards loses.'],
+    rulesBust: ['36 cards, six each, one trump suit. Every card shows its points in the corner: 6–10 as written, jack 2, queen 3, king 4, ace 11.', 'The attacker lays one, two or three cards. Their total is the attack (21 at most).', 'The defender answers with no more cards than the attack has, and needs a higher total without going over 21. The moment the total is higher, the attack is beaten.', 'Example: the attack is K + 9 = 13. A 10 and a 6 make 16: beaten.', 'Still short? Draw a blind card from the stock, as many times as you dare. Over 21 and you pick everything up. Or simply take the cards.', 'Trumps: an attack with a trump in it can only be beaten by cards that include a trump. And with a trump among your cards, an equal total is enough.', 'Beaten cards leave the game and the defender attacks next. If the defender takes, the next player attacks. Hands are refilled to six from the stock. Get rid of your cards: the last player holding any loses.'],
   },
   ru: {
     title: 'Карточный стол', lead: 'Стол для тех, кто сейчас далеко друг от друга.', seats: 'Мест', players: 'игрока',
@@ -67,7 +67,7 @@ const TEXT = {
     connecting: 'Ищем стол…', lost: 'Связь пропала. Подключаемся…', full: 'За этим столом нет мест.', gone: 'Этот стол уже закрыт.', auth: 'Telegram не подтвердил, кто вы. Откройте игру из чата ещё раз.', newTable: 'Открыть свой стол', failed: 'Не удалось открыть стол. Попробуйте ещё раз.',
     yourAttack: 'Ваш ход: любая карта', yourAdd: 'Подкиньте карту того же достоинства или скажите «Бито»', yourDefend: 'Отбейтесь или забирайте', attacks: '{n} ходит', defends: '{n} отбивается', adds: '{n} может подкинуть',
     take: 'Беру', done: 'Бито', beaten: 'Бито', takes: '{n} забирает', takesYou: 'Вы забираете',
-    bustAttack: 'Ваш ход: 1–3 карты, в сумме не больше 21', bustDefend: 'Перебейте {a}: больше, но не выше 21', bustTrump: ' · нужен козырь', bustTie: ' · с козырем хватит и ровно',
+    bustAttack: 'Ваш ход: выберите 1–3 карты, в сумме не больше 21', bustDefend: 'Перебейте {a}: не больше {k} своих карт и не выше 21.', bustMore: 'У вас {d} против {a}. Ещё не больше {k} своих карт.', bustShort: 'У вас {d} против {a}. Рискните картой из колоды вслепую или забирайте.', bustStuck: 'У вас {d} против {a}. Остаётся только забрать.', bustTrump: ' Нужен козырь.', bustTie: ' С козырем хватит и ровно.',
     attackBtn: 'Ходить', hitStock: 'Карту из колоды', beat: 'Бито', busts: '{n}: перебор!', bustsYou: 'Перебор!', attackLbl: 'Атака', defenceLbl: 'Защита', stockLbl: 'в колоде', trumpLbl: 'Козырь',
     hit: 'Ещё', stand: 'Хватит', hitOrStand: 'У вас {v}. Ещё карту?', thinks: '{n} думает', round: 'Раунд {r} · игра до {t}', roundWin: '{n} берёт раунд', roundYou: 'Вы берёте раунд', roundWins: 'Раунд делят: {n}', roundNone: 'У всех перебор', stood: 'хватит', over21: 'перебор', natural: '21!',
     youWin: 'Вы выиграли партию', wins: '{n} выигрывает партию', youDurak: 'Вы остались в дураках', isDurak: 'В дураках: {n}', youLeft: 'Вы остались с картами', isLeft: 'С картами остаётся {n}', draw: 'Ничья', lastOne: '{n} побеждает: остальные вышли', lastYou: 'Вы победили: остальные вышли',
@@ -90,7 +90,7 @@ const TEXT = {
     rulesBridge: ['Четыре игрока, партнёры сидят напротив. По 13 карт.', 'Торговля: по очереди заявляйте число взяток сверх шести и козырь (или «без козыря»), каждая заявка выше предыдущей; либо пас, либо контра сопернику. Три паса завершают торг.', 'Последняя заявка становится контрактом. Разыгрывает тот из пары, кто первым назвал эту масть; карты его партнёра открываются, это болван, и разыгрывающий ходит за обоих.', 'Ходите в масть, если она есть. Взятку берёт старшая карта масти хода, если не сыгран козырь.', 'Выполнили контракт: очки вашей паре; не добрали: очки защите. Четыре сдачи, спортивный подсчёт, без зон. Побеждает пара с большей суммой.', 'Свободное место занимает бот.'],
     rulesDurak: ['36 карт, по шесть каждому. Последняя карта колоды показывает козырь.', 'Ходящий кладёт карту. Отбивающийся бьёт её старшей картой той же масти или любым козырем.', 'Остальные могут подкидывать карты тех достоинств, что уже лежат на столе, всего до шести.', 'Отбитые карты уходят в отбой, и отбившийся ходит следующим. Кто не отбился, забирает всё и пропускает ход.', 'Все добирают до шести. Когда колода кончится, последний с картами на руках остаётся в дураках.'],
     rules21: ['Каждому по две карты. Картинки считаются за 10, туз за 11 или 1.', 'В свой ход возьмите ещё карту или скажите «хватит». Больше 21, и раунд для вас окончен.', 'Раунд берёт тот, кто ближе к 21. 21 на двух картах старше любого другого 21. Ничья делится.', 'Партия идёт до пяти раундов. Только очки: ставок нет.'],
-    rulesBust: ['36 карт, по шесть каждому, козырь как в «Дураке». Карты от 6 до 10 считаются по номиналу, валет 2, дама 3, король 4, туз 11.', 'Ходящий кладёт от одной до трёх карт. Их сумма и есть атака.', 'Отбивающийся выкладывает карты на сумму больше атаки, но не выше 21.', 'Не хватает? Тяните карту из колоды вслепую. Перебор, и вы забираете всё.', 'На атаку с козырем отвечают только с козырем. Защита с козырем выигрывает при равной сумме.', 'Отбились: карты уходят из игры, и вы ходите следующим. Проигрывает последний, у кого остались карты.'],
+    rulesBust: ['36 карт, по шесть каждому, один козырь. Очки написаны в углу каждой карты: от 6 до 10 по номиналу, валет 2, дама 3, король 4, туз 11.', 'Ходящий кладёт одну, две или три карты. Их сумма и есть атака (не больше 21).', 'Отбивающийся отвечает не большим числом карт, чем в атаке, и должен набрать больше, но не выше 21. Как только сумма больше, атака отбита.', 'Пример: атака К + 9 = 13. Десятка и шестёрка дают 16: отбито.', 'Не хватает? Тяните карту из колоды вслепую, сколько хватит смелости. Перебор (больше 21), и вы забираете всё. Или просто заберите карты.', 'Козыри: атаку, в которой есть козырь, можно отбить только с козырем. А если среди ваших карт есть козырь, хватит и равной суммы.', 'Отбитые карты уходят из игры, и отбившийся ходит следующим. Если он забрал, ходит следующий игрок. Руки добираются из колоды до шести. Избавьтесь от карт: проигрывает последний, у кого они остались.'],
   },
 };
 const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge' };
@@ -355,7 +355,7 @@ function card(c, o = {}) {
   const cls = ['card', 'hd'.includes(c[1]) ? 'red' : 'black', o.cls || ''];
   if (o.fresh && !S.shown.has(o.fresh)) cls.push('in');
   if (o.fresh) S.next.add(o.fresh);
-  return `<${o.tap ? 'button type="button"' : 'div'} class="${cls.join(' ')}"${o.tap ? ` data-card="${c}"` : ''}${o.style ? ` style="${o.style}"` : ''}><b>${rankText(c)}</b><i>${SUIT[c[1]]}</i><u>${SUIT[c[1]]}</u></${o.tap ? 'button' : 'div'}>`;
+  return `<${o.tap ? 'button type="button"' : 'div'} class="${cls.join(' ')}"${o.tap ? ` data-card="${c}"` : ''}${o.style ? ` style="${o.style}"` : ''}><b>${rankText(c)}</b><i>${SUIT[c[1]]}</i><u>${SUIT[c[1]]}</u>${o.pv ? `<s class="pv">${E.pts(c)}</s>` : ''}</${o.tap ? 'button' : 'div'}>`;
 }
 const back = (cls = '', style = '') => `<div class="card back ${cls}"${style ? ` style="${style}"` : ''}></div>`;
 
@@ -462,9 +462,9 @@ function centre(T) {
   }
   if (v.game === 'bust') {
     const row = (label, total, cards, cls) => `<div class="row ${cls}"><span class="sum"><small>${label}</small><b>${total || '–'}</b></span><span class="cards">${cards}</span></div>`;
-    const att = v.attack.map((c) => card(c, { fresh: 'a' + c })).join('');
-    const def = v.defence.map((x) => card(x.c, { cls: x.h ? 'hit' : '', fresh: 'd' + x.c })).join('');
-    return `<div class="felt">${stock(v)}<div class="rows">${row(t('attackLbl'), v.asum, att, 'att')}${row(t('defenceLbl'), v.dsum, def, 'def' + (v.beats ? ' ok' : ''))}</div></div>`;
+    const att = v.attack.map((c) => card(c, { fresh: 'a' + c, pv: true })).join('');
+    const def = v.defence.map((x) => card(x.c, { cls: x.h ? 'hit' : '', fresh: 'd' + x.c, pv: true })).join('');
+    return `<div class="felt">${stock(v)}<div class="rows">${row(t('attackLbl'), v.asum, att, 'att')}${row(t('defenceLbl'), v.dsum, def, 'def')}</div></div>`;
   }
   const names = v.winners.map((i) => nameOf(T, i));
   const line = v.phase === 'play' ? '' : !names.length ? t('roundNone') : names.length > 1 ? t('roundWins', { n: names.join(', ') }) : v.winners[0] === T.you ? t('roundYou') : t('roundWin', { n: names[0] });
@@ -483,7 +483,9 @@ function statusLine(T) {
   if (v.stage === 'attack') return mine ? t('bustAttack') : t('attacks', { n: who });
   if (!mine) return t('defends', { n: who });
   const needs = v.attack.some((c) => c[1] === v.trump), has = v.defence.some((x) => x.c[1] === v.trump);
-  return t('bustDefend', { a: v.asum }) + (needs && !has ? t('bustTrump') : has ? t('bustTie') : '');
+  const canHit = v.legal.some((a) => a.t === 'hit');
+  if (!v.legal.some((x) => x.t === 'play')) return t(canHit ? 'bustShort' : 'bustStuck', { a: v.asum, d: v.dsum });
+  return t(v.defence.length ? 'bustMore' : 'bustDefend', { a: v.asum, d: v.dsum, k: v.room }) + (needs && !has ? t('bustTrump') : v.asum <= 21 ? t('bustTie') : '');
 }
 
 function buttons(T) {
@@ -494,7 +496,7 @@ function buttons(T) {
   if (v.game === '21') return b('hit', t('hit'), 'primary') + b('stand', t('stand'));
   if (v.game === 'durak') return (can('take') ? b('take', t('take')) : '') + (can('pass') ? b('pass', t('done'), 'primary') : '');
   if (v.stage === 'attack') return b('attack', t('attackBtn') + (S.sel.length ? ' · ' + E.sum(S.sel) : ''), 'primary', !S.sel.length);
-  return (can('beat') ? b('beat', t('beat'), 'primary') : '') + (can('hit') ? b('hit', t('hitStock')) : '') + b('take', t('take'));
+  return (can('hit') ? b('hit', t('hitStock')) : '') + b('take', t('take'));
 }
 
 function hand(T) {
@@ -517,7 +519,7 @@ function hand(T) {
     html += `<div class="fanrow" style="--n:${part.length}">` + part.map((c) => {
       const picked = S.sel.includes(c);
       const live = free ? picked || (S.sel.length < 3 && E.sum(S.sel) + E.pts(c) <= 21) : ok.has(c);
-      return card(c, { tap: true, cls: (mine ? (live ? 'live' : 'dim') : '') + (picked ? ' up' : '') + (c[1] === v.trump ? ' tr' : '') });
+      return card(c, { tap: true, pv: v.game === 'bust', cls: (mine ? (live ? 'live' : 'dim') : '') + (picked ? ' up' : '') + (c[1] === v.trump ? ' tr' : '') });
     }).join('') + '</div>';
   }
   return `<div class="hand rows${rows}">${html}</div>`;

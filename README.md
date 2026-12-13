@@ -290,10 +290,11 @@ switch in the corner. Music by Project LA (the space game's tracks) with a ♪ s
 - **21.** No house: closest to 21 takes the round, 21 in two cards beats any other 21, first to
   five rounds. Points only, nothing is staked.
 - **Bust (Перебор).** Made for this table. The attacker lays one to three cards and their sum
-  is the attack (6–10 as written, jack 2, queen 3, king 4, ace 11). The defender must lay a
-  higher sum without passing 21, and may take a blind card off the stock to get there; over 21
-  and they pick everything up. An attack with a trump needs a trump in the answer, and a trump
-  wins a tie. The last player holding cards loses.
+  is the attack (6–10 as written, jack 2, queen 3, king 4, ace 11; each card shows its points).
+  The defender answers with no more cards than the attack has and needs a higher sum without
+  passing 21; the bout ends by itself once the sum is higher. Short of it, the defender may take
+  blind cards off the stock: over 21 and they pick everything up. An attack with a trump needs
+  a trump in the answer, and a trump wins a tie. The last player holding cards loses.
 - **Seka.** 36 cards, three each, one round of bets and a showdown. The best single suit
   counts (ace 11, pictures 10); two aces 22; three of a kind beat any sum, three sixes beat
   all; the seven of clubs is the joker. Rules in `cards/betting.js`.

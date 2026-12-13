@@ -195,6 +195,8 @@ function durakApply(st, seat, a) {
 /* ---------- Bust ---------- */
 
 const defCards = (st) => st.defence.map((x) => x.c);
+// the defender answers card for card: no more cards from the hand than the attack has; past that, only the stock
+const handRoom = (st) => st.attack.length - st.defence.filter((x) => !x.h).length;
 const hasTrump = (cards, trump) => cards.some((c) => suit(c) === trump);
 // does the defence on the table beat the attack
 function bustBeats(st, extra = []) {
@@ -208,9 +210,8 @@ function bustLegal(st, seat) {
   if (seat !== st.turn) return [];
   if (st.stage === 'attack') return [{ t: 'attack' }]; // any 1–3 cards that add up to 21 or less
   const room = 21 - sum(defCards(st));
-  const out = st.players[seat].hand.filter((c) => pts(c) <= room).map((c) => ({ t: 'play', c }));
+  const out = handRoom(st) > 0 ? st.players[seat].hand.filter((c) => pts(c) <= room).map((c) => ({ t: 'play', c })) : [];
   if (st.stock.length) out.push({ t: 'hit' });
-  if (bustBeats(st)) out.push({ t: 'beat' });
   out.push({ t: 'take' });
   return out;
 }
@@ -232,17 +233,14 @@ function bustApply(st, seat, a) {
   if (a.t === 'play') {
     pull(p.hand, a.c);
     st.defence.push({ c: a.c, h: false });
-    say(st, { t: 'play', seat, c: a.c });
+    if (bustBeats(st)) { say(st, { t: 'beaten', seat, c: a.c }); endBout(st, 'beaten'); } else say(st, { t: 'play', seat, c: a.c });
   } else if (a.t === 'hit') {
     const c = st.stock.pop();
     st.defence.push({ c, h: true });
     if (sum(defCards(st)) > 21) {
       say(st, { t: 'bust', seat, c, n: boutCards(st).length });
       endBout(st, 'taken');
-    } else say(st, { t: 'hit', seat, c });
-  } else if (a.t === 'beat') {
-    say(st, { t: 'beaten', seat });
-    endBout(st, 'beaten');
+    } else if (bustBeats(st)) { say(st, { t: 'beaten', seat, c, hit: true }); endBout(st, 'beaten'); } else say(st, { t: 'hit', seat, c });
   } else {
     say(st, { t: 'take', seat, n: boutCards(st).length });
     endBout(st, 'taken');
@@ -378,7 +376,7 @@ export function view(st, seat) {
     players: st.players.map((p) => ({ n: p.hand.length, out: p.out, left: !!p.left })), hand: me ? me.hand.slice() : [] });
   if (st.game === 'durak') return { ...v, table: st.table.map((x) => ({ ...x })), limit: st.limit };
   return { ...v, stage: st.stage, attack: st.attack.slice(), defence: st.defence.map((x) => ({ ...x })),
-    asum: sum(st.attack), dsum: sum(defCards(st)), beats: st.stage === 'defend' && bustBeats(st) };
+    asum: sum(st.attack), dsum: sum(defCards(st)), room: st.stage === 'defend' ? handRoom(st) : 0 };
 }
 
 /* ---------- moves made for a player ---------- */
@@ -396,7 +394,7 @@ export function autoMove(st) {
     return { seat, action: st.table.length ? { t: 'pass' } : { t: 'attack', c: cheapest(hand, st.trump) } };
   }
   if (st.stage === 'attack') return { seat, action: { t: 'attack', cs: [cheapest(hand, st.trump)] } };
-  return { seat, action: { t: bustBeats(st) ? 'beat' : 'take' } };
+  return { seat, action: { t: 'take' } };
 }
 
 function subsets(cards, max, room, visit) {
@@ -425,11 +423,11 @@ function bustBot(st, seat, rnd) {
     });
     return { t: 'attack', cs: best };
   }
-  if (bustBeats(st)) return { t: 'beat' };
   if (long && !st.stock.length && rnd() < 0.2) return { t: 'take' };
   const ds = sum(defCards(st)), as = sum(st.attack);
   let best = null, top = -1e9;
-  subsets(hand, 4, 21 - ds, (cs) => {
+  const can = handRoom(st);
+  if (can > 0) subsets(hand, can, 21 - ds, (cs) => {
     if (!bustBeats(st, cs)) return;
     const s = cs.length * 3 - trumps(cs) * dear;
     if (s > top) { top = s; best = cs.slice(); }
@@ -445,7 +443,7 @@ function bustBot(st, seat, rnd) {
       return Object.values(PTS).filter((x) => s + x <= 21 && (s + x > as || (t && s + x === as))).length / 9;
     };
     odds = chance([]);
-    subsets(hand, 2, 21 - ds, (cs) => { const o = chance(cs); if (o > odds + 0.01) { odds = o; lay = cs.slice(); } });
+    if (can > 0) subsets(hand, Math.min(2, can), 21 - ds, (cs) => { const o = chance(cs); if (o > odds + 0.01) { odds = o; lay = cs.slice(); } });
     if (odds >= 0.2) return lay.length ? { t: 'play', c: lay[0] } : { t: 'hit' };
   }
   return { t: 'take' };
