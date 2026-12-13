@@ -42,7 +42,7 @@ const TEXT = {
     trialNote: 'Trial table: it lives on the phone of whoever opens it. Keep the game open while you play.', hostAway: 'The host is away. Waiting for them to come back…', yourName: 'Your name', noRelay: 'The table could not be reached. Check the connection and try again.',
     seka: 'Seka', poker: 'Poker', bridge: 'Bridge',
     sekaPitch: 'Three cards, one round of bets, steady nerves.', pokerPitch: 'Texas hold’em. The chips are only points.', bridgePitch: 'Four players, two partnerships, thirteen tricks.',
-    addBot: 'Seat a bot', musicBy: 'Music by Project LA', music: 'Music',
+    addBot: 'Seat a bot', invited: 'You are invited to the table. What shall we call you?', sit: 'Sit down', warm: 'Warm up against bots while you wait', warmBar: 'Warm-up · {k}/{s} at your table', warmBack: 'Back to the table', warmOver: 'Everyone is here. The game begins!', joined: '{n} has joined · {k}/{s}', musicBy: 'Music by Project LA', music: 'Music',
     fold: 'Fold', check: 'Check', callBtn: 'Call', raise: 'Raise', allin: 'All-in', minBtn: 'Min', pot: 'Pot', handNo: 'Hand {h}', blinds: 'blinds {a}/{b}', ante: 'ante {a}',
     toCall: 'To call: {a}', yourMove: 'Your move', folded: 'folded', noChips: 'out of chips', betLbl: 'bet', folds: '{n} folds', raises: '{n} raises to {a}', goesAllin: '{n} is all-in', jokerIs: 'Joker:',
     pk: ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'],
@@ -78,7 +78,7 @@ const TEXT = {
     trialNote: 'Пробный стол: он живёт в телефоне того, кто его открыл. Не закрывайте игру, пока играете.', hostAway: 'Хозяин стола отошёл. Ждём, когда вернётся…', yourName: 'Ваше имя', noRelay: 'Не удалось связаться со столом. Проверьте связь и попробуйте ещё раз.',
     seka: 'Сека', poker: 'Покер', bridge: 'Бридж',
     sekaPitch: 'Три карты, один круг ставок, крепкие нервы.', pokerPitch: 'Техасский холдем. Фишки тут просто очки.', bridgePitch: 'Четверо, две пары, тринадцать взяток.',
-    addBot: 'Посадить бота', musicBy: 'Музыка: Project LA', music: 'Музыка',
+    addBot: 'Посадить бота', invited: 'Вас зовут за стол. Как вас представить?', sit: 'Сесть за стол', warm: 'Размяться с ботами, пока ждёте', warmBar: 'Разминка · за вашим столом {k}/{s}', warmBack: 'К столу', warmOver: 'Все в сборе. Игра начинается!', joined: '{n} за столом · {k}/{s}', musicBy: 'Музыка: Project LA', music: 'Музыка',
     fold: 'Пас', check: 'Чек', callBtn: 'Уравнять', raise: 'Повысить', allin: 'Ва-банк', minBtn: 'Мин', pot: 'Банк', handNo: 'Раздача {h}', blinds: 'блайнды {a}/{b}', ante: 'анте {a}',
     toCall: 'Уравнять: {a}', yourMove: 'Ваше слово', folded: 'пас', noChips: 'без фишек', betLbl: 'ставка', folds: '{n} пасует', raises: '{n} повышает до {a}', goesAllin: '{n} идёт ва-банк', jokerIs: 'Джокер:',
     pk: ['Старшая карта', 'Пара', 'Две пары', 'Тройка', 'Стрит', 'Флеш', 'Фулл-хаус', 'Каре', 'Стрит-флеш'],
@@ -144,11 +144,28 @@ const buzz = (kind) => { try { if (tg && tg.HapticFeedback) tg.HapticFeedback.im
 // who the player is, as the server will check it
 function authString() {
   if (tg) return tg.initData;
-  if (!LOCALHOST) return '';
+  if (!LOCALHOST || !QS.get('as')) return ''; // a made-up player, only on a developer's machine and only when asked for
   let id = store.get('cards.dev');
   if (!id) { id = Math.random().toString(36).slice(2, 10); store.set('cards.dev', id); }
   if (QS.get('as')) id = QS.get('as');
   return 'dev:' + id + ':' + (QS.get('name') || 'Guest ' + id.slice(0, 3));
+}
+
+// The same, ready to send. Outside Telegram it is a guest pass: the server hands one out and
+// this browser keeps it, so a reload returns to the same seat.
+async function getAuth() {
+  const a = authString();
+  if (a || !SERVER) return a;
+  let kept = null;
+  try { kept = JSON.parse(store.get('cards.pass') || 'null'); } catch (e) { /* none */ }
+  if (kept && kept.exp - Date.now() > 24 * 3600000) return kept.pass;
+  try {
+    const r = await fetch(SERVER + '/guest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: kept ? kept.pass : '' }) });
+    const j = await r.json();
+    if (!r.ok || !j.pass) return '';
+    store.set('cards.pass', JSON.stringify(j));
+    return j.pass;
+  } catch (e) { return ''; }
 }
 
 // who the player says they are at a trial table (nobody checks it there)
@@ -221,7 +238,7 @@ class RemoteTable {
   }
   open() {
     const ws = this.ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/ws?table=' + encodeURIComponent(this.id));
-    ws.onopen = () => { this.tries = 0; this.send({ t: 'hello', auth: authString(), lang: S.lang }); };
+    ws.onopen = () => { this.tries = 0; getAuth().then((auth) => { if (!auth) { this.closed = true; return this.on({ t: 'err', code: 'auth' }); } this.send({ t: 'hello', auth, name: me().name, lang: S.lang }); }); };
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch (err) { return; }
       if (m.t === 'err' && ['full', 'gone', 'auth'].includes(m.code)) this.closed = true;
@@ -240,11 +257,42 @@ class RemoteTable {
 }
 
 function leaveTable() {
+  if (S.real) { S.conn.leave(); S.conn = S.real.conn; S.real = null; }
+  store.set('cards.table', '');
   if (S.conn) S.conn.leave();
   S.conn = null; S.T = null; S.note = ''; S.sel = []; S.chat = []; S.bubbles = {}; S.unread = false; S.lastEv = 0;
   $('chat').hidden = true;
   try { if (tg && tg.disableClosingConfirmation) tg.disableClosingConfirmation(); } catch (e) { /* ignore */ }
   render();
+}
+
+// Warming up: while the table waits for friends, the host plays the same game against bots.
+// The real table stays connected behind it and takes over the moment the game there begins.
+function warmUp() {
+  const T = S.T;
+  if (!T || T.phase !== 'lobby' || S.real) return;
+  S.real = { conn: S.conn, T };
+  S.sel = []; S.lastEv = 0;
+  S.conn = new LocalTable(T.game, E.seatsFor(T.game)[0], (L) => { L.warm = true; S.T = L; render(); });
+}
+function endWarm(note) {
+  if (!S.real) return;
+  S.conn.leave();
+  S.conn = S.real.conn; S.T = S.real.T; S.real = null;
+  S.sel = []; S.lastEv = 0; S.raising = false;
+  if (note) toast(note);
+  render();
+}
+function onReal(m) {
+  if (m.t === 'table') {
+    const before = S.real.T.players.length;
+    S.real.T = m; S.skew = Date.now() - (m.now || Date.now());
+    if (m.phase !== 'lobby') return endWarm(t('warmOver'));
+    if (m.players.length > before) toast(t('joined', { n: m.players[m.players.length - 1].name, k: m.players.length, s: m.seats }));
+    return render();
+  }
+  if (m.t === 'chat' || m.t === 'lost' || m.t === 'away') return;
+  endWarm(); onTable(m);
 }
 
 function practice() {
@@ -258,16 +306,22 @@ function onTable(m) {
   else if (m.t === 'lost') { if (S.T) toast(t('lost')); else { S.note = t('lost'); render(); } }
   else if (m.t === 'away') toast(t('hostAway'));
   else if (m.t === 'err') {
-    if (['full', 'gone', 'auth'].includes(m.code)) { S.T = null; S.conn = null; S.note = t(m.code); S.dead = true; render(); }
+    if (['full', 'gone', 'auth'].includes(m.code)) { store.set('cards.table', ''); if (m.code === 'auth') store.set('cards.pass', ''); S.T = null; S.conn = null; S.note = t(m.code); S.dead = true; render(); }
   } else if (m.t === 'chat') addChat(m.from, m.text);
   else if (m.t === 'invite') shareInvite(m.prepared);
 }
 
+// a server table this browser sits at, so a reload comes back to it
+function keptTable() {
+  try { const k = JSON.parse(store.get('cards.table') || 'null'); return k && Date.now() - k.at < 2 * 3600000 ? k.id : null; } catch (e) { return null; }
+}
+
 function joinTable(id, game, seats) {
   S.note = t('connecting'); S.dead = false;
+  if (!P.isTrialId(id)) store.set('cards.table', JSON.stringify({ id, at: Date.now() }));
   // a table that has been left may still have a message on its way: only the current one is heard
   let conn = null;
-  const on = (m) => { if (S.conn === conn) onTable(m); };
+  const on = (m) => { if (S.conn === conn) onTable(m); else if (S.real && S.real.conn === conn) onReal(m); };
   if (!P.isTrialId(id)) conn = new RemoteTable(id, on);
   else if (game || P.savedHost() === id) conn = new P.HostTable(id, me(), game, seats, on, RELAY); // my own table, new or picked up again
   else conn = new P.GuestTable(id, me(), on, RELAY);
@@ -284,9 +338,10 @@ async function openTable() {
     S.wantInvite = true;
     return joinTable(P.newTrialId(relay), S.game, S.seats);
   };
-  if (!SERVER || !authString() || RELAY) return trial();
+  const auth = SERVER && !RELAY ? await getAuth() : '';
+  if (!auth) return trial();
   try {
-    const r = await fetch(SERVER + '/table', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth: authString(), game: S.game, seats: S.seats }) });
+    const r = await fetch(SERVER + '/table', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth, name: me().name, game: S.game, seats: S.seats }) });
     const j = await r.json();
     if (!r.ok || !j.id) throw new Error(j.error || 'failed');
     S.wantInvite = true;
@@ -300,7 +355,7 @@ function tableLink() {
   const id = S.T.id, here = location.origin + location.pathname;
   if (tg) return TG_APP + '?startapp=t-' + id;
   if (S.T.trial) return here + '?t=' + id + (RELAY ? '&relay=' + encodeURIComponent(RELAY) : ''); // a trial table also opens in any browser
-  return LOCALHOST ? here + '?server=' + encodeURIComponent(SERVER) + '&t=' + id : TG_APP + '?startapp=t-' + id;
+  return here + '?' + (LOCALHOST && QS.get('server') ? 'server=' + encodeURIComponent(SERVER) + '&' : '') + 't=' + id; // a browser table: the link opens in any browser
 }
 // inside Telegram the server prepares a card with a button; the answer comes back as 'invite'
 function askInvite() { if (tg && tg.shareMessage && !S.T.trial) S.conn.send({ t: 'invite', lang: S.lang }); else shareInvite(null); }
@@ -387,9 +442,9 @@ function lobby() {
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
     </button>`).join('');
   const seats = E.seatsFor(S.game).map((n) => `<button type="button" class="${n === S.seats ? 'on' : ''}" data-seats="${n}">${n}</button>`).join('');
-  const online = (SERVER && authString()) || TRIAL;
+  const online = SERVER || TRIAL;
   const why = !SERVER ? t('soon') : t('needTg');
-  const ask = TRIAL && !tg && !QS.get('name');
+  const ask = !tg && !QS.get('name');
   return `<section class="lobby">
     <h1>${t('title')}</h1><p class="lead">${t('lead')}</p>
     <div class="games">${games}</div>
@@ -398,12 +453,19 @@ function lobby() {
     <div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
     <button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button>
-    ${TRIAL && !(SERVER && authString()) ? `<p class="note">${t('trialNote')}</p>` : ''}
+    ${TRIAL && !SERVER ? `<p class="note">${t('trialNote')}</p>` : ''}
     ${online ? '' : `<p class="note">${why}</p>${SERVER && !inTg ? `<a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>` : ''}`}
     <button type="button" class="secondary" data-do="practice">${t('practice')}</button>
     <p class="note">${t('musicBy')}</p>
     <a class="link" href="../?home=1${location.hash}">${t('back')}</a>
   </section>`;
+}
+
+// someone who followed an invitation in a browser is asked for a name before sitting down
+function joinAsk() {
+  return `<section class="lobby center"><h1>${t('title')}</h1><p class="lead">${t('invited')}</p>
+    <input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">
+    <button type="button" class="primary" data-do="join">${t('sit')}</button></section>`;
 }
 
 function notice() {
@@ -423,6 +485,7 @@ function room(T) {
     <button type="button" class="primary" data-do="invite">${t('sendInvite')}</button>
     <button type="button" class="secondary" data-do="copy">${t('copy')}</button>
     ${host && T.players.length < T.seats ? `<button type="button" class="secondary" data-do="bot">${t('addBot')}</button>` : ''}
+    <button type="button" class="secondary" data-do="warm">${t('warm')}</button>
     ${host && T.players.length >= 2 && E.seatsFor(T.game).includes(T.players.length) ? `<button type="button" class="secondary" data-do="start">${t('start')}</button>` : ''}
     <p class="note">${t('startNote')}${T.trial ? ' ' + t('trialNote') : ''}</p>
     <button type="button" class="link" data-do="leave">${t('leave')}</button>
@@ -694,8 +757,9 @@ function overPanel(T) {
 function table(T) {
   const v = T.view, mine = v.turn === T.you && v.phase === 'play';
   const b = S.bubbles[T.you] && S.bubbles[T.you].until > Date.now() ? `<span class="bubble me">${esc(S.bubbles[T.you].text)}</span>` : '';
+  const warm = T.warm && S.real ? `<button type="button" class="warm" data-do="unwarm">${t('warmBar', { k: S.real.T.players.length, s: S.real.T.seats })} <u>${t('warmBack')}</u></button>` : '';
   return `<section class="table${mine ? ' mine' : ''}">
-    ${opponents(T)}${centre(T)}
+    ${warm}${opponents(T)}${centre(T)}
     <div class="me">${b}<p class="status">${statusLine(T)}</p>${mine ? clock(T) : ''}<div class="btns">${buttons(T)}</div>${hand(T)}</div>
     ${T.phase === 'over' ? overPanel(T) : ''}
   </section>`;
@@ -726,7 +790,7 @@ function render() {
   $('chat-dot').hidden = !S.unread;
   $('chat-title').textContent = t('chat');
   $('chat-input').placeholder = t('say');
-  $('main').innerHTML = S.note ? notice() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
+  $('main').innerHTML = S.askJoin ? joinAsk() : S.note ? notice() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
   S.shown = S.next;
   if (T && T.view) {
     announce(T);
@@ -748,6 +812,9 @@ $('main').addEventListener('click', (e) => {
   if (d.seats) { S.seats = +d.seats; return render(); }
   if (d.do === 'rules') { S.rules = !S.rules; return render(); }
   if (d.do === 'practice') return practice();
+  if (d.do === 'join') { const id = S.askJoin; S.askJoin = null; return joinTable(id); }
+  if (d.do === 'warm') return warmUp();
+  if (d.do === 'unwarm') return endWarm();
   if (d.do === 'open') return openTable();
   if (d.do === 'home') return leaveTable();
   if (d.do === 'leave') return leaveTable();
@@ -807,6 +874,7 @@ if ('serviceWorker' in navigator && !window.ATUMAA_PORTAL) { try { navigator.ser
 $('btn-lang').addEventListener('click', () => { S.lang = S.lang === 'en' ? 'ru' : 'en'; store.set('cards.lang', S.lang); renderChat(); render(); });
 $('btn-back').addEventListener('click', () => {
   const T = S.T;
+  if (S.real) return endWarm(); // out of the warm-up, back to the waiting room
   if (T && !T.local && T.phase === 'play' && !window.confirm(t('leaveAsk'))) return;
   leaveTable();
 });
@@ -821,6 +889,8 @@ $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat(
 loadTelegram().then(() => {
   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && !store.get('cards.lang')) S.lang = (tg.initDataUnsafe.user.language_code || '').startsWith('ru') ? 'ru' : S.lang;
   const m = /^t-([a-z0-9]{6,16})$/.exec(startParam) || /^([a-z0-9]{6,16})$/.exec(QS.get('t') || '');
-  const id = m ? m[1] : TRIAL ? P.savedHost() : null; // no invitation, but a table of my own still open: back to it
-  if (id && P.isTrialId(id) ? TRIAL : id && SERVER && authString() && (startParam || LOCALHOST)) joinTable(id); else render();
+  const id = m ? m[1] : (TRIAL && P.savedHost()) || keptTable(); // no invitation, but a table of my own still open: back to it
+  if (!(id && P.isTrialId(id) ? TRIAL : id && SERVER)) return render();
+  if (m && !tg && !S.name && !QS.get('name')) { S.askJoin = id; return render(); }
+  joinTable(id);
 });

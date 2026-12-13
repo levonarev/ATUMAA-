@@ -6,7 +6,7 @@ rules in `cards/engine.js` (the same file the page uses for practice), and sends
 only their own cards. The free Cloudflare plan is enough.
 
 Deployed at `https://atumaa-cards.atumaa.workers.dev` (`SERVER_URL` at the top of `cards/cards.js`).
-Outside Telegram, or if the server cannot be reached,
+If the server cannot be reached,
 tables with friends are trial tables run by the initiator's own page (`cards/p2p.js`).
 
 ## Deploy
@@ -45,6 +45,11 @@ in players without a Telegram signature; it must never be set on the deployed wo
 
 - `POST /table { auth, game, seats }` opens a table and returns its id. The invitation link is
   `t.me/atumaa_ai_bot/play?startapp=t-<id>`.
+- `POST /guest { pass? }` hands a guest pass to someone playing in a browser, outside Telegram:
+  a made-up seat number signed by the server, good for a week. It says nothing about who the
+  person is, only that it is the same browser, so a reload returns to the same seat. A guest's
+  name is whatever they type.
+- Opening tables and taking passes is limited to 20 a minute from one address.
 - `GET /ws?table=<id>` is the table's WebSocket. The first message is `hello` with the player's
   Telegram launch data, which is checked against the bot token (signature, and no older than a day).
 - The game starts when every seat is taken, or when the host starts it with two or more.

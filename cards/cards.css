@@ -243,3 +243,7 @@ em { font-style: normal; }
 /* Bust: what a card is worth, in its corner */
 .card .pv { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--rail, #0a2a1d); color: var(--brass); border: 1px solid var(--brass); font: 800 12px/18px system-ui, sans-serif; text-align: center; text-decoration: none; z-index: 1; }
 .row .card .pv { top: auto; bottom: -6px; right: 12px; }
+
+/* warming up against bots while the real table waits */
+.warm { display: block; width: calc(100% - 20px); margin: 6px 10px 0; padding: 7px 10px; border-radius: 10px; background: rgba(232, 198, 106, .16); border: 1px solid var(--brass); color: var(--cream, #f3efe0); font-size: 13px; text-align: center; }
+.warm u { margin-left: 8px; color: var(--brass); font-weight: 700; }

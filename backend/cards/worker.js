@@ -20,6 +20,8 @@ const SHOW_MS = 4500;           // how long a finished round of 21 stays on the 
 const LOBBY_MS = 30 * 60000;    // an invitation nobody took up
 const OVER_MS = 15 * 60000;     // a finished game waiting for a rematch
 const AUTH_MS = 24 * 3600000;   // how old a Telegram sign-in may be
+const PASS_MS = 7 * 24 * 3600000; // how long a guest pass lasts
+const GATE_MAX = 20;             // tables opened and passes taken per minute from one address
 const MISSES = 3;               // moves missed in a row before a player is counted out (2 if offline)
 
 const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -33,8 +35,31 @@ async function hmac(key, data) {
 
 // Who is this? Telegram signs the mini app's launch data with the bot's token; only a player
 // whose data carries a valid signature is let in.
-async function identify(auth, env) {
+const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i % (b.length || 1)); return !d; };
+
+// A guest pass: for someone playing in a browser, outside Telegram. The server makes up a
+// seat number for them and signs it, so the pass cannot be forged or turned into someone
+// else's. It proves nothing about who the person is, only that it is the same browser.
+const passKey = (env) => (env.BOT_TOKEN ? hmac(env.BOT_TOKEN, 'guest-pass') : env.DEV === '1' ? hmac('dev', 'guest-pass') : null);
+async function passFor(uid, env) {
+  const key = await passKey(env);
+  if (!key) return null;
+  const exp = Date.now() + PASS_MS;
+  return { pass: `guest:${uid}:${exp}:${hex(await hmac(key, uid + ':' + exp))}`, exp };
+}
+async function guestOf(auth, env) {
+  const m = /^guest:(g[a-z0-9]{16}):(\d{13}):([0-9a-f]{64})$/.exec(auth), key = m && await passKey(env);
+  if (!key || Number(m[2]) < Date.now() || !same(hex(await hmac(key, m[1] + ':' + m[2])), m[3])) return null;
+  return m[1];
+}
+
+async function identify(auth, env, name) {
   if (typeof auth !== 'string' || !auth || auth.length > 4096) return null;
+  if (auth.startsWith('guest:')) {
+    const uid = await guestOf(auth, env);
+    return uid ? { uid, name: clean(name) || 'Guest', photo: '' } : null;
+  }
   if (env.DEV === '1' && auth.startsWith('dev:')) {
     const [, id, name] = auth.split(':');
     return /^[a-z0-9]{1,16}$/i.test(id || '') ? { uid: 'd' + id, name: clean(name) || 'Guest', photo: '' } : null;
@@ -45,10 +70,7 @@ async function identify(auth, env) {
     p.delete('hash');
     const check = [...p.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
     const sig = await hmac(await hmac('WebAppData', env.BOT_TOKEN), check);
-    const hex = [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
-    let diff = hex.length ^ hash.length;
-    for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ hash.charCodeAt(i % (hash.length || 1));
-    if (diff) return null;
+    if (!same(hex(sig), hash)) return null;
     if (Math.abs(Date.now() - Number(p.get('auth_date')) * 1000) > AUTH_MS) return null;
     const u = JSON.parse(p.get('user'));
     if (!Number.isSafeInteger(u.id)) return null;
@@ -69,10 +91,28 @@ export default {
     if (request.method === 'OPTIONS') return json({}, 200, c.headers);
     if (!c.ok) return json({ error: 'origin' }, 403, c.headers);
 
+    // opening tables and taking passes is rationed per address, so nobody can flood the server
+    // (one small counter object per address; see Table.fetch)
+    const rationed = async () => {
+      const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+      try { return (await env.TABLE.get(env.TABLE.idFromName('gate:' + ip)).fetch('https://table/gate')).status === 429; } catch (e) { return false; }
+    };
+
+    if (url.pathname === '/guest' && request.method === 'POST') {
+      if (await rationed()) return json({ error: 'slow down' }, 429, c.headers);
+      let body = {};
+      try { body = await request.json(); } catch (e) { /* no old pass */ }
+      // an old pass that still holds keeps its seat number, so a reload returns to the same seat
+      const uid = (typeof body.pass === 'string' && await guestOf(body.pass, env)) || 'g' + [...crypto.getRandomValues(new Uint8Array(16))].map((b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+      const made = await passFor(uid, env);
+      return made ? json(made, 200, c.headers) : json({ error: 'failed' }, 500, c.headers);
+    }
+
     if (url.pathname === '/table' && request.method === 'POST') {
+      if (await rationed()) return json({ error: 'slow down' }, 429, c.headers);
       let body;
       try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, c.headers); }
-      const user = await identify(body.auth, env);
+      const user = await identify(body.auth, env, body.name);
       if (!user) return json({ error: 'auth' }, 401, c.headers);
       const seats = Number(body.seats);
       if (!E.GAMES.includes(body.game) || !E.seatsFor(body.game).includes(seats)) return json({ error: 'setup' }, 400, c.headers);
@@ -157,6 +197,11 @@ export class Table {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === '/gate') { // not a table: this object only counts one address's requests, minute by minute
+      const minute = Math.floor(Date.now() / 60000);
+      if (this.minute !== minute) { this.minute = minute; this.hits = 0; }
+      return new Response('', { status: ++this.hits > GATE_MAX ? 429 : 200 });
+    }
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const b = await request.json();
@@ -178,7 +223,7 @@ export class Table {
     if (!T) return refuse('gone');
 
     if (m.t === 'hello') {
-      const user = await identify(m.auth, this.env);
+      const user = await identify(m.auth, this.env, m.name);
       if (!user) return refuse('auth');
       let i = this.seat(user.uid);
       if (i < 0 || T.players[i].gone) {

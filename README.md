@@ -321,8 +321,7 @@ and quick reactions.
 - `cards/engine.js` (with `betting.js` and `bridge.js`) — the rules of all six games, with no page or network in it. The page
   runs it for practice against bots; the server runs the same file for real tables.
 - `cards/cards.js`, `cards.css`, `index.html` — lobby, waiting room and table.
-- `cards/p2p.js` — trial tables, used outside Telegram and as a fallback when the table
-  server cannot be reached. The initiator's page runs the game and the other players reach it
+- `cards/p2p.js` — trial tables, the fallback when the table server cannot be reached. The initiator's page runs the game and the other players reach it
   through a free public MQTT relay (`broker.emqx.io`, with `broker.hivemq.com` as the second
   choice). Everything on the relay is encrypted with keys derived from the table's id, which
   travels only in the invitation link, and each player's cards are sealed with a key agreed
@@ -332,8 +331,11 @@ and quick reactions.
   is a public service with no promises. A trial link also opens in an ordinary browser
   (`atumaa.com/cards/?t=<id>`).
 - `backend/cards/` — the table server, deployed at `https://atumaa-cards.atumaa.workers.dev`
-  (`SERVER_URL` in `cards/cards.js`). Inside Telegram a table is opened on it; outside
-  Telegram, or if it cannot be reached, a trial table is used instead.
+  (`SERVER_URL` in `cards/cards.js`). Telegram players are checked by their Telegram
+  sign-in; browser players sit down with a guest pass the server hands out, so both can share
+  a table. If the server cannot be reached, a trial table is used instead.
+- While waiting for friends the host can warm up against bots; the real table takes over the
+  moment its game begins.
 
 ## Challenge a friend
 
