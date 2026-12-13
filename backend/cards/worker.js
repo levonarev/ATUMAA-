@@ -15,6 +15,7 @@
 import * as E from '../../cards/engine.js';
 
 const TURN_MS = 40000;          // time for one move
+const BOT_MS = 1200;            // how long a bot "thinks"
 const SHOW_MS = 4500;           // how long a finished round of 21 stays on the table
 const LOBBY_MS = 30 * 60000;    // an invitation nobody took up
 const OVER_MS = 15 * 60000;     // a finished game waiting for a rematch
@@ -117,7 +118,7 @@ export class Table {
   // everyone gets the same table, each with their own hand
   cast() {
     const T = this.T, on = this.online();
-    const players = T.players.map((p) => ({ name: p.name, photo: p.photo, on: on.has(p.uid), gone: !!p.gone }));
+    const players = T.players.map((p) => ({ name: p.name, photo: p.photo, on: !!p.bot || on.has(p.uid), gone: !!p.gone, bot: !!p.bot }));
     const again = T.again.map((uid) => this.seat(uid)).filter((i) => i >= 0);
     for (const ws of this.ctx.getWebSockets()) {
       const uid = this.who(ws);
@@ -141,8 +142,18 @@ export class Table {
   // after anything changes in the game: is it over, and when does the clock next run out
   moved() {
     const T = this.T;
-    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : TURN_MS);
+    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : this.botTurn() ? BOT_MS : TURN_MS);
   }
+  botTurn() { const T = this.T, p = T.g && T.g.phase === 'play' ? T.players[T.g.turn] : null; return !!(p && p.bot); }
+  // bridge needs all four: whoever leaves is replaced by a bot rather than dropped
+  retire(p, seat) {
+    const T = this.T;
+    T.again = T.again.filter((x) => x !== p.uid);
+    if (E.seatsFor(T.game).length === 1) { p.bot = true; p.photo = ''; p.uid = 'bot' + Math.random().toString(36).slice(2, 8); return; }
+    if (T.phase === 'play') E.forfeit(T.g, seat, rnd);
+    p.gone = true;
+  }
+  nobody() { return this.T.players.every((p) => p.gone || p.bot); }
 
   async fetch(request) {
     const url = new URL(request.url);
@@ -192,12 +203,15 @@ export class Table {
       this.moved();
     } else if (m.t === 'start' && T.phase === 'lobby' && uid === T.host && E.seatsFor(T.game).includes(T.players.length)) {
       this.begin();
+    } else if (m.t === 'bot' && T.phase === 'lobby' && uid === T.host && T.players.length < T.seats) {
+      T.players.push({ uid: 'bot' + Math.random().toString(36).slice(2, 8), tg: 0, name: clean(m.name, 24) || 'Bot', photo: '', bot: true, miss: 0 });
+      if (T.players.length >= T.seats) this.begin();
     } else if (m.t === 'again' && T.phase === 'over') {
       if (!T.again.includes(uid)) T.again.push(uid);
       // everyone still here has to agree; people who closed the game are not waited for
-      const on = this.online(), here = T.players.filter((p) => !p.gone && on.has(p.uid));
-      if (here.length >= 2 && here.every((p) => T.again.includes(p.uid))) {
-        for (const p of T.players) if (!on.has(p.uid)) p.gone = true;
+      const on = this.online(), here = T.players.filter((p) => !p.gone && (p.bot || on.has(p.uid)));
+      if (here.length >= 2 && here.every((p) => p.bot || T.again.includes(p.uid))) {
+        T.players.forEach((p, i) => { if (!p.gone && !p.bot && !on.has(p.uid)) this.retire(p, i); });
         this.begin();
       }
     } else if (m.t === 'leave') {
@@ -205,16 +219,12 @@ export class Table {
       try { ws.close(1000, 'left'); } catch (e) { /* closed */ }
       if (T.phase === 'lobby') {
         T.players.splice(you, 1);
-        if (!T.players.length) return this.drop();
-        if (T.host === uid) T.host = T.players[0].uid;
-      } else if (T.phase === 'play') {
-        E.forfeit(T.g, you, rnd);
-        me.gone = true;
-        this.moved();
+        if (this.nobody()) return this.drop();
+        if (T.host === uid) T.host = T.players.find((p) => !p.bot).uid;
       } else {
-        me.gone = true;
-        T.again = T.again.filter((x) => x !== uid);
-        if (T.players.every((p) => p.gone)) return this.drop();
+        this.retire(me, you);
+        if (this.nobody()) return this.drop();
+        if (T.phase === 'play') this.moved();
       }
     } else if (m.t === 'chat') {
       const text = clean(m.text, 200), now = Date.now();
@@ -240,11 +250,18 @@ export class Table {
     if (T.phase === 'lobby') { if (now >= T.made + LOBBY_MS) return this.drop(); return this.save(); }
     if (T.phase === 'over') { if (now >= T.overAt + OVER_MS) return this.drop(); return this.save(); }
     if (now < T.deadline - 50) return this.save();
+    if (this.botTurn()) {
+      const s = T.g.turn;
+      try { E.apply(T.g, s, E.botMove(T.g, s, rnd), rnd); } catch (e) { const a = E.autoMove(T.g); E.apply(T.g, a.seat, a.action, rnd); }
+      this.moved();
+      await this.save();
+      return this.cast();
+    }
     const auto = E.autoMove(T.g);
     if (auto.seat >= 0) {
       const p = T.players[auto.seat];
       p.miss = (p.miss || 0) + 1;
-      if (p.miss >= (this.online().has(p.uid) ? MISSES : MISSES - 1)) { E.forfeit(T.g, auto.seat, rnd); p.gone = true; } else E.apply(T.g, auto.seat, auto.action, rnd);
+      if (p.miss >= (this.online().has(p.uid) ? MISSES : MISSES - 1)) { this.retire(p, auto.seat); if (this.nobody()) return this.drop(); } else E.apply(T.g, auto.seat, auto.action, rnd);
     } else E.apply(T.g, auto.seat, auto.action, rnd);
     this.moved();
     await this.save();
@@ -256,7 +273,7 @@ export class Table {
   async invitation(player, lang) {
     const T = this.T, env = this.env;
     if (!env.BOT_TOKEN || !player.tg) return null;
-    const names = { en: { durak: 'Durak', 21: '21', bust: 'Bust' }, ru: { durak: 'Дурак', 21: '21', bust: 'Перебор' } };
+    const names = { en: { durak: 'Durak', 21: '21', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge' }, ru: { durak: 'Дурак', 21: '21', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж' } };
     const caption = lang === 'ru'
       ? `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`
       : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`;

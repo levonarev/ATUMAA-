@@ -1,6 +1,6 @@
 # Atumaa card table server
 
-A Cloudflare Worker that seats friends at one table and runs Durak, 21 and Bust for them. Each
+A Cloudflare Worker that seats friends at one table and runs the six card games for them (the host may seat bots). Each
 table is one Durable Object: it holds the deck and every hand, checks every move against the
 rules in `cards/engine.js` (the same file the page uses for practice), and sends each player
 only their own cards. The free Cloudflare plan is enough.

@@ -420,7 +420,7 @@ function room(T) {
     <ul class="room">${seats}</ul>
     <button type="button" class="primary" data-do="invite">${t('sendInvite')}</button>
     <button type="button" class="secondary" data-do="copy">${t('copy')}</button>
-    ${host && T.trial && T.players.length < T.seats ? `<button type="button" class="secondary" data-do="bot">${t('addBot')}</button>` : ''}
+    ${host && T.players.length < T.seats ? `<button type="button" class="secondary" data-do="bot">${t('addBot')}</button>` : ''}
     ${host && T.players.length >= 2 && E.seatsFor(T.game).includes(T.players.length) ? `<button type="button" class="secondary" data-do="start">${t('start')}</button>` : ''}
     <p class="note">${t('startNote')}${T.trial ? ' ' + t('trialNote') : ''}</p>
     <button type="button" class="link" data-do="leave">${t('leave')}</button>
