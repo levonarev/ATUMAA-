@@ -304,6 +304,12 @@ switch in the corner. Music by Project LA (the space game's tracks) with a ♪ s
   duplicate scoring, nobody vulnerable. An empty seat, or the seat of someone who leaves, is
   played by a bot. Rules in `cards/bridge.js`.
 
+**Counting.** The card table reports anonymous events to the same GoatCounter as the space game
+(`track()` in `cards/cards.js`): tables opened, invitations opened / really sent / cancelled /
+copied, guests sitting down, games started and finished, rematches, warm-ups, and a guest later
+opening a table of their own. No names, cards or chat. Only a link carrying one of the space
+game's own parameters skips the first screen, so advertising links (`?utm_…`) land on it.
+
 **Bots.** "Play with bots" runs any game in the page alone, with no network. At a table with
 friends the host can also "Seat a bot" in any empty seat.
 

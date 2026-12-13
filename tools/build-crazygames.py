@@ -18,6 +18,8 @@ def drop(pattern, count=None):
     html, n = re.subn(pattern, '', html, flags=re.M)
     assert n >= 1 and (count is None or n == count), (pattern, n)
 
+html = html.replace('<title>Atumaa — play together, wherever you are</title>', '<title>Atumaa — The Seventh Seat</title>')
+html = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Atumaa: The Seventh Seat. Asteroid 1998 KY26 is sending a signal. Answer it with one thumb.">', html, count=1)
 drop(r'^<section id="hub"[\s\S]*?^</section>\n', 1)  # the portal copy is the space game alone
 drop(r'^<meta property="og:[^>]*>\n')
 drop(r'^<meta name="twitter:[^>]*>\n')

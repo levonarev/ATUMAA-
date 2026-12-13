@@ -247,3 +247,9 @@ em { font-style: normal; }
 /* warming up against bots while the real table waits */
 .warm { display: block; width: calc(100% - 20px); margin: 6px 10px 0; padding: 7px 10px; border-radius: 10px; background: rgba(232, 198, 106, .16); border: 1px solid var(--brass); color: var(--cream, #f3efe0); font-size: 13px; text-align: center; }
 .warm u { margin-left: 8px; color: var(--brass); font-weight: 700; }
+
+/* the two main actions stay in reach however long the lobby is */
+.brand { margin: 0 0 -8px; font-size: 12px; letter-spacing: .4em; text-indent: .4em; color: var(--brass); opacity: .85; }
+.dock { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--rail, #0a2a1d) 28%); }
+.dock button { flex: 1 1 0; padding: 0 8px; }
+.game-text small { color: rgba(243, 239, 224, .82); }

@@ -26,7 +26,7 @@ const TEXT = {
     invite: 'Invite friends', practice: 'Play with bots', rules: 'Rules', hide: 'Hide rules', back: '‹ All games',
     soon: 'Tables with friends are opening soon. Practice is open now.', needTg: 'Tables with friends open inside Telegram.', openTg: 'Open in Telegram',
     durak: 'Durak', g21: '21', bust: 'Bust',
-    durakPitch: 'The classic. Beat every card or pick them up.', g21Pitch: 'Closest to 21 takes the round. First to five.', bustPitch: 'Only here. Durak’s attack, 21’s nerve.',
+    durakPitch: 'The classic. Beat every card or pick them up.', g21Pitch: 'Closest to 21 takes the round. First to five.', bustPitch: 'Only here. Lay up to three cards; beat the total, never pass 21.',
     waiting: 'Waiting for friends', seated: 'at the table', empty: 'Empty seat', sendInvite: 'Send the invitation', copy: 'Copy the link', copied: 'Link copied',
     start: 'Start now', startNote: 'The game starts by itself when every seat is taken.', leave: 'Leave the table', leaveAsk: 'Leave the table? The game goes on without you.', hostTag: 'host', you: 'You', bot: 'bot',
     connecting: 'Finding the table…', lost: 'Connection lost. Reconnecting…', full: 'This table is full.', gone: 'This table has closed.', auth: 'Telegram could not confirm who you are. Open the game again from the chat.', newTable: 'Open my own table', failed: 'The table could not be opened. Try again.',
@@ -38,7 +38,7 @@ const TEXT = {
     youWin: 'You win the match', wins: '{n} wins the match', youDurak: 'You are the durak', isDurak: '{n} is the durak', youLeft: 'You are left holding the cards', isLeft: '{n} is left holding the cards', draw: 'A draw', lastOne: '{n} wins: everyone else left', lastYou: 'You win: everyone else left',
     again: 'Play again', againWait: 'Waiting for the others… {a}/{b}', toLobby: 'Choose another game', out: 'out', leftTag: 'left',
     chat: 'Table talk', say: 'Say something…', yourTurn: 'Your turn',
-    inviteText: 'Join me for a game of {g}. Tap to sit down at the table.',
+    inviteText: '🃏 {n} invites you to a game of {g}. Your seat is waiting: tap to sit down.', stats: 'Anonymous play statistics are collected. No cookies.', brand: 'ATUMAA',
     trialNote: 'Trial table: it lives on the phone of whoever opens it. Keep the game open while you play.', hostAway: 'The host is away. Waiting for them to come back…', yourName: 'Your name', noRelay: 'The table could not be reached. Check the connection and try again.',
     seka: 'Seka', poker: 'Poker', bridge: 'Bridge',
     sekaPitch: 'Three cards, one round of bets, steady nerves.', pokerPitch: 'Texas hold’em. The chips are only points.', bridgePitch: 'Four players, two partnerships, thirteen tricks.',
@@ -62,7 +62,7 @@ const TEXT = {
     invite: 'Позвать друзей', practice: 'Играть с ботами', rules: 'Правила', hide: 'Скрыть правила', back: '‹ Все игры',
     soon: 'Столы с друзьями скоро откроются. Тренировка уже работает.', needTg: 'Столы с друзьями открываются внутри Telegram.', openTg: 'Открыть в Telegram',
     durak: 'Дурак', g21: '21', bust: 'Перебор',
-    durakPitch: 'Классика. Отбейся или забирай.', g21Pitch: 'Кто ближе к 21, берёт раунд. Игра до пяти.', bustPitch: 'Только здесь. Атака из «Дурака», нервы из «21».',
+    durakPitch: 'Классика. Отбейся или забирай.', g21Pitch: 'Кто ближе к 21, берёт раунд. Игра до пяти.', bustPitch: 'Только здесь. До трёх карт в атаке; перебей сумму, но не больше 21.',
     waiting: 'Ждём друзей', seated: 'за столом', empty: 'Свободно', sendInvite: 'Отправить приглашение', copy: 'Скопировать ссылку', copied: 'Ссылка скопирована',
     start: 'Начать сейчас', startNote: 'Игра начнётся сама, когда все места будут заняты.', leave: 'Выйти из-за стола', leaveAsk: 'Выйти из-за стола? Игра продолжится без вас.', hostTag: 'хозяин', you: 'Вы', bot: 'бот',
     connecting: 'Ищем стол…', lost: 'Связь пропала. Подключаемся…', full: 'За этим столом нет мест.', gone: 'Этот стол уже закрыт.', auth: 'Telegram не подтвердил, кто вы. Откройте игру из чата ещё раз.', newTable: 'Открыть свой стол', failed: 'Не удалось открыть стол. Попробуйте ещё раз.',
@@ -74,7 +74,7 @@ const TEXT = {
     youWin: 'Вы выиграли партию', wins: '{n} выигрывает партию', youDurak: 'Вы остались в дураках', isDurak: 'В дураках: {n}', youLeft: 'Вы остались с картами', isLeft: 'С картами остаётся {n}', draw: 'Ничья', lastOne: '{n} побеждает: остальные вышли', lastYou: 'Вы победили: остальные вышли',
     again: 'Сыграть ещё', againWait: 'Ждём остальных… {a}/{b}', toLobby: 'Выбрать другую игру', out: 'вышел', leftTag: 'ушёл',
     chat: 'Разговор за столом', say: 'Скажите что-нибудь…', yourTurn: 'Ваш ход',
-    inviteText: 'Сыграем в «{g}»? Нажми, чтобы сесть за стол.',
+    inviteText: '🃏 {n} зовёт сыграть в «{g}». Место за столом ждёт: нажмите, чтобы сесть.', stats: 'Собирается анонимная статистика игры. Без cookie.', brand: 'ATUMAA',
     trialNote: 'Пробный стол: он живёт в телефоне того, кто его открыл. Не закрывайте игру, пока играете.', hostAway: 'Хозяин стола отошёл. Ждём, когда вернётся…', yourName: 'Ваше имя', noRelay: 'Не удалось связаться со столом. Проверьте связь и попробуйте ещё раз.',
     seka: 'Сека', poker: 'Покер', bridge: 'Бридж',
     sekaPitch: 'Три карты, один круг ставок, крепкие нервы.', pokerPitch: 'Техасский холдем. Фишки тут просто очки.', bridgePitch: 'Четверо, две пары, тринадцать взяток.',
@@ -103,6 +103,19 @@ const REACTIONS = ['👍', '😂', '😮', '😡', '🎉', '❤️'];
 const COLORS = ['#e8c66a', '#7fc8f8', '#f49ac2', '#b5e48c'];
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+
+/* ---------- counting (GoatCounter: no cookies, no personal data) ---------- */
+// What is counted: tables opened, invitations opened and really sent, guests sitting down, games
+// started and finished, rematches. Names, cards and chat are never sent.
+const trackQ = [], tracked = new Set();
+function track(path, once) {
+  if (once) { if (tracked.has(path)) return; tracked.add(path); }
+  if (trackQ.length < 40) trackQ.push(path);
+  const gc = window.goatcounter;
+  if (!gc || typeof gc.count !== 'function') return;
+  while (trackQ.length) { const p = trackQ.shift(); try { gc.count({ path: 'event/cards/' + p, title: 'cards/' + p, event: true }); } catch (e) { /* counting never interrupts play */ } }
+}
+setInterval(() => { if (trackQ.length) track(trackQ.pop()); }, 3000);
 
 /* ---------- Telegram ---------- */
 
@@ -271,6 +284,7 @@ function leaveTable() {
 function warmUp() {
   const T = S.T;
   if (!T || T.phase !== 'lobby' || S.real) return;
+  track('warmup');
   S.real = { conn: S.conn, T };
   S.sel = []; S.lastEv = 0;
   S.conn = new LocalTable(T.game, E.seatsFor(T.game)[0], (L) => { L.warm = true; S.T = L; render(); });
@@ -287,7 +301,7 @@ function onReal(m) {
   if (m.t === 'table') {
     const before = S.real.T.players.length;
     S.real.T = m; S.skew = Date.now() - (m.now || Date.now());
-    if (m.phase !== 'lobby') return endWarm(t('warmOver'));
+    if (m.phase !== 'lobby') { tableSeen(m); return endWarm(t('warmOver')); }
     if (m.players.length > before) toast(t('joined', { n: m.players[m.players.length - 1].name, k: m.players.length, s: m.seats }));
     return render();
   }
@@ -297,12 +311,22 @@ function onReal(m) {
 
 function practice() {
   store.set('cards.game', S.game);
+  track('practice/' + S.game);
   S.conn = new LocalTable(S.game, S.seats, (T) => { S.T = T; render(); });
+}
+
+// the moments worth counting at a table with friends
+function tableSeen(m) {
+  const was = S.T && !S.T.local ? S.T.phase : S.real ? S.real.T.phase : null, guest = m.you !== m.host;
+  if (!was && guest && m.you >= 0) { track('joined/' + m.game); store.set('cards.wasGuest', '1'); }
+  if (guest) return; // a game is counted once, by its host
+  if ((was === 'lobby' || was === 'over') && m.phase === 'play') track((was === 'over' ? 'rematch/' : 'started/') + m.game);
+  if (was === 'play' && m.phase === 'over') track('finished/' + m.game);
 }
 
 // what a table says, whether it is run by the server or by a friend's phone
 function onTable(m) {
-  if (m.t === 'table') { S.T = m; S.skew = Date.now() - (m.now || Date.now()); S.note = ''; if (S.wantInvite && m.phase === 'lobby') { S.wantInvite = false; askInvite(); } render(); }
+  if (m.t === 'table') { tableSeen(m); S.T = m; S.skew = Date.now() - (m.now || Date.now()); S.note = ''; if (S.wantInvite && m.phase === 'lobby') { S.wantInvite = false; askInvite(); } render(); }
   else if (m.t === 'lost') { if (S.T) toast(t('lost')); else { S.note = t('lost'); render(); } }
   else if (m.t === 'away') toast(t('hostAway'));
   else if (m.t === 'err') {
@@ -345,6 +369,7 @@ async function openTable() {
     const j = await r.json();
     if (!r.ok || !j.id) throw new Error(j.error || 'failed');
     S.wantInvite = true;
+    track('table/' + S.game); if (store.get('cards.wasGuest')) track('guest-became-host', true);
     joinTable(j.id);
   } catch (e) { if (TRIAL) return trial(); S.note = t('failed'); S.dead = true; render(); }
 }
@@ -361,16 +386,18 @@ function tableLink() {
 function askInvite() { if (tg && tg.shareMessage && !S.T.trial) S.conn.send({ t: 'invite', lang: S.lang }); else shareInvite(null); }
 function shareInvite(prepared) {
   if (!S.T) return;
-  const text = t('inviteText', { g: gameName(S.T.game) }), link = tableLink();
+  const text = t('inviteText', { g: gameName(S.T.game), n: me().name }), link = tableLink();
+  track('invite/opened');
   try {
-    if (prepared && tg && tg.shareMessage) return tg.shareMessage(prepared);
+    if (prepared && tg && tg.shareMessage) return tg.shareMessage(prepared, (sent) => track(sent ? 'invite/sent' : 'invite/cancelled')); // opening the picker and really sending are different things
     if (tg && tg.openTelegramLink) return tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
-    if (navigator.share) return void navigator.share({ text, url: link }).catch(() => {});
+    if (navigator.share) return void navigator.share({ text, url: link }).then(() => track('invite/sent'), () => track('invite/cancelled'));
   } catch (e) { /* fall through to copying */ }
   copyLink();
 }
 function copyLink() {
   const link = tableLink();
+  track('invite/copied');
   (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast(t('copied')), () => window.prompt(t('copy'), link));
 }
 
@@ -446,17 +473,16 @@ function lobby() {
   const why = !SERVER ? t('soon') : t('needTg');
   const ask = !tg && !QS.get('name');
   return `<section class="lobby">
-    <h1>${t('title')}</h1><p class="lead">${t('lead')}</p>
+    <p class="brand">${t('brand')}</p><h1>${t('title')}</h1><p class="lead">${t('lead')}</p>
     <div class="games">${games}</div>
     <button type="button" class="link" data-do="rules">${S.rules ? t('hide') : t('rules') + ': ' + gameName(S.game)}</button>
     ${S.rules ? `<ol class="rules">${t(RULES_KEY[S.game]).map((r) => `<li>${r}</li>`).join('')}</ol>` : ''}
     <div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
-    <button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button>
+    <div class="dock"><button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button><button type="button" class="secondary" data-do="practice">${t('practice')}</button></div>
     ${TRIAL && !SERVER ? `<p class="note">${t('trialNote')}</p>` : ''}
     ${online ? '' : `<p class="note">${why}</p>${SERVER && !inTg ? `<a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>` : ''}`}
-    <button type="button" class="secondary" data-do="practice">${t('practice')}</button>
-    <p class="note">${t('musicBy')}</p>
+    <p class="note">${t('musicBy')} · ${t('stats')}</p>
     <a class="link" href="../?home=1${location.hash}">${t('back')}</a>
   </section>`;
 }
