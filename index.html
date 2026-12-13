@@ -28,7 +28,7 @@
   if (/[?&]home=/.test(location.search)) return;
   var s = new URLSearchParams(location.search).get('tgWebAppStartParam') || '', m = /tgWebAppData=([^&]*)/.exec(location.hash);
   if (!s && m) s = new URLSearchParams(decodeURIComponent(m[1])).get('start_param') || '';
-  if (/^(cards$|t-[a-z0-9]+$)/.test(s)) location.replace('cards/' + location.search + location.hash);
+  if (/^(cards$|board$|t-[a-z0-9]+$)/.test(s)) location.replace('cards/' + location.search + location.hash);
 } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="style.css">
@@ -44,6 +44,11 @@
       <b id="hub-cards-t">Card Games</b>
       <small id="hub-cards-s">Durak · 21 · Bust · Seka · Poker · Bridge. Invite friends to a private table, or play bots.</small>
     </button>
+    <button id="hub-board" class="hub-tile board" type="button">
+      <span class="hub-art" aria-hidden="true"><i>♞&#xFE0E;</i><em></em><em class="d"></em><u>⚄</u></span>
+      <b id="hub-board-t">Board Games</b>
+      <small id="hub-board-s">Chess · Checkers · Backgammon. One on one with a friend, or against a bot.</small>
+    </button>
     <button id="hub-space" class="hub-tile space" type="button">
       <span class="hub-art" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em><em></em><em class="lit"></em></span>
       <b id="hub-space-t">Space Game</b>
@@ -54,11 +59,11 @@
   // The first screen: two doors. A link that already points into one of the games skips it.
   (function () {
     var hub = document.getElementById('hub'), q, deep = false, lang = 'en';
-    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', ct: 'Карточные игры', cs: 'Дурак · 21 · Перебор · Сека · Покер · Бридж. Позовите друзей за свой стол или сыграйте с ботами.', st: 'Космическая игра', ss: 'Седьмое место. Ответьте на сигнал одним пальцем.' };
-    var EN = { lead: 'Play together. Wherever you are.', ct: 'Card Games', cs: 'Durak · 21 · Bust · Seka · Poker · Bridge. Invite friends to a private table, or play bots.', st: 'Space Game', ss: 'The Seventh Seat. Answer the signal with one thumb.' };
+    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', ct: 'Карточные игры', cs: 'Дурак · 21 · Перебор · Сека · Покер · Бридж. Позовите друзей за свой стол или сыграйте с ботами.', bt: 'Настольные игры', bs: 'Шахматы · Шашки · Нарды. Один на один с другом или против бота.', st: 'Космическая игра', ss: 'Седьмое место. Ответьте на сигнал одним пальцем.' };
+    var EN = { lead: 'Play together. Wherever you are.', ct: 'Card Games', cs: 'Durak · 21 · Bust · Seka · Poker · Bridge. Invite friends to a private table, or play bots.', bt: 'Board Games', bs: 'Chess · Checkers · Backgammon. One on one with a friend, or against a bot.', st: 'Space Game', ss: 'The Seventh Seat. Answer the signal with one thumb.' };
     function paint() {
       var T = lang === 'ru' ? RU : EN, set = function (id, v) { document.getElementById(id).textContent = v; };
-      set('hub-lead', T.lead); set('hub-cards-t', T.ct); set('hub-cards-s', T.cs); set('hub-space-t', T.st); set('hub-space-s', T.ss);
+      set('hub-lead', T.lead); set('hub-cards-t', T.ct); set('hub-cards-s', T.cs); set('hub-board-t', T.bt); set('hub-board-s', T.bs); set('hub-space-t', T.st); set('hub-space-s', T.ss);
       set('hub-lang', lang === 'ru' ? 'EN' : 'RU');
     }
     try {
@@ -75,7 +80,8 @@
     window.atumaaHub = function () { hub.hidden = false; };
     document.getElementById('hub-lang').addEventListener('click', function () { lang = lang === 'ru' ? 'en' : 'ru'; try { localStorage.setItem('cards.lang', lang); } catch (e) {} paint(); });
     function count(what) { try { window.goatcounter.count({ path: 'event/hub/' + what, title: 'hub/' + what, event: true }); } catch (e) {} }
-    document.getElementById('hub-cards').addEventListener('click', function () { count('cards'); location.href = 'cards/' + location.hash; });
+    document.getElementById('hub-cards').addEventListener('click', function () { count('cards'); location.href = 'cards/?kind=cards' + location.hash; });
+    document.getElementById('hub-board').addEventListener('click', function () { count('board'); location.href = 'cards/?kind=board' + location.hash; });
     document.getElementById('hub-space').addEventListener('click', function () { count('space'); hub.hidden = true; });
     paint();
     if (!deep) hub.hidden = false;

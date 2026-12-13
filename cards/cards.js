@@ -53,6 +53,14 @@ const TEXT = {
     rulesSeka: ['36 cards, three each, and everyone puts in the ante. The chips are points: nothing is staked.', 'Cards of one suit add up: ace 11, pictures and the ten 10, the rest as written. Your hand is worth its best suit.', 'Two aces make 22. Three of a kind beat any suit, and three sixes beat everything.', 'The seven of clubs is the joker: it stands for whatever card helps you most.', 'One round of bets: fold, check or call, or raise. The best hand left takes the pot; equal hands share it.', 'The ante doubles every four hands. The last player with chips wins.'],
     rulesPoker: ['Texas hold’em. Everyone starts with 1,000 chips. They are points: nothing is staked.', 'Two cards each, then five on the table in three steps: three, one, one. Bets before each step and after the last.', 'On your turn: fold, check or call, or raise.', 'Make the best five cards from your two and the five on the table. From the top: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.', 'The blinds double every four hands. The last player with chips wins.'],
     rulesBridge: ['Four players, partners facing each other. 13 cards each.', 'The auction: in turn, bid a number of tricks over six and a trump suit (or no trumps), each bid higher than the last; or pass, or double the other side. Three passes end it.', 'The last bid is the contract. Whoever of that side named the suit first plays the hand; their partner’s cards go face up as the dummy, and the declarer plays both.', 'Follow suit if you can. The highest card of the suit led wins the trick, unless a trump is played.', 'Make the contract and your side scores; fall short and the defenders score. Four deals, duplicate scoring, nobody vulnerable. The higher total wins.', 'An empty seat is taken by a bot.'],
+    chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon', titleBoard: 'Board games', leadBoard: 'Two players, one board, any distance.', tabCards: 'Cards', tabBoard: 'Board',
+    chessPitch: 'The royal game. Mate the king.', checkersPitch: 'Russian rules: men take backwards, kings fly.', backgammonPitch: 'Roll, race and hit. First to bear off wins.',
+    bdMove: 'Your move', bdWaits: '{n} to move', inCheck: 'Check!', mustTake: 'Your move: you must capture', goOn: 'Keep capturing with the same piece', bgPick: 'Your move: tap a checker, then where it goes', bgEnter: 'Bring your checker in from the bar', noMove: '{n} rolled {d}: no move', noMoveYou: 'You rolled {d}: no move, the turn passes',
+    resign: 'Resign', resignAsk: 'Resign this game?', pipsLbl: 'to go', offLbl: 'off', promoTo: 'Promote to', white: 'white', black: 'black', bdWin: 'You win', bdLose: '{n} wins',
+    whyMate: 'Checkmate.', whyStalemate: 'Stalemate.', whyMaterial: 'Not enough pieces left to mate.', whyFifty: 'Fifty moves with no capture and no pawn move.', whyRepeat: 'The same position three times.', whyBlocked: 'No moves left.', whyQuiet: 'Fifteen king moves each with nothing taken.', whyGammon: 'A gammon!', whyBackgammon: 'A backgammon!', whyResign: 'Resignation.', whyOff: '', whyLeft: '',
+    rulesChess: ['The usual rules of chess. White and black are drawn by lot; white moves first.', 'Tap a piece, then the square it goes to. The squares it may go to are marked.', 'Castling, taking en passant and promotion are all here. A pawn that reaches the last row becomes the piece you choose.', 'Checkmate wins. Stalemate, the same position three times, fifty moves without a capture or a pawn move, or too few pieces to mate: a draw.', 'With friends you have 90 seconds for a move. You may resign at any time.'],
+    rulesCheckers: ['Russian checkers on 64 squares, twelve men each. White moves first.', 'A man moves one square forward along the diagonal. It captures by jumping, forward or backward.', 'Capturing is compulsory, and a capture must be carried on while there is something to take. Tap square by square.', 'A man that reaches the far row becomes a king, even in the middle of a capture. A king moves any distance along a diagonal.', 'You win when the other side has no pieces or no moves. The same position three times, or fifteen king moves each with nothing taken, is a draw.'],
+    rulesBackgammon: ['Fifteen checkers each. Yours travel round the board to your home, the lower right quarter, and then off the board.', 'The dice are rolled for you. Each die is a separate move; a double is played four times.', 'A point with two or more of the other side’s checkers is closed. A single checker can be hit and goes to the bar.', 'A checker on the bar must come back in before anything else moves.', 'Both dice must be played if that is possible. If only one can be, it must be the larger.', 'When all your checkers are home, bear them off. First to bear off all fifteen wins. No doubling cube, nothing is staked.'],
     rulesDurak: ['36 cards, six each. The last card of the stock shows the trump suit.', 'The attacker plays a card. The defender beats it with a higher card of the same suit, or with any trump.', 'Others may add cards of a rank already on the table, up to six.', 'Beaten cards leave the game and the defender attacks next. A defender who cannot beat takes everything and misses a turn.', 'Everyone draws back up to six. When the stock is gone, the last player holding cards is the durak.'],
     rules21: ['Everyone gets two cards. Pictures count 10, an ace 11 or 1.', 'On your turn take another card or say enough. Over 21 and you are out of the round.', 'Closest to 21 takes the round. 21 in two cards beats any other 21. A tie is shared.', 'First to five rounds wins the match. Points only: nothing is staked.'],
     rulesBust: ['36 cards, six each, one trump suit. Every card shows its points in the corner: 6–10 as written, jack 2, queen 3, king 4, ace 11.', 'The attacker lays one, two or three cards. Their total is the attack (21 at most).', 'The defender answers with no more cards than the attack has, and needs a higher total without going over 21. The moment the total is higher, the attack is beaten.', 'Example: the attack is K + 9 = 13. A 10 and a 6 make 16: beaten.', 'Still short? Draw a blind card from the stock, as many times as you dare. Over 21 and you pick everything up. Or simply take the cards.', 'Trumps: an attack with a trump in it can only be beaten by cards that include a trump. And with a trump among your cards, an equal total is enough.', 'Beaten cards leave the game and the defender attacks next. If the defender takes, the next player attacks. Hands are refilled to six from the stock. Get rid of your cards: the last player holding any loses.'],
@@ -89,13 +97,23 @@ const TEXT = {
     rulesSeka: ['36 карт, по три каждому, все ставят анте. Фишки это очки: на кону ничего нет.', 'Карты одной масти складываются: туз 11, картинки и десятка 10, остальные по номиналу. Рука стоит столько, сколько её лучшая масть.', 'Два туза дают 22. Три одинаковые карты старше любой масти, а три шестёрки старше всего.', 'Семёрка треф это джокер: она заменяет любую карту.', 'Один круг ставок: пас, чек или уравнять, либо повысить. Банк забирает лучшая из оставшихся рук; равные делят его.', 'Анте удваивается каждые четыре раздачи. Побеждает последний, у кого остались фишки.'],
     rulesPoker: ['Техасский холдем. У каждого на старте 1000 фишек. Это очки: на кону ничего нет.', 'По две карты каждому, затем пять на стол в три приёма: три, одна, одна. Ставки перед каждым приёмом и после последнего.', 'В свой ход: пас, чек или уравнять, либо повысить.', 'Соберите лучшие пять карт из своих двух и пяти на столе. Сверху вниз: стрит-флеш, каре, фулл-хаус, флеш, стрит, тройка, две пары, пара, старшая карта.', 'Блайнды удваиваются каждые четыре раздачи. Побеждает последний, у кого остались фишки.'],
     rulesBridge: ['Четыре игрока, партнёры сидят напротив. По 13 карт.', 'Торговля: по очереди заявляйте число взяток сверх шести и козырь (или «без козыря»), каждая заявка выше предыдущей; либо пас, либо контра сопернику. Три паса завершают торг.', 'Последняя заявка становится контрактом. Разыгрывает тот из пары, кто первым назвал эту масть; карты его партнёра открываются, это болван, и разыгрывающий ходит за обоих.', 'Ходите в масть, если она есть. Взятку берёт старшая карта масти хода, если не сыгран козырь.', 'Выполнили контракт: очки вашей паре; не добрали: очки защите. Четыре сдачи, спортивный подсчёт, без зон. Побеждает пара с большей суммой.', 'Свободное место занимает бот.'],
+    chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды', titleBoard: 'Настольные игры', leadBoard: 'Двое, одна доска, любое расстояние.', tabCards: 'Карты', tabBoard: 'Доска',
+    chessPitch: 'Королевская игра. Поставьте мат.', checkersPitch: 'Русские шашки: бьют назад, дамки летают.', backgammonPitch: 'Короткие нарды. Кто первым снимет шашки, тот победил.',
+    bdMove: 'Ваш ход', bdWaits: 'Ходит {n}', inCheck: 'Шах!', mustTake: 'Ваш ход: бить обязательно', goOn: 'Бейте дальше той же шашкой', bgPick: 'Ваш ход: нажмите шашку, затем куда она идёт', bgEnter: 'Сначала введите шашку с бара', noMove: '{n}: выпало {d}, хода нет', noMoveYou: 'Выпало {d}: хода нет, ход переходит',
+    resign: 'Сдаться', resignAsk: 'Сдать эту партию?', pipsLbl: 'до конца', offLbl: 'снято', promoTo: 'Превратить в', white: 'белые', black: 'чёрные', bdWin: 'Вы победили', bdLose: 'Побеждает {n}',
+    whyMate: 'Мат.', whyStalemate: 'Пат.', whyMaterial: 'Фигур для мата не осталось.', whyFifty: 'Пятьдесят ходов без взятий и ходов пешкой.', whyRepeat: 'Позиция повторилась трижды.', whyBlocked: 'Ходов больше нет.', whyQuiet: 'По пятнадцать ходов дамками без взятий.', whyGammon: 'Марс!', whyBackgammon: 'Кокс!', whyResign: 'Соперник сдался.', whyOff: '', whyLeft: '',
+    rulesChess: ['Обычные шахматные правила. Цвет определяет жребий; белые ходят первыми.', 'Нажмите фигуру, затем поле, куда она идёт. Доступные поля отмечены.', 'Есть рокировка, взятие на проходе и превращение. Пешка, дошедшая до последнего ряда, становится фигурой на ваш выбор.', 'Мат приносит победу. Пат, троекратное повторение позиции, пятьдесят ходов без взятий и ходов пешкой или нехватка фигур для мата: ничья.', 'За столом с друзьями на ход даётся 90 секунд. Сдаться можно в любой момент.'],
+    rulesCheckers: ['Русские шашки на 64 клетках, по двенадцать шашек. Белые ходят первыми.', 'Шашка ходит на одну клетку вперёд по диагонали. Бьёт прыжком, вперёд и назад.', 'Бить обязательно, и бой продолжается, пока есть что брать. Нажимайте клетку за клеткой.', 'Шашка, дошедшая до последнего ряда, становится дамкой, даже посреди боя. Дамка ходит по диагонали на любое расстояние.', 'Побеждает тот, у чьего соперника не осталось шашек или ходов. Троекратное повторение позиции или по пятнадцать ходов дамками без взятий: ничья.'],
+    rulesBackgammon: ['Короткие нарды, по пятнадцать шашек. Ваши идут по кругу в ваш дом, правую нижнюю четверть, а затем снимаются с доски.', 'Кости бросаются сами. Каждая кость это отдельный ход; дубль играется четыре раза.', 'Пункт, где стоят две или больше чужих шашек, закрыт. Одинокую шашку можно побить, и она уходит на бар.', 'Шашку с бара нужно ввести в игру прежде любых других ходов.', 'Если можно сыграть обе кости, нужно сыграть обе. Если только одну, то большую.', 'Когда все шашки дома, снимайте их. Побеждает тот, кто первым снимет все пятнадцать. Без куба удвоения и без ставок.'],
     rulesDurak: ['36 карт, по шесть каждому. Последняя карта колоды показывает козырь.', 'Ходящий кладёт карту. Отбивающийся бьёт её старшей картой той же масти или любым козырем.', 'Остальные могут подкидывать карты тех достоинств, что уже лежат на столе, всего до шести.', 'Отбитые карты уходят в отбой, и отбившийся ходит следующим. Кто не отбился, забирает всё и пропускает ход.', 'Все добирают до шести. Когда колода кончится, последний с картами на руках остаётся в дураках.'],
     rules21: ['Каждому по две карты. Картинки считаются за 10, туз за 11 или 1.', 'В свой ход возьмите ещё карту или скажите «хватит». Больше 21, и раунд для вас окончен.', 'Раунд берёт тот, кто ближе к 21. 21 на двух картах старше любого другого 21. Ничья делится.', 'Партия идёт до пяти раундов. Только очки: ставок нет.'],
     rulesBust: ['36 карт, по шесть каждому, один козырь. Очки написаны в углу каждой карты: от 6 до 10 по номиналу, валет 2, дама 3, король 4, туз 11.', 'Ходящий кладёт одну, две или три карты. Их сумма и есть атака (не больше 21).', 'Отбивающийся отвечает не большим числом карт, чем в атаке, и должен набрать больше, но не выше 21. Как только сумма больше, атака отбита.', 'Пример: атака К + 9 = 13. Десятка и шестёрка дают 16: отбито.', 'Не хватает? Тяните карту из колоды вслепую, сколько хватит смелости. Перебор (больше 21), и вы забираете всё. Или просто заберите карты.', 'Козыри: атаку, в которой есть козырь, можно отбить только с козырем. А если среди ваших карт есть козырь, хватит и равной суммы.', 'Отбитые карты уходят из игры, и отбившийся ходит следующим. Если он забрал, ходит следующий игрок. Руки добираются из колоды до шести. Избавьтесь от карт: проигрывает последний, у кого они остались.'],
   },
 };
-const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge' };
-const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust', seka: 'rulesSeka', poker: 'rulesPoker', bridge: 'rulesBridge' };
+const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge', chess: 'chess', checkers: 'checkers', backgammon: 'backgammon' };
+const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust', seka: 'rulesSeka', poker: 'rulesPoker', bridge: 'rulesBridge', chess: 'rulesChess', checkers: 'rulesCheckers', backgammon: 'rulesBackgammon' };
+const isBoard = (g) => E.BOARD.includes(g);
+E.tune({ nodes: 5000 }); // a phone has more time to think than the table server
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const RU_RANK = { J: 'В', Q: 'Д', K: 'К', A: 'Т' };
 const BOTS = { en: ['Mila', 'Oscar', 'Vera'], ru: ['Мила', 'Оскар', 'Вера'] };
@@ -197,6 +215,7 @@ const S = {
   note: '',         // a line shown instead of a table: connecting, full, closed
   sel: [],          // cards picked for a Bust attack
   bubbles: {},      // seat -> { text, until }
+  kind: 'cards', pick: -1, promo: null, // the lobby's tab; the piece picked on a board; a pawn waiting for its new rank
   raising: false, bidLevel: 0, // the raise sizes are open; the level picked in the bidding box
   chat: [], unread: false, wantInvite: false, lastEv: 0, wasTurn: false, shown: new Set(),
 };
@@ -206,6 +225,10 @@ const S = {
   S.lang = saved === 'ru' || saved === 'en' ? saved : guess;
   S.name = (store.get('cards.name') || '').slice(0, 24);
   if (GAME_KEY[store.get('cards.game')]) S.game = store.get('cards.game');
+  if (QS.get('kind') === 'board' && !isBoard(S.game)) S.game = 'chess';
+  if (QS.get('kind') === 'cards' && isBoard(S.game)) S.game = 'durak';
+  S.kind = isBoard(S.game) ? 'board' : 'cards';
+  S.seats = E.seatsFor(S.game).includes(S.seats) ? S.seats : E.seatsFor(S.game)[0];
 }
 const t = (key, vars) => {
   let s = TEXT[S.lang][key];
@@ -273,7 +296,7 @@ function leaveTable() {
   if (S.real) { S.conn.leave(); S.conn = S.real.conn; S.real = null; }
   store.set('cards.table', '');
   if (S.conn) S.conn.leave();
-  S.conn = null; S.T = null; S.note = ''; S.sel = []; S.chat = []; S.bubbles = {}; S.unread = false; S.lastEv = 0;
+  S.conn = null; S.T = null; S.note = ''; S.sel = []; S.pick = -1; S.promo = null; S.chat = []; S.bubbles = {}; S.unread = false; S.lastEv = 0;
   $('chat').hidden = true;
   try { if (tg && tg.disableClosingConfirmation) tg.disableClosingConfirmation(); } catch (e) { /* ignore */ }
   render();
@@ -463,9 +486,12 @@ function clock(T) {
 }
 
 function lobby() {
-  const games = E.GAMES.map((g) => `
+  const board = S.kind === 'board';
+  const art = (g) => (isBoard(g) ? `<span class="fan bd ${g}">${{ chess: '<i>♞\uFE0E</i>', checkers: '<i class="man w"></i><i class="man b"></i>', backgammon: '<i class="die">⚄</i><i class="die">⚁</i>' }[g]}</span>`
+    : `<span class="fan">${{ durak: ['6s', 'Ah'], 21: ['Ad', 'Ks'], bust: ['7c', 'Jd', 'Ah'], seka: ['7c', 'As', 'Ks'], poker: ['Ah', 'Kh'], bridge: ['As', 'Qh', 'Jd'] }[g].map((c) => card(c)).join('')}</span>`);
+  const games = E.GAMES.filter((g) => isBoard(g) === board).map((g) => `
     <button type="button" class="game${g === S.game ? ' on' : ''}" data-game="${g}">
-      <span class="fan">${{ durak: ['6s', 'Ah'], 21: ['Ad', 'Ks'], bust: ['7c', 'Jd', 'Ah'], seka: ['7c', 'As', 'Ks'], poker: ['Ah', 'Kh'], bridge: ['As', 'Qh', 'Jd'] }[g].map((c) => card(c)).join('')}</span>
+      ${art(g)}
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
     </button>`).join('');
   const seats = E.seatsFor(S.game).map((n) => `<button type="button" class="${n === S.seats ? 'on' : ''}" data-seats="${n}">${n}</button>`).join('');
@@ -473,11 +499,12 @@ function lobby() {
   const why = !SERVER ? t('soon') : t('needTg');
   const ask = !tg && !QS.get('name');
   return `<section class="lobby">
-    <p class="brand">${t('brand')}</p><h1>${t('title')}</h1><p class="lead">${t('lead')}</p>
+    <p class="brand">${t('brand')}</p><h1>${t(board ? 'titleBoard' : 'title')}</h1><p class="lead">${t(board ? 'leadBoard' : 'lead')}</p>
+    <div class="seg tabs"><button type="button" class="${board ? '' : 'on'}" data-kind="cards">${t('tabCards')}</button><button type="button" class="${board ? 'on' : ''}" data-kind="board">${t('tabBoard')}</button></div>
     <div class="games">${games}</div>
     <button type="button" class="link" data-do="rules">${S.rules ? t('hide') : t('rules') + ': ' + gameName(S.game)}</button>
     ${S.rules ? `<ol class="rules">${t(RULES_KEY[S.game]).map((r) => `<li>${r}</li>`).join('')}</ol>` : ''}
-    <div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>
+    ${E.seatsFor(S.game).length > 1 ? `<div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>` : ''}
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
     <div class="dock"><button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button><button type="button" class="secondary" data-do="practice">${t('practice')}</button></div>
     ${TRIAL && !SERVER ? `<p class="note">${t('trialNote')}</p>` : ''}
@@ -759,23 +786,135 @@ function brHand(T) {
   return `<div class="hand rows${rows}">${html}</div>`;
 }
 
+
+/* ---------- chess, checkers and backgammon ---------- */
+
+const PIECE = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const START_SET = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+const bgMine = (v, s, p) => { const x = v.pts[s === 0 ? p - 1 : 24 - p]; return s === 0 ? Math.max(x, 0) : Math.max(-x, 0); };
+// what is said beside a player's name
+function bdTag(T, i) {
+  const v = T.view;
+  if (v.game === 'backgammon') return `<em><i class="ck c${i}"></i></em><em>${v.pips[i]} ${t('pipsLbl')}</em>${v.off[i] ? `<em class="good">${v.off[i]} ${t('offLbl')}</em>` : ''}`;
+  const white = v.white === i, chip = `<em><i class="ck ${white ? 'c0' : 'c1'}"></i> ${t(white ? 'white' : 'black')}</em>`;
+  if (v.game === 'checkers') return chip + `<em>${v.b.filter((p) => p && (p.toLowerCase() === 'w') === white).length}</em>`;
+  // chess: the pieces this player has taken
+  let taken = '';
+  for (const k of ['q', 'r', 'b', 'n', 'p']) {
+    const theirs = white ? k : k.toUpperCase(), gone = Math.max(0, START_SET[k] - v.b.filter((p) => p === theirs).length);
+    taken += (PIECE[k] + '︎').repeat(gone);
+  }
+  return chip + `<em class="taken ${white ? 'b' : 'w'}">${taken}</em>`;
+}
+function bdOpps(T) {
+  const v = T.view, i = 1 - T.you, turn = v.turn === i && v.phase === 'play';
+  const b = S.bubbles[i] && S.bubbles[i].until > Date.now() ? `<span class="bubble">${esc(S.bubbles[i].text)}</span>` : '';
+  return `<div class="opps n1 bd"><div class="opp${turn ? ' turn' : ''}">${avatar(T, i)}<span class="who">${esc(T.players[i].name)}</span><span class="tags">${bdTag(T, i)}</span>${turn ? clock(T) : ''}${b}</div></div>`;
+}
+function bdCentre(T) {
+  const v = T.view, mine = v.turn === T.you && v.phase === 'play';
+  if (v.game === 'backgammon') return bgBoard(T, mine);
+  const flip = v.white !== T.you;
+  const pick = !mine ? -1 : v.game === 'checkers' && v.chain >= 0 ? v.chain : S.pick;
+  const from = new Set(v.legal.map((a) => a.from)), to = new Set(v.legal.filter((a) => a.from === pick).map((a) => a.to));
+  let html = '';
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const r = flip ? row : 7 - row, f = flip ? 7 - col : col, sq = r * 8 + f, p = v.b[sq];
+      let cls = (f + r) % 2 ? 'lt' : 'dk', piece = '';
+      if (v.last && (v.last.from === sq || v.last.to === sq)) cls += ' last';
+      if (sq === pick) cls += ' pick';
+      if (to.has(sq)) cls += p ? ' to hit' : ' to';
+      if (mine && from.has(sq)) cls += ' can';
+      if (v.check === sq) cls += ' check';
+      if (p && v.game === 'chess') piece = `<i class="pc ${p === p.toUpperCase() ? 'w' : 'b'}">${PIECE[p.toLowerCase()]}︎</i>`;
+      else if (p) piece = `<i class="man ${p.toLowerCase()}${p === p.toUpperCase() ? ' king' : ''}${v.dead.includes(sq) ? ' dead' : ''}"></i>`;
+      const mark = (col === 0 ? `<small class="rk">${r + 1}</small>` : '') + (row === 7 ? `<small class="fl">${'abcdefgh'[f]}</small>` : '');
+      html += `<button type="button" class="sq ${cls}" data-sq="${sq}">${piece}${mark}</button>`;
+    }
+  }
+  const promo = S.promo && mine ? `<div class="promo"><span>${t('promoTo')}</span>${['q', 'r', 'b', 'n'].map((k) => `<button type="button" data-promo="${k}"><i class="pc ${flip ? 'b' : 'w'}">${PIECE[k]}︎</i></button>`).join('')}</div>` : '';
+  return `<div class="felt bd"><div class="grid8 ${v.game}">${html}${promo}</div></div>`;
+}
+function bgBoard(T, mine) {
+  const v = T.view, me = T.you, foe = 1 - me;
+  const pick = !mine ? -1 : v.bar[me] ? 25 : S.pick;
+  const from = new Set(v.legal.map((a) => a.from)), to = new Set(v.legal.filter((a) => a.from === pick).map((a) => a.to));
+  const stack = (n, c) => { let h = ''; for (let k = 0; k < Math.min(n, 5); k++) h += `<i class="ck c${c}">${k === Math.min(n, 5) - 1 && n > 5 ? n : ''}</i>`; return h; };
+  const point = (p, top) => {
+    const a = bgMine(v, me, p), b = bgMine(v, foe, 25 - p);
+    let cls = `pt ${top ? 'top' : 'bot'} ${p % 2 ? 'odd' : 'even'}`;
+    if (p === pick) cls += ' pick';
+    if (to.has(p)) cls += ' to';
+    if (mine && from.has(p)) cls += ' can';
+    if (v.last && v.last.seat === me ? v.last.to === p : v.last && 25 - v.last.to === p && v.last.to > 0) cls += ' last';
+    return `<button type="button" class="${cls}" data-pt="${p}">${stack(a, me)}${stack(b, foe)}</button>`;
+  };
+  const row = (ps, top) => ps.map((p) => point(p, top)).join('');
+  const half = (ps, top) => `<div class="half">${row(ps, top)}</div>`;
+  const bar = (top) => (top ? `<div class="bar">${stack(v.bar[foe], foe)}</div>` : `<button type="button" class="bar${pick === 25 ? ' pick' : ''}" data-pt="25">${stack(v.bar[me], me)}</button>`);
+  const tray = (top) => (top ? `<div class="tray"><i class="ck c${foe} flat"></i><b>${v.off[foe]}</b></div>` : `<button type="button" class="tray${to.has(0) ? ' to' : ''}" data-pt="0"><i class="ck c${me} flat"></i><b>${v.off[me]}</b></button>`);
+  // the dice of whoever is moving: the ones already played are dimmed
+  const left = v.dice.slice(), all = v.rolled[0] === v.rolled[1] ? Array(4).fill(v.rolled[0]) : v.rolled;
+  const dice = v.phase !== 'play' ? '' : all.map((d) => { const k = left.indexOf(d); if (k >= 0) left.splice(k, 1); return `<i class="die${k >= 0 ? '' : ' used'} c${v.turn}">${DIE[d]}</i>`; }).join('');
+  return `<div class="felt bd"><div class="bg">
+    <div class="bgrow">${half([13, 14, 15, 16, 17, 18], true)}${bar(true)}${half([19, 20, 21, 22, 23, 24], true)}${tray(true)}</div>
+    <div class="dice">${dice}</div>
+    <div class="bgrow">${half([12, 11, 10, 9, 8, 7], false)}${bar(false)}${half([6, 5, 4, 3, 2, 1], false)}${tray(false)}</div>
+  </div></div>`;
+}
+function bdStatus(T) {
+  const v = T.view, mine = v.turn === T.you;
+  if (!mine) return t('bdWaits', { n: esc(nameOf(T, v.turn)) });
+  if (v.game === 'backgammon') return t(v.bar[T.you] ? 'bgEnter' : 'bgPick');
+  if (v.game === 'chess') return v.check >= 0 ? t('inCheck') + ' ' + t('bdMove') : t('bdMove');
+  if (v.chain >= 0) return t('goOn');
+  // a man's capture is a jump of two rows; a king's passes over a piece
+  const takes = v.legal.some((a) => { const d = (a.to - a.from) / Math.abs((a.to >> 3) - (a.from >> 3)); for (let x = a.from + d; x !== a.to; x += d) if (v.b[x]) return true; return false; });
+  return t(takes ? 'mustTake' : 'bdMove');
+}
+function bdHand(T) {
+  const v = T.view;
+  return `<div class="hand bd"><span class="tags">${bdTag(T, T.you)}</span>${v.phase === 'play' ? `<button type="button" class="link" data-do="resign">${t('resign')}</button>` : ''}</div>`;
+}
+function tapSquare(T, sq) {
+  const v = T.view, pick = v.game === 'checkers' && v.chain >= 0 ? v.chain : S.pick;
+  const go = v.legal.filter((a) => a.from === pick && a.to === sq);
+  if (go.length > 1) { S.promo = { from: pick, to: sq }; return render(); }
+  S.promo = null;
+  if (go.length) { S.pick = -1; buzz('light'); return S.conn.act(go[0]); }
+  S.pick = v.legal.some((a) => a.from === sq) && sq !== pick ? sq : -1;
+  render();
+}
+function tapPoint(T, p) {
+  const v = T.view, pick = v.bar[T.you] ? 25 : S.pick;
+  const go = v.legal.filter((a) => a.from === pick && a.to === p).sort((a, b) => a.die - b.die);
+  if (go.length) { S.pick = -1; buzz('light'); return S.conn.act(go.find((a) => a.die === pick) || go[0]); }
+  S.pick = v.legal.some((a) => a.from === p) && p !== pick ? p : -1;
+  render();
+}
+const BD = { opps: bdOpps, centre: bdCentre, status: bdStatus, buttons: () => '', hand: bdHand };
+
 // the games drawn by the functions above, rather than by the ones written for Durak, Bust and 21
 const BET = { opps: betOpps, centre: betCentre, status: betStatus, buttons: betButtons, hand: betHand };
-const EXTRA = { poker: BET, seka: BET, bridge: { opps: brOpps, centre: brCentre, status: brStatus, buttons: brButtons, hand: brHand } };
+const EXTRA = { poker: BET, seka: BET, bridge: { opps: brOpps, centre: brCentre, status: brStatus, buttons: brButtons, hand: brHand }, chess: BD, checkers: BD, backgammon: BD };
 
 function overPanel(T) {
   const v = T.view, r = v.result, n = (i) => esc(nameOf(T, i));
   let line;
   const solo = ['21', 'poker', 'seka'].includes(v.game), my = T.you % 2;
-  if (v.game === 'bridge') line = r.left ? t('stopped') : r.team === null ? t('brDraw', { a: r.score[0], b: r.score[1] }) : r.team === my ? t('weWin', { a: r.score[my], b: r.score[1 - my] }) : t('theyWin', { n: n(1 - my) + ' & ' + n(3 - my), a: r.score[1 - my], b: r.score[my] });
+  let sub = '';
+  if (isBoard(v.game)) { line = r.winner === null ? t('draw') : r.winner === T.you ? (r.left ? t('lastYou') : t('bdWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('bdLose', { n: n(r.winner) }); sub = r.why === 'resign' && r.winner !== T.you ? '' : t('why' + r.why[0].toUpperCase() + r.why.slice(1)) || ''; }
+  else if (v.game === 'bridge') line = r.left ? t('stopped') : r.team === null ? t('brDraw', { a: r.score[0], b: r.score[1] }) : r.team === my ? t('weWin', { a: r.score[my], b: r.score[1 - my] }) : t('theyWin', { n: n(1 - my) + ' & ' + n(3 - my), a: r.score[1 - my], b: r.score[my] });
   else if (solo) line = r.winner === T.you ? (r.left ? t('lastYou') : t('youWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('wins', { n: n(r.winner) });
   else if (r.left) line = r.winner === T.you ? t('lastYou') : t('lastOne', { n: n(r.winner) });
   else if (r.loser === null) line = t('draw');
   else if (v.game === 'durak') line = r.loser === T.you ? t('youDurak') : t('isDurak', { n: n(r.loser) });
   else line = r.loser === T.you ? t('youLeft') : t('isLeft', { n: n(r.loser) });
-  const good = v.game === 'bridge' ? r.team === my : solo ? r.winner === T.you : r.left ? r.winner === T.you : r.loser !== T.you;
+  const good = isBoard(v.game) ? r.winner === T.you : v.game === 'bridge' ? r.team === my : solo ? r.winner === T.you : r.left ? r.winner === T.you : r.loser !== T.you;
   const voted = T.again.includes(T.you), here = T.players.filter((p) => p.on !== false && !p.gone).length;
-  return `<div class="over"><div class="panel"><p class="big">${good ? '🏆' : '🃏'}</p><h2>${line}</h2>
+  return `<div class="over"><div class="panel"><p class="big">${good ? '🏆' : isBoard(v.game) ? (r.winner === null ? '🤝' : '♟\uFE0E') : '🃏'}</p><h2>${line}</h2>${sub ? `<p class="note">${sub}</p>` : ''}
     ${voted ? `<p class="note">${t('againWait', { a: T.again.length, b: here })}</p>` : `<button type="button" class="primary" data-do="again">${t('again')}</button>`}
     <button type="button" class="secondary" data-do="home">${t('toLobby')}</button></div></div>`;
 }
@@ -784,7 +923,7 @@ function table(T) {
   const v = T.view, mine = v.turn === T.you && v.phase === 'play';
   const b = S.bubbles[T.you] && S.bubbles[T.you].until > Date.now() ? `<span class="bubble me">${esc(S.bubbles[T.you].text)}</span>` : '';
   const warm = T.warm && S.real ? `<button type="button" class="warm" data-do="unwarm">${t('warmBar', { k: S.real.T.players.length, s: S.real.T.seats })} <u>${t('warmBack')}</u></button>` : '';
-  return `<section class="table${mine ? ' mine' : ''}">
+  return `<section class="table${mine ? ' mine' : ''}${isBoard(v.game) ? ' bdt' : ''}">
     ${warm}${opponents(T)}${centre(T)}
     <div class="me">${b}<p class="status">${statusLine(T)}</p>${mine ? clock(T) : ''}<div class="btns">${buttons(T)}</div>${hand(T)}</div>
     ${T.phase === 'over' ? overPanel(T) : ''}
@@ -802,7 +941,9 @@ function announce(T) {
   else if (ev.t === 'bust') toast(me ? t('bustsYou') : t('busts', { n }));
   else if (ev.t === 'fold' && !me) toast(t('folds', { n }));
   else if (ev.t === 'raise' && !me) toast(ev.allin ? t('goesAllin', { n }) : t('raises', { n, a: ev.to }));
-  if (ev.t === 'bust' || ev.t === 'take') buzz('medium');
+  else if (ev.t === 'nomove') toast(t(me ? 'noMoveYou' : 'noMove', { n, d: ev.dice.join('–') }));
+  else if (ev.t === 'move' && ev.check && !me) toast(t('inCheck'));
+  if (ev.t === 'bust' || ev.t === 'take' || (ev.t === 'move' && (ev.hit || ev.check))) buzz('medium');
 }
 
 function render() {
@@ -810,7 +951,7 @@ function render() {
   S.next = new Set();
   document.documentElement.lang = S.lang;
   $('btn-lang').textContent = S.lang === 'en' ? 'RU' : 'EN';
-  $('bar-title').textContent = T ? gameName(T.game) : t('title');
+  $('bar-title').textContent = T ? gameName(T.game) : t(S.kind === 'board' ? 'titleBoard' : 'title');
   $('btn-back').hidden = !S.conn && !S.note;
   $('btn-chat').hidden = !(T && !T.local);
   $('chat-dot').hidden = !S.unread;
@@ -823,7 +964,7 @@ function render() {
     const mine = T.view.turn === T.you && T.view.phase === 'play';
     if (mine && !S.wasTurn) buzz('light');
     S.wasTurn = mine;
-    if (!mine) S.raising = false;
+    if (!mine) { S.raising = false; S.pick = -1; S.promo = null; }
     try { if (tg && tg.enableClosingConfirmation && !T.local) T.phase === 'play' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) { /* ignore */ }
   }
 }
@@ -831,11 +972,13 @@ function render() {
 /* ---------- taps ---------- */
 
 $('main').addEventListener('click', (e) => {
-  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card],[data-bid],[data-level],[data-raise]');
+  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card],[data-bid],[data-level],[data-raise],[data-kind],[data-sq],[data-pt],[data-promo]');
   if (!el || el.disabled) return;
   const d = el.dataset, T = S.T, v = T && T.view;
   if (d.game) { S.game = d.game; if (!E.seatsFor(S.game).includes(S.seats)) S.seats = E.seatsFor(S.game)[0]; return render(); }
+  if (d.kind) { if (d.kind !== S.kind) { S.kind = d.kind; S.game = d.kind === 'board' ? 'chess' : 'durak'; S.rules = false; S.seats = E.seatsFor(S.game)[0]; } return render(); }
   if (d.seats) { S.seats = +d.seats; return render(); }
+  if (d.do === 'resign') { if (v && v.phase === 'play' && window.confirm(t('resignAsk'))) S.conn.act({ t: 'resign' }); return; }
   if (d.do === 'rules') { S.rules = !S.rules; return render(); }
   if (d.do === 'practice') return practice();
   if (d.do === 'join') { const id = S.askJoin; S.askJoin = null; return joinTable(id); }
@@ -852,6 +995,9 @@ $('main').addEventListener('click', (e) => {
   if (d.do === 'raise' || d.do === 'noraise') { S.raising = d.do === 'raise'; return render(); }
   if (d.level) { S.bidLevel = +d.level; return render(); }
   if (!v || v.turn !== T.you) return;
+  if (d.sq) return tapSquare(T, +d.sq);
+  if (d.pt) return tapPoint(T, +d.pt);
+  if (d.promo && S.promo) { const a = v.legal.find((x) => x.from === S.promo.from && x.to === S.promo.to && x.promo === d.promo); S.promo = null; S.pick = -1; return a ? S.conn.act(a) : render(); }
   if (d.raise) { S.raising = false; return S.conn.act({ t: 'raise', to: +d.raise }); }
   if (d.bid) return S.conn.act({ t: 'bid', b: d.bid });
   if (d.act === 'attack') { const cs = S.sel.slice(); S.sel = []; return S.conn.act({ t: 'attack', cs }); }
@@ -914,6 +1060,7 @@ $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat(
 
 loadTelegram().then(() => {
   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && !store.get('cards.lang')) S.lang = (tg.initDataUnsafe.user.language_code || '').startsWith('ru') ? 'ru' : S.lang;
+  if (startParam === 'board' && !isBoard(S.game)) { S.game = 'chess'; S.kind = 'board'; S.seats = 2; }
   const m = /^t-([a-z0-9]{6,16})$/.exec(startParam) || /^([a-z0-9]{6,16})$/.exec(QS.get('t') || '');
   const id = m ? m[1] : (TRIAL && P.savedHost()) || keptTable(); // no invitation, but a table of my own still open: back to it
   if (!(id && P.isTrialId(id) ? TRIAL : id && SERVER)) return render();
