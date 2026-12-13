@@ -4,10 +4,10 @@
 import * as E from './engine.js';
 import * as P from './p2p.js';
 
-// The table server's address, e.g. 'https://atumaa-cards.<name>.workers.dev'. While this is
-// empty, tables with friends are trial tables: the initiator's page runs the game and the
-// players reach it through a public relay (see p2p.js).
-const SERVER_URL = '';
+// The table server's address (backend/cards). Were it empty, every table with friends would be
+// a trial table: the initiator's page runs the game and the players reach it through a public
+// relay (see p2p.js).
+const SERVER_URL = 'https://atumaa-cards.atumaa.workers.dev';
 const TG_APP = 'https://t.me/atumaa_ai_bot/play';
 const LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const QS = new URLSearchParams(location.search);
@@ -15,7 +15,8 @@ const QS = new URLSearchParams(location.search);
 // the page's Telegram sign-in is never sent to an address taken from a link
 const SERVER = LOCALHOST && QS.get('server') ? QS.get('server') : SERVER_URL;
 const RELAY = LOCALHOST && QS.get('relay') ? QS.get('relay') : '';
-const TRIAL = !SERVER && P.available();
+// inside Telegram a table is opened on the server; outside it, or if the server cannot be reached, a trial table is used
+const TRIAL = P.available();
 
 /* ---------- words ---------- */
 
@@ -277,19 +278,20 @@ function joinTable(id, game, seats) {
 async function openTable() {
   store.set('cards.game', S.game);
   S.note = t('connecting'); S.dead = false; render();
-  if (!SERVER) {
+  const trial = async () => {
     const relay = await P.pickRelay(RELAY);
     if (relay < 0) { S.note = t('noRelay'); S.dead = true; return render(); }
     S.wantInvite = true;
     return joinTable(P.newTrialId(relay), S.game, S.seats);
-  }
+  };
+  if (!SERVER || !authString() || RELAY) return trial();
   try {
     const r = await fetch(SERVER + '/table', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth: authString(), game: S.game, seats: S.seats }) });
     const j = await r.json();
     if (!r.ok || !j.id) throw new Error(j.error || 'failed');
     S.wantInvite = true;
     joinTable(j.id);
-  } catch (e) { S.note = t('failed'); S.dead = true; render(); }
+  } catch (e) { if (TRIAL) return trial(); S.note = t('failed'); S.dead = true; render(); }
 }
 
 /* ---------- the invitation ---------- */
@@ -385,7 +387,7 @@ function lobby() {
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
     </button>`).join('');
   const seats = E.seatsFor(S.game).map((n) => `<button type="button" class="${n === S.seats ? 'on' : ''}" data-seats="${n}">${n}</button>`).join('');
-  const online = SERVER ? authString() : TRIAL;
+  const online = (SERVER && authString()) || TRIAL;
   const why = !SERVER ? t('soon') : t('needTg');
   const ask = TRIAL && !tg && !QS.get('name');
   return `<section class="lobby">
@@ -396,7 +398,7 @@ function lobby() {
     <div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
     <button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button>
-    ${TRIAL ? `<p class="note">${t('trialNote')}</p>` : ''}
+    ${TRIAL && !(SERVER && authString()) ? `<p class="note">${t('trialNote')}</p>` : ''}
     ${online ? '' : `<p class="note">${why}</p>${SERVER && !inTg ? `<a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>` : ''}`}
     <button type="button" class="secondary" data-do="practice">${t('practice')}</button>
     <p class="note">${t('musicBy')}</p>
