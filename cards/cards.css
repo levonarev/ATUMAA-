@@ -314,3 +314,54 @@ em { font-style: normal; }
 .table.bdt .btns { display: none; }
 .seg.tabs button { width: auto; padding: 0 16px; }
 .tags .ck.c1 { box-shadow: 0 0 0 1.5px rgba(243, 239, 224, .6); }
+
+/* ---------- larger cards, names and labels: sized from the screen, so a tall phone uses its height ---------- */
+:root { --c0: clamp(48px, min(8.7vh, 17.4vw), 78px); --cw: var(--c0); --ch: calc(var(--c0) * 1.41); --s0: clamp(30px, 4.9vh, 40px); }
+@media (max-height: 640px) { :root { --cw: var(--c0); --ch: calc(var(--c0) * 1.41); } }
+@media (min-width: 700px) { :root { --cw: var(--c0); --ch: calc(var(--c0) * 1.41); } }
+#bar-title { font-size: 18px; }
+#bar button { font-size: 15px; }
+#btn-rules { padding: 0 10px; color: var(--brass); }
+.card b { font-size: calc(var(--cw) * .38); }
+.card i { font-size: calc(var(--cw) * .32); top: 36%; }
+.card.sm { --cw: var(--s0); --ch: calc(var(--s0) * 1.4); }
+.card.sm b { font-size: calc(var(--cw) * .44); } .card.sm i { font-size: calc(var(--cw) * .4); }
+.ava { width: 46px; height: 46px; flex-basis: 46px; font-size: 19px; }
+.opp { grid-template-columns: 46px 1fr; max-width: 200px; }
+.who { font-size: 16px; }
+.tags { font-size: 14.5px; min-height: 20px; } .tags em { white-space: nowrap; }
+.count { font-size: 18px; }
+.mini { min-height: calc(var(--s0) * 1.4 + 8px); }
+.mini .card { margin-right: calc(var(--s0) * -.68); } .mini .card:not(.back) { margin-right: calc(var(--s0) * -.3); }
+.count { margin-left: calc(var(--s0) * .68 + 8px); } .mini .bet { left: calc(var(--s0) * .68 + 6px); font-size: 14.5px; }
+.status { font-size: 16px; min-height: 24px; }
+.btns button { min-height: 48px; font-size: 17px; padding: 0 18px; }
+.mine, .hand .note { font-size: 17px; }
+.stock { --cw: calc(var(--c0) * .86); --ch: calc(var(--c0) * 1.21); flex: 0 0 calc(var(--cw) * 1.56); height: calc(var(--ch) + 44px); }
+.stock .under { left: calc(var(--cw) * .46); } .trump { left: calc(var(--cw) + 2px); width: 28px; height: 28px; font-size: 19px; }
+.stock small { font-size: 13px; }
+.pairs { --cw: calc(var(--c0) * .95); --ch: calc(var(--c0) * 1.34); }
+.rows { --cw: calc(var(--c0) * .86); --ch: calc(var(--c0) * 1.21); }
+.sum small { font-size: 12px; } .sum b { font-size: 30px; }
+.round { font-size: 15px; } .call { font-size: 26px; } .pot { font-size: 18px; } .pot b { font-size: 32px; } .joker { font-size: 15px; }
+.board { --cw: calc(var(--c0) * .93); --ch: calc(var(--c0) * 1.31); }
+.hand.rows2 { --cw: calc(var(--c0) * .88); --ch: calc(var(--c0) * 1.2); }
+.auction th { font-size: 13.5px; } .auction td { font-size: 19px; height: 32px; } .contract { font-size: 17px; }
+.suitrow { --cw: calc(var(--s0) * .9); --ch: calc(var(--s0) * 1.2); min-height: calc(var(--s0) * 1.2); }
+.suitrow .card.sm b { font-size: calc(var(--cw) * .48); } .suitrow .card.sm i { font-size: calc(var(--cw) * .4); top: 50%; }
+.dummy small { font-size: 13px; }
+.trick { --cw: calc(var(--c0) * .74); --ch: calc(var(--c0) * 1.04); width: calc(var(--cw) * 3.5); height: calc(var(--ch) * 2.45); flex: 0 0 auto; }
+.trick .p0 { left: calc(50% - var(--cw) / 2); top: auto; bottom: 0; } .trick .p2 { left: calc(50% - var(--cw) / 2); top: 0; }
+.trick .p1 { left: 0; top: calc(50% - var(--ch) / 2); } .trick .p3 { left: auto; right: 0; top: calc(50% - var(--ch) / 2); }
+.bidbox .seg button { height: 44px; font-size: 18px; }
+.game-text b { font-size: 19px; } .game-text small { font-size: 13.5px; }
+.fan .card { --cw: 40px; --ch: 56px; } .game .fan { height: 58px; }
+.over.help .panel { max-height: 100%; overflow: auto; max-width: 420px; }
+.over.help .rules { font-size: 15.5px; }
+.rules { font-size: 15px; }
+.opps.n3 .opp { grid-template-columns: 40px 1fr; column-gap: 6px; padding: 7px 6px; }
+.opps.n3 .ava { width: 40px; height: 40px; flex-basis: 40px; }
+.opps.n3 .who { font-size: 15px; } .opps.n3 .tags { font-size: 13.5px; gap: 4px; }
+.opps.n3 .mini .card.back { margin-right: calc(var(--s0) * -.76); } .opps.n3 .count { margin-left: calc(var(--s0) * .76 + 6px); } .opps.n3 .mini .bet { left: calc(var(--s0) * .76 + 4px); }
+.bidbox .seg button { width: auto; min-width: 44px; padding: 0 7px; }
+.hand.g21 { --cw: calc(var(--c0) * 1.12); --ch: calc(var(--c0) * 1.58); }

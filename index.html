@@ -42,7 +42,7 @@
     <button id="hub-cards" class="hub-tile cards" type="button">
       <span class="hub-art" aria-hidden="true"><i>A<u>♠</u></i><i class="r">K<u>♥</u></i><i>Q<u>♣</u></i></span>
       <b id="hub-cards-t">Card Games</b>
-      <small id="hub-cards-s">Durak · 21 · Bust · Seka · Poker · Bridge. Invite friends to a private table, or play bots.</small>
+      <small id="hub-cards-s">Blackjack · Bust · Poker · Seka · Durak · Bridge. Invite friends to a private table, or play bots.</small>
     </button>
     <button id="hub-board" class="hub-tile board" type="button">
       <span class="hub-art" aria-hidden="true"><i>♞&#xFE0E;</i><em></em><em class="d"></em><u>⚄</u></span>
@@ -59,8 +59,8 @@
   // The first screen: two doors. A link that already points into one of the games skips it.
   (function () {
     var hub = document.getElementById('hub'), q, deep = false, lang = 'en';
-    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', ct: 'Карточные игры', cs: 'Дурак · 21 · Перебор · Сека · Покер · Бридж. Позовите друзей за свой стол или сыграйте с ботами.', bt: 'Настольные игры', bs: 'Шахматы · Шашки · Нарды. Один на один с другом или против бота.', st: 'Космическая игра', ss: 'Седьмое место. Ответьте на сигнал одним пальцем.' };
-    var EN = { lead: 'Play together. Wherever you are.', ct: 'Card Games', cs: 'Durak · 21 · Bust · Seka · Poker · Bridge. Invite friends to a private table, or play bots.', bt: 'Board Games', bs: 'Chess · Checkers · Backgammon. One on one with a friend, or against a bot.', st: 'Space Game', ss: 'The Seventh Seat. Answer the signal with one thumb.' };
+    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', ct: 'Карточные игры', cs: 'Очко (21) · Перебор · Покер · Сека · Дурак · Бридж. Позовите друзей за свой стол или сыграйте с ботами.', bt: 'Настольные игры', bs: 'Шахматы · Шашки · Нарды. Один на один с другом или против бота.', st: 'Космическая игра', ss: 'Седьмое место. Ответьте на сигнал одним пальцем.' };
+    var EN = { lead: 'Play together. Wherever you are.', ct: 'Card Games', cs: 'Blackjack · Bust · Poker · Seka · Durak · Bridge. Invite friends to a private table, or play bots.', bt: 'Board Games', bs: 'Chess · Checkers · Backgammon. One on one with a friend, or against a bot.', st: 'Space Game', ss: 'The Seventh Seat. Answer the signal with one thumb.' };
     function paint() {
       var T = lang === 'ru' ? RU : EN, set = function (id, v) { document.getElementById(id).textContent = v; };
       set('hub-lead', T.lead); set('hub-cards-t', T.ct); set('hub-cards-s', T.cs); set('hub-board-t', T.bt); set('hub-board-s', T.bs); set('hub-space-t', T.st); set('hub-space-s', T.ss);

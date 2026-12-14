@@ -25,7 +25,7 @@ const TEXT = {
     title: 'Card table', lead: 'A table for people who are apart.', seats: 'Seats', players: 'players',
     invite: 'Invite friends', practice: 'Play with bots', rules: 'Rules', hide: 'Hide rules', back: '‹ All games',
     soon: 'Tables with friends are opening soon. Practice is open now.', needTg: 'Tables with friends open inside Telegram.', openTg: 'Open in Telegram',
-    durak: 'Durak', g21: '21', bust: 'Bust',
+    durak: 'Durak', g21: 'Blackjack (21)', bust: 'Bust', close: 'Close',
     durakPitch: 'The classic. Beat every card or pick them up.', g21Pitch: 'Closest to 21 takes the round. First to five.', bustPitch: 'Only here. Lay up to three cards; beat the total, never pass 21.',
     waiting: 'Waiting for friends', seated: 'at the table', empty: 'Empty seat', sendInvite: 'Send the invitation', copy: 'Copy the link', copied: 'Link copied',
     start: 'Start now', startNote: 'The game starts by itself when every seat is taken.', leave: 'Leave the table', leaveAsk: 'Leave the table? The game goes on without you.', hostTag: 'host', you: 'You', bot: 'bot',
@@ -69,7 +69,7 @@ const TEXT = {
     title: 'Карточный стол', lead: 'Стол для тех, кто сейчас далеко друг от друга.', seats: 'Мест', players: 'игрока',
     invite: 'Позвать друзей', practice: 'Играть с ботами', rules: 'Правила', hide: 'Скрыть правила', back: '‹ Все игры',
     soon: 'Столы с друзьями скоро откроются. Тренировка уже работает.', needTg: 'Столы с друзьями открываются внутри Telegram.', openTg: 'Открыть в Telegram',
-    durak: 'Дурак', g21: '21', bust: 'Перебор',
+    durak: 'Дурак', g21: 'Очко (21)', bust: 'Перебор', close: 'Закрыть',
     durakPitch: 'Классика. Отбейся или забирай.', g21Pitch: 'Кто ближе к 21, берёт раунд. Игра до пяти.', bustPitch: 'Только здесь. До трёх карт в атаке; перебей сумму, но не больше 21.',
     waiting: 'Ждём друзей', seated: 'за столом', empty: 'Свободно', sendInvite: 'Отправить приглашение', copy: 'Скопировать ссылку', copied: 'Ссылка скопирована',
     start: 'Начать сейчас', startNote: 'Игра начнётся сама, когда все места будут заняты.', leave: 'Выйти из-за стола', leaveAsk: 'Выйти из-за стола? Игра продолжится без вас.', hostTag: 'хозяин', you: 'Вы', bot: 'бот',
@@ -113,6 +113,7 @@ const TEXT = {
 const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge', chess: 'chess', checkers: 'checkers', backgammon: 'backgammon' };
 const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust', seka: 'rulesSeka', poker: 'rulesPoker', bridge: 'rulesBridge', chess: 'rulesChess', checkers: 'rulesCheckers', backgammon: 'rulesBackgammon' };
 const isBoard = (g) => E.BOARD.includes(g);
+const CARD_ORDER = ['21', 'bust', 'poker', 'seka', 'durak', 'bridge']; // the order of the lobby
 E.tune({ nodes: 5000 }); // a phone has more time to think than the table server
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const RU_RANK = { J: 'В', Q: 'Д', K: 'К', A: 'Т' };
@@ -209,7 +210,7 @@ function me() {
 /* ---------- state ---------- */
 
 const S = {
-  lang: 'en', game: 'durak', seats: 2, rules: false,
+  lang: 'en', game: '21', seats: 2, rules: false, help: false,
   conn: null,       // the table in use: LocalTable or RemoteTable
   T: null,          // its latest snapshot
   note: '',         // a line shown instead of a table: connecting, full, closed
@@ -226,7 +227,7 @@ const S = {
   S.name = (store.get('cards.name') || '').slice(0, 24);
   if (GAME_KEY[store.get('cards.game')]) S.game = store.get('cards.game');
   if (QS.get('kind') === 'board' && !isBoard(S.game)) S.game = 'chess';
-  if (QS.get('kind') === 'cards' && isBoard(S.game)) S.game = 'durak';
+  if (QS.get('kind') === 'cards' && isBoard(S.game)) S.game = '21';
   S.kind = isBoard(S.game) ? 'board' : 'cards';
   S.seats = E.seatsFor(S.game).includes(S.seats) ? S.seats : E.seatsFor(S.game)[0];
 }
@@ -311,6 +312,7 @@ function warmUp() {
   S.real = { conn: S.conn, T };
   S.sel = []; S.lastEv = 0;
   S.conn = new LocalTable(T.game, E.seatsFor(T.game)[0], (L) => { L.warm = true; S.T = L; render(); });
+  render();
 }
 function endWarm(note) {
   if (!S.real) return;
@@ -336,6 +338,7 @@ function practice() {
   store.set('cards.game', S.game);
   track('practice/' + S.game);
   S.conn = new LocalTable(S.game, S.seats, (T) => { S.T = T; render(); });
+  render(); // the first picture was drawn before the table was in place
 }
 
 // the moments worth counting at a table with friends
@@ -489,7 +492,7 @@ function lobby() {
   const board = S.kind === 'board';
   const art = (g) => (isBoard(g) ? `<span class="fan bd ${g}">${{ chess: '<i>♞\uFE0E</i>', checkers: '<i class="man w"></i><i class="man b"></i>', backgammon: '<i class="die">⚄</i><i class="die">⚁</i>' }[g]}</span>`
     : `<span class="fan">${{ durak: ['6s', 'Ah'], 21: ['Ad', 'Ks'], bust: ['7c', 'Jd', 'Ah'], seka: ['7c', 'As', 'Ks'], poker: ['Ah', 'Kh'], bridge: ['As', 'Qh', 'Jd'] }[g].map((c) => card(c)).join('')}</span>`);
-  const games = E.GAMES.filter((g) => isBoard(g) === board).map((g) => `
+  const games = (board ? E.BOARD : CARD_ORDER).map((g) => `
     <button type="button" class="game${g === S.game ? ' on' : ''}" data-game="${g}">
       ${art(g)}
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
@@ -557,7 +560,7 @@ function opponents(T) {
       cards = p.hand ? p.hand.map((c) => card(c, { cls: 'sm', fresh: 'o' + i + c + v.round })).join('') : back('sm').repeat(p.n);
     } else {
       tag = p.left ? `<em>${t('leftTag')}</em>` : p.out ? `<em class="good">${t('out')}</em>` : i === v.attacker ? '<em class="role">⚔</em>' : i === v.defender ? '<em class="role">🛡</em>' : '';
-      cards = p.out ? '' : back('sm').repeat(Math.min(p.n, 8)) + `<span class="count">${p.n}</span>`;
+      cards = p.out ? '' : back('sm').repeat(Math.min(p.n, n > 3 ? 5 : 8)) + `<span class="count">${p.n}</span>`;
     }
     const b = S.bubbles[i] && S.bubbles[i].until > Date.now() ? `<span class="bubble">${esc(S.bubbles[i].text)}</span>` : '';
     html += `<div class="opp${turn ? ' turn' : ''}${p.out ? ' gone' : ''}">${avatar(T, i)}<span class="who">${esc(T.players[i].name)}</span><span class="tags">${tag}</span><span class="mini">${cards}</span>${turn ? clock(T) : ''}${b}</div>`;
@@ -919,6 +922,11 @@ function overPanel(T) {
     <button type="button" class="secondary" data-do="home">${t('toLobby')}</button></div></div>`;
 }
 
+// the rules of the game being played, a tap away for someone new to it
+function helpPanel(T) {
+  return `<div class="over help" data-do="help"><div class="panel"><h2>${t('rules')}: ${gameName(T.game)}</h2><ol class="rules">${t(RULES_KEY[T.game]).map((r) => `<li>${r}</li>`).join('')}</ol><button type="button" class="primary" data-do="help">${t('close')}</button></div></div>`;
+}
+
 function table(T) {
   const v = T.view, mine = v.turn === T.you && v.phase === 'play';
   const b = S.bubbles[T.you] && S.bubbles[T.you].until > Date.now() ? `<span class="bubble me">${esc(S.bubbles[T.you].text)}</span>` : '';
@@ -926,7 +934,7 @@ function table(T) {
   return `<section class="table${mine ? ' mine' : ''}${isBoard(v.game) ? ' bdt' : ''}">
     ${warm}${opponents(T)}${centre(T)}
     <div class="me">${b}<p class="status">${statusLine(T)}</p>${mine ? clock(T) : ''}<div class="btns">${buttons(T)}</div>${hand(T)}</div>
-    ${T.phase === 'over' ? overPanel(T) : ''}
+    ${T.phase === 'over' ? overPanel(T) : S.help ? helpPanel(T) : ''}
   </section>`;
 }
 
@@ -954,6 +962,8 @@ function render() {
   $('bar-title').textContent = T ? gameName(T.game) : t(S.kind === 'board' ? 'titleBoard' : 'title');
   $('btn-back').hidden = !S.conn && !S.note;
   $('btn-chat').hidden = !(T && !T.local);
+  $('btn-rules').hidden = !(T && T.view); $('btn-rules').textContent = t('rules');
+  if (!(T && T.view)) S.help = false;
   $('chat-dot').hidden = !S.unread;
   $('chat-title').textContent = t('chat');
   $('chat-input').placeholder = t('say');
@@ -976,10 +986,11 @@ $('main').addEventListener('click', (e) => {
   if (!el || el.disabled) return;
   const d = el.dataset, T = S.T, v = T && T.view;
   if (d.game) { S.game = d.game; if (!E.seatsFor(S.game).includes(S.seats)) S.seats = E.seatsFor(S.game)[0]; return render(); }
-  if (d.kind) { if (d.kind !== S.kind) { S.kind = d.kind; S.game = d.kind === 'board' ? 'chess' : 'durak'; S.rules = false; S.seats = E.seatsFor(S.game)[0]; } return render(); }
+  if (d.kind) { if (d.kind !== S.kind) { S.kind = d.kind; S.game = d.kind === 'board' ? 'chess' : '21'; S.rules = false; S.seats = E.seatsFor(S.game)[0]; } return render(); }
   if (d.seats) { S.seats = +d.seats; return render(); }
   if (d.do === 'resign') { if (v && v.phase === 'play' && window.confirm(t('resignAsk'))) S.conn.act({ t: 'resign' }); return; }
   if (d.do === 'rules') { S.rules = !S.rules; return render(); }
+  if (d.do === 'help') { if (el.classList.contains('over') && e.target !== el) return; S.help = false; return render(); }
   if (d.do === 'practice') return practice();
   if (d.do === 'join') { const id = S.askJoin; S.askJoin = null; return joinTable(id); }
   if (d.do === 'warm') return warmUp();
@@ -1050,6 +1061,7 @@ $('btn-back').addEventListener('click', () => {
   if (T && !T.local && T.phase === 'play' && !window.confirm(t('leaveAsk'))) return;
   leaveTable();
 });
+$('btn-rules').addEventListener('click', () => { S.help = !S.help; render(); });
 $('btn-chat').addEventListener('click', () => { $('chat').hidden = !$('chat').hidden; S.unread = false; $('chat-dot').hidden = true; renderChat(); });
 $('chat-close').addEventListener('click', () => { $('chat').hidden = true; });
 $('chat-quick').innerHTML = REACTIONS.map((r) => `<button type="button">${r}</button>`).join('');
