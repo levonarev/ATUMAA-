@@ -25,5 +25,5 @@ export const WORN = ['back', 'felt', 'set', 'frame'];          // one of each is
 export const PACKS = { 'pack-table': ['🃏', '♠️', '🤡', '🫡', '🧠', '🥶'], 'pack-party': ['🥳', '🍾', '🔥', '👑', '🙈', '💐'] };
 export const PASS = { stars: 150, period: 2592000 };            // the supporter pass: thirty days, renewed by Telegram
 export const GIFT = { stars: 20 };                              // a look for everyone at one table, while that table lasts
-export const DAY_MS = 24 * 3600000;                             // what watching an advertisement opens everything for
+export const DAY_MS = 24 * 3600000;                             // how long the one style opened by an advertisement stays open
 export const giftable = (id) => !!ITEMS[id] && ['back', 'felt', 'set'].includes(ITEMS[id].slot);

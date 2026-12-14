@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Atumaa — play together, wherever you are</title>
-<meta name="description" content="Atumaa: card games with friends and family, wherever each of you is. Durak, 21, Bust, Seka, Poker and Bridge at a private table, in Telegram or any browser. And The Seventh Seat, a one-thumb space arcade.">
+<meta name="description" content="Atumaa: card and board games with friends and family, wherever each of you is. Backgammon, Chess, Checkers, Blackjack, Bust, Poker, Seka, Durak and Bridge at a private table, in Telegram or any browser. Free, no downloads, no real-money betting. And The Seventh Seat, a one-thumb space arcade.">
 <meta name="theme-color" content="#05070d">
 <meta property="og:title" content="Atumaa — play together, wherever you are">
-<meta property="og:description" content="A private card table for friends who are apart: Durak, 21, Bust, Seka, Poker, Bridge. Plus The Seventh Seat, a space arcade.">
+<meta property="og:description" content="A private table for friends who are apart: Backgammon, Chess, Checkers, Blackjack, Bust, Poker, Seka, Durak, Bridge. Plus The Seventh Seat, a space arcade.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://atumaa.com/">
 <meta property="og:image" content="https://atumaa.com/og.png">
@@ -23,12 +23,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>
-// An invitation to the card table (a Telegram link ending in startapp=t-… or startapp=cards) opens the card table.
+// A Telegram link that names a table (startapp=t-…), a kind (cards, board) or a game (backgammon, chess, …,
+// with an optional _campaign after it) opens the tables page.
 (function () { try {
   if (/[?&]home=/.test(location.search)) return;
   var s = new URLSearchParams(location.search).get('tgWebAppStartParam') || '', m = /tgWebAppData=([^&]*)/.exec(location.hash);
   if (!s && m) s = new URLSearchParams(decodeURIComponent(m[1])).get('start_param') || '';
-  if (/^(cards$|board$|t-[a-z0-9]+$)/.test(s)) location.replace('cards/' + location.search + location.hash);
+  if (/^(t-[a-z0-9]+|(cards|board|21|blackjack|bust|poker|seka|durak|bridge|chess|checkers|backgammon)(_[a-z0-9-]{1,24})?)$/i.test(s)) location.replace('cards/' + location.search + location.hash);
 } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="style.css">

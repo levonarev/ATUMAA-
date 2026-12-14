@@ -304,6 +304,12 @@ switch in the corner. Music by Project LA (the space game's tracks) with a ♪ s
   duplicate scoring, nobody vulnerable. An empty seat, or the seat of someone who leaves, is
   played by a bot. Rules in `cards/bridge.js`.
 
+**Links for campaigns.** `?startapp=` (Telegram) or `cards/?game=` (web) can name `cards`, `board` or a game
+(`blackjack`, `bust`, `poker`, `seka`, `durak`, `bridge`, `chess`, `checkers`, `backgammon`); the lobby opens
+with it selected, whatever was played last. A campaign tag may follow an underscore
+(`?startapp=backgammon_ig1`, on the web `cards/?game=backgammon&c=ig1`) and is counted as
+`campaign/<tag>/<game>`. The result screen's "Share the result" sends such a link tagged `share`.
+
 **Board games** (the third tile of the hub, `cards/?kind=board`, Telegram link `?startapp=board`) share the same
 tables, invitations, bots and server; each is for two players. Rules and bots in `cards/boards.js`.
 
@@ -332,7 +338,8 @@ to open the mini app.
 How a table with friends works: the initiator picks a game and the number of seats, the page
 opens a table on the server and Telegram's chat picker sends an invitation card with a
 "Join the table" button (`t.me/atumaa_ai_bot/play?startapp=t-<id>`). The front page forwards
-such links to `cards/`. The game starts when every seat is taken. The table has its own chat
+such links to `cards/`. The card's picture is one per game and language (`cards/invite/<game>-<en|ru>.jpg`,
+drawn by `node tools/make-invites.js`). The game starts when every seat is taken. The table has its own chat
 and quick reactions.
 
 - `cards/shop.js` — what can be bought and for how many Telegram Stars; read by the page and by the server.
@@ -375,11 +382,15 @@ Everything sold changes how a table looks and nothing in a game. Chips and point
   times longer and carry the host's own name.
 - **A gift for the table** — anyone at a table can pay to dress it for everyone while it is open.
 - **Advertisements** — off until `ADS_BLOCK` in `cards/cards.js` holds an Adsgram block number. Shown only when
-  a player asks; the network reports a watched advertisement to `/ad/KEY` and everything opens for a day.
+  a player asks: they tap ▶ on one style, watch, and the network reports it to `/ad/KEY`, which opens that one
+  style for a day (the pass stays the only way to everything).
 
 How a payment travels: the page asks `POST /shop/buy`, the server makes an invoice link with the bot,
 `Telegram.WebApp.openInvoice` shows it, and Telegram reports the payment to `POST /tg` (the bot's webhook),
 where the price is checked again and the purchase is written into the player's `Account` object.
+Every payment is known by Telegram's own number, so it can be reported twice without harm; if it cannot be
+written down, `/tg` answers with an error and Telegram sends it again. A gift that arrives after its table has
+closed is refunded by itself and the buyer gets a message. The shop page lists the player's own purchases.
 The bot also answers `/start`, `/terms` and `/paysupport` (set `SUPPORT_CONTACT` in `wrangler.toml`).
 
 The owner's routes (`/admin/webhook`, `/admin/refund`, `/admin/account`) exist only while a secret
