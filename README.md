@@ -335,6 +335,7 @@ opens a table on the server and Telegram's chat picker sends an invitation card 
 such links to `cards/`. The game starts when every seat is taken. The table has its own chat
 and quick reactions.
 
+- `cards/shop.js` — what can be bought and for how many Telegram Stars; read by the page and by the server.
 - `cards/engine.js` (with `betting.js` and `bridge.js`) — the rules of the card games (`boards.js` holds chess, checkers and backgammon), with no page or network in it. The page
   runs it for practice against bots; the server runs the same file for real tables.
 - `cards/cards.js`, `cards.css`, `index.html` — lobby, waiting room and table.
@@ -362,3 +363,24 @@ result on the title screen, plays from Seat I with a "Beat Anna: Seat V · 1,240
 name for the whole run, gets a banner at the moment they pass it, and sees both results side by side at
 the end with a "Send it back" button. Further seat wins; points break a tie. Runs that began at a later
 seat are shared the ordinary way, so every challenge is like for like.
+
+## Styles and the supporter pass (Telegram Stars)
+
+Everything sold changes how a table looks and nothing in a game. Chips and points cannot be bought.
+
+- **Styles** — card backs, table felts, board sets, avatar frames, reaction packs. Names and prices are in
+  `cards/shop.js`, colours in `LOOKS` in `cards/cards.js`. A table is dressed by a gift first, then by its host,
+  then by the viewer's own choice; frames and the supporter's star are each player's own.
+- **Supporter pass** — a thirty-day Stars subscription: every style, a star by the name, tables that wait four
+  times longer and carry the host's own name.
+- **A gift for the table** — anyone at a table can pay to dress it for everyone while it is open.
+- **Advertisements** — off until `ADS_BLOCK` in `cards/cards.js` holds an Adsgram block number. Shown only when
+  a player asks; the network reports a watched advertisement to `/ad/KEY` and everything opens for a day.
+
+How a payment travels: the page asks `POST /shop/buy`, the server makes an invoice link with the bot,
+`Telegram.WebApp.openInvoice` shows it, and Telegram reports the payment to `POST /tg` (the bot's webhook),
+where the price is checked again and the purchase is written into the player's `Account` object.
+The bot also answers `/start`, `/terms` and `/paysupport` (set `SUPPORT_CONTACT` in `wrangler.toml`).
+
+The owner's routes (`/admin/webhook`, `/admin/refund`, `/admin/account`) exist only while a secret
+`ADMIN_KEY` is set on the worker; send it in the `x-admin-key` header.

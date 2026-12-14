@@ -2,17 +2,21 @@
 // One Durable Object per table holds the deck and every hand, checks each move against the
 // rules in cards/engine.js, and sends each player only what they are allowed to see.
 //
-// Bindings: a Durable Object namespace TABLE (class Table), the secret BOT_TOKEN.
+// Bindings: Durable Object namespaces TABLE (class Table) and ACCOUNT (class Account), the secret BOT_TOKEN.
 // Optional variables: ALLOW_ORIGIN (default https://atumaa.com), BOT_NAME (atumaa_ai_bot),
 // APP_NAME (play), DEV ("1" accepts unsigned test players; never set it on the live server).
 //
 //   POST /table  { auth, game, seats }   -> { id }
+//   POST /shop, /shop/wear, /shop/buy    what a player owns and wears; an invoice in Telegram Stars
+//   POST /tg                             Telegram's messages to the bot: payments, /paysupport
+//   GET  /ad/KEY?userid=N                an advertising network confirming a watched advertisement
 //   GET  /ws?table=ID  (WebSocket)       first message { t:'hello', auth }
 //
 // The player sends: hello, start, act { a }, again, leave, chat { text }, invite { lang }.
 // The server sends: table (the whole picture for that player), chat, invite { prepared }, err { code }.
 
 import * as E from '../../cards/engine.js';
+import { ITEMS, WORN, PASS, GIFT, DAY_MS, giftable } from '../../cards/shop.js';
 
 E.tune({ nodes: 350 });        // the board-game bots think briefly here: the server's time is short
 const TURN_MS = 40000;          // time for one move
@@ -80,6 +84,60 @@ async function identify(auth, env, name) {
   } catch (e) { return null; }
 }
 
+// ---------- the shop: Telegram Stars ----------
+
+// one call to the bot's own interface at Telegram; a test server without a token pretends
+async function tgApi(env, method, body) {
+  if (!env.BOT_TOKEN) return env.DEV === '1' ? { ok: true, result: method === 'createInvoiceLink' ? 'dev:' + body.payload : true } : { ok: false };
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return await r.json();
+  } catch (e) { return { ok: false }; }
+}
+// keys made from the bot's token, so nothing more has to be kept secret
+const derived = async (env, what) => hex(await hmac(env.BOT_TOKEN || 'dev', what)).slice(0, 40);
+const account = (env, uid) => env.ACCOUNT.get(env.ACCOUNT.idFromName(uid));
+const acct = async (env, uid, path, body) => (await account(env, uid).fetch('https://account' + path, { method: 'POST', body: JSON.stringify(body || {}) })).json();
+
+// What an invoice is for is written into it: "b|item" a thing to own, "p" the supporter pass,
+// "g|table|item" a look for everyone at one table. The price is always looked up here.
+function priceOf(payload) {
+  const [kind, a, b] = String(payload || '').split('|');
+  if (kind === 'b' && ITEMS[a]) return ITEMS[a].stars;
+  if (kind === 'p') return PASS.stars;
+  if (kind === 'g' && /^[a-z0-9]{6,16}$/.test(a || '') && giftable(b)) return GIFT.stars;
+  return 0;
+}
+async function paid(env, tgId, pay) {
+  const [kind, a, b] = pay.invoice_payload.split('|'), uid = (typeof tgId === 'string' ? tgId : 't' + tgId), charge = pay.telegram_payment_charge_id || '';
+  if (kind === 'b') return acct(env, uid, '/grant', { item: a, charge, stars: pay.total_amount });
+  if (kind === 'p') return acct(env, uid, '/grant', { pass: pay.subscription_expiration_date ? pay.subscription_expiration_date * 1000 : Date.now() + (PASS.period + 86400) * 1000, charge, stars: pay.total_amount });
+  if (kind === 'g') {
+    await acct(env, uid, '/grant', { charge, stars: pay.total_amount, note: 'gift ' + b });
+    return env.TABLE.get(env.TABLE.idFromName(a)).fetch('https://table/gift', { method: 'POST', body: JSON.stringify({ item: b, uid }) });
+  }
+}
+const BOT_TEXT = {
+  en: { start: 'Atumaa: cards and board games with friends, wherever they are.', open: 'Open Atumaa', support: 'Payment support. Purchases here are looks for the table and the supporter pass; they change nothing in the games. If something you paid for did not arrive, or you want a refund, write to {c} with the date of the purchase. The supporter pass is cancelled in Telegram: Settings → My Stars.', terms: 'Purchases are made in Telegram Stars and are digital decorations: card backs, table felts, board sets, avatar frames, reactions and the supporter pass. Chips and points in the games cannot be bought or cashed out. Refunds: /paysupport.' },
+  ru: { start: 'Atumaa: карты и настольные игры с друзьями, где бы они ни были.', open: 'Открыть Atumaa', support: 'Поддержка по платежам. Здесь покупают оформление стола и пропуск поддержки; на сами игры это не влияет. Если покупка не появилась или нужен возврат, напишите {c} и укажите дату покупки. Пропуск поддержки отменяется в Telegram: Настройки → Мои звёзды.', terms: 'Покупки оплачиваются звёздами Telegram и являются цифровым оформлением: рубашки карт, сукно, наборы для досок, рамки аватара, реакции и пропуск поддержки. Фишки и очки в играх нельзя купить или обменять. Возвраты: /paysupport.' },
+};
+// what Telegram tells the bot: someone is about to pay, someone has paid, someone wrote a command
+async function telegram(update, env) {
+  const q = update.pre_checkout_query;
+  if (q) {
+    const ok = q.currency === 'XTR' && priceOf(q.invoice_payload) === q.total_amount && q.total_amount > 0;
+    return tgApi(env, 'answerPreCheckoutQuery', ok ? { pre_checkout_query_id: q.id, ok: true } : { pre_checkout_query_id: q.id, ok: false, error_message: 'This offer has changed. Please open the shop again.' });
+  }
+  const m = update.message;
+  if (!m || !m.from || !m.chat) return;
+  if (m.successful_payment) return paid(env, m.from.id, m.successful_payment);
+  const cmd = typeof m.text === 'string' ? m.text.split(/[\s@]/)[0] : '', T = BOT_TEXT[(m.from.language_code || '').startsWith('ru') ? 'ru' : 'en'];
+  const app = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}`;
+  if (cmd === '/paysupport') return tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: T.support.replace('{c}', env.SUPPORT_CONTACT || 'atumaa.com') });
+  if (cmd === '/terms') return tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: T.terms });
+  if (cmd === '/start') return tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: T.start, reply_markup: { inline_keyboard: [[{ text: T.open, url: app }]] } });
+}
+
 function cors(request, env) {
   const allow = env.ALLOW_ORIGIN || 'https://atumaa.com', origin = request.headers.get('origin') || '';
   return { ok: env.DEV === '1' || origin === allow, headers: { 'access-control-allow-origin': env.DEV === '1' ? origin || '*' : allow, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' } };
@@ -90,7 +148,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), c = cors(request, env);
     if (request.method === 'OPTIONS') return json({}, 200, c.headers);
-    if (!c.ok) return json({ error: 'origin' }, 403, c.headers);
 
     // opening tables and taking passes is rationed per address, so nobody can flood the server
     // (one small counter object per address; see Table.fetch)
@@ -98,6 +155,72 @@ export default {
       const ip = request.headers.get('cf-connecting-ip') || 'unknown';
       try { return (await env.TABLE.get(env.TABLE.idFromName('gate:' + ip)).fetch('https://table/gate')).status === 429; } catch (e) { return false; }
     };
+
+
+    // Telegram and the advertising network call from their own servers, not from the page:
+    // each is let in by a key only they were given
+    if (url.pathname === '/tg' && request.method === 'POST') {
+      if (!same(request.headers.get('x-telegram-bot-api-secret-token') || '', await derived(env, 'webhook'))) return json({ error: 'key' }, 403, {});
+      try { await telegram(await request.json(), env); } catch (e) { /* Telegram is answered either way, or it would send the same message again and again */ }
+      return json({ ok: true }, 200, {});
+    }
+    if (url.pathname.startsWith('/ad/') && request.method === 'GET') {
+      const id = url.searchParams.get('userid') || '';
+      if (!same(url.pathname.slice(4), await derived(env, 'ad-reward')) || !/^\d{1,16}$/.test(id)) return json({ error: 'key' }, 403, {});
+      await acct(env, 't' + id, '/grant', { day: Date.now() + DAY_MS });
+      return json({ ok: true }, 200, {});
+    }
+    // The owner's own door, shut unless a secret ADMIN_KEY is set: connect the bot to this server,
+    // see where the advertising network should report, give a payment back.
+    if (url.pathname.startsWith('/admin/')) {
+      if (!env.ADMIN_KEY || !same(request.headers.get('x-admin-key') || '', env.ADMIN_KEY)) return json({ error: 'not found' }, 404, {});
+      let body = {};
+      try { body = await request.json(); } catch (e) { /* none */ }
+      if (url.pathname === '/admin/webhook') {
+        const info = await tgApi(env, 'getWebhookInfo', {});
+        if (!body.set) return json({ info: info.result || null, adUrl: `${url.origin}/ad/${await derived(env, 'ad-reward')}?userid=[userId]` }, 200, {});
+        return json(await tgApi(env, 'setWebhook', { url: url.origin + '/tg', secret_token: await derived(env, 'webhook'), allowed_updates: ['message', 'pre_checkout_query'] }), 200, {});
+      }
+      if (url.pathname === '/admin/refund' && Number.isSafeInteger(body.tg) && typeof body.charge === 'string') {
+        const r = await tgApi(env, 'refundStarPayment', { user_id: body.tg, telegram_payment_charge_id: body.charge });
+        if (r.ok) await acct(env, 't' + body.tg, '/revoke', { charge: body.charge });
+        return json(r, 200, {});
+      }
+      if (url.pathname === '/admin/account' && typeof body.uid === 'string') return json(await (await account(env, body.uid).fetch('https://account/get', { method: 'POST', headers: { 'x-full': '1' }, body: '{}' })).json(), 200, {});
+      return json({ error: 'not found' }, 404, {});
+    }
+    if (!c.ok) return json({ error: 'origin' }, 403, c.headers);
+
+    if (url.pathname.startsWith('/shop') && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, c.headers); }
+      const user = await identify(body.auth, env, '');
+      if (!user) return json({ error: 'auth' }, 401, c.headers);
+      const canPay = !!user.tg || env.DEV === '1';
+      if (url.pathname === '/shop') return json({ ...(await acct(env, user.uid, '/get')), canPay }, 200, c.headers);
+      if (url.pathname === '/shop/wear') return json({ ...(await acct(env, user.uid, '/wear', { slot: body.slot, item: body.item })), canPay }, 200, c.headers);
+      if (url.pathname === '/shop/buy') {
+        if (!canPay) return json({ error: 'telegram' }, 403, c.headers);
+        if (await rationed()) return json({ error: 'slow down' }, 429, c.headers);
+        const ru = body.lang === 'ru', item = ITEMS[body.item];
+        const payload = body.pass ? 'p' : body.table ? `g|${body.table}|${body.item}` : `b|${body.item}`, stars = priceOf(payload);
+        if (!stars) return json({ error: 'item' }, 400, c.headers);
+        const slotName = item && { back: ru ? 'Рубашка карт' : 'Card back', felt: ru ? 'Сукно' : 'Table felt', set: ru ? 'Набор для досок' : 'Board set', frame: ru ? 'Рамка аватара' : 'Avatar frame', pack: ru ? 'Реакции' : 'Reactions' }[item.slot];
+        const title = body.pass ? (ru ? 'Пропуск поддержки Atumaa' : 'Atumaa supporter pass') : `${slotName}: ${ru ? item.ru : item.en}`;
+        const description = body.pass ? (ru ? 'Всё оформление, значок у имени, столы живут дольше и носят ваше название. На 30 дней, продлевается само.' : 'Every look, a badge by your name, tables that last longer and carry your name. Thirty days, renewed automatically.')
+          : body.table ? (ru ? 'Для всех за этим столом, пока стол открыт.' : 'For everyone at this table, while the table is open.') : (ru ? 'Оформление стола. На игру не влияет.' : 'A look for the table. It changes nothing in the game.');
+        const made = await tgApi(env, 'createInvoiceLink', { title, description, payload, provider_token: '', currency: 'XTR', prices: [{ label: title, amount: stars }], ...(body.pass ? { subscription_period: PASS.period } : {}) });
+        return made.ok ? json({ link: made.result }, 200, c.headers) : json({ error: 'failed' }, 502, c.headers);
+      }
+      return json({ error: 'not found' }, 404, c.headers);
+    }
+    // a test server only: pretend Telegram reported a payment
+    if (url.pathname === '/dev/pay' && env.DEV === '1' && request.method === 'POST') {
+      const b = await request.json(), who = await identify(b.auth, env, '');
+      if (!who || !priceOf(b.payload)) return json({ error: 'bad' }, 400, c.headers);
+      await paid(env, who.uid, { invoice_payload: b.payload, total_amount: priceOf(b.payload), telegram_payment_charge_id: 'dev' + Date.now() });
+      return json({ ok: true }, 200, c.headers);
+    }
 
     if (url.pathname === '/guest' && request.method === 'POST') {
       if (await rationed()) return json({ error: 'slow down' }, 429, c.headers);
@@ -118,7 +241,8 @@ export default {
       const seats = Number(body.seats);
       if (!E.GAMES.includes(body.game) || !E.seatsFor(body.game).includes(seats)) return json({ error: 'setup' }, 400, c.headers);
       const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
-      const made = await env.TABLE.get(env.TABLE.idFromName(id)).fetch('https://table/init', { method: 'POST', body: JSON.stringify({ id, game: body.game, seats, user }) });
+      const mine = await acct(env, user.uid, '/get');
+      const made = await env.TABLE.get(env.TABLE.idFromName(id)).fetch('https://table/init', { method: 'POST', body: JSON.stringify({ id, game: body.game, seats, user, long: mine.look.badge, title: mine.look.badge ? clean(body.title, 28) : '' }) });
       return made.ok ? json({ id }, 200, c.headers) : json({ error: 'failed' }, 500, c.headers);
     }
 
@@ -141,7 +265,7 @@ export class Table {
   async save() {
     const T = this.T;
     await this.ctx.storage.put('T', T);
-    const wake = T.phase === 'lobby' ? T.made + LOBBY_MS : T.phase === 'play' ? T.deadline : T.overAt + OVER_MS;
+    const wake = T.phase === 'lobby' ? T.made + LOBBY_MS * this.keep() : T.phase === 'play' ? T.deadline : T.overAt + OVER_MS * this.keep();
     await this.ctx.storage.setAlarm(wake);
   }
   async drop() {
@@ -151,6 +275,7 @@ export class Table {
     await this.ctx.storage.deleteAll();
   }
 
+  keep() { return this.T.long ? 4 : 1; } // a supporter's table waits four times as long
   tell(ws, m) { try { ws.send(JSON.stringify(m)); } catch (e) { /* gone */ } }
   who(ws) { const a = ws.deserializeAttachment(); return a ? a.uid : null; }
   online() { return new Set(this.ctx.getWebSockets().map((ws) => this.who(ws)).filter(Boolean)); }
@@ -159,13 +284,16 @@ export class Table {
   // everyone gets the same table, each with their own hand
   cast() {
     const T = this.T, on = this.online();
-    const players = T.players.map((p) => ({ name: p.name, photo: p.photo, on: !!p.bot || on.has(p.uid), gone: !!p.gone, bot: !!p.bot }));
+    const players = T.players.map((p) => ({ name: p.name, photo: p.photo, on: !!p.bot || on.has(p.uid), gone: !!p.gone, bot: !!p.bot, look: p.look || null }));
+    // how the table is dressed: a gift comes first, then the host's own choice
+    const hostLook = (T.players.find((p) => p.uid === T.host) || {}).look || {}, gifts = T.gifts || {};
+    const style = { felt: gifts.felt || hostLook.felt || '', set: gifts.set || hostLook.set || '', back: gifts.back || hostLook.back || '', title: T.title || '' };
     const again = T.again.map((uid) => this.seat(uid)).filter((i) => i >= 0);
     for (const ws of this.ctx.getWebSockets()) {
       const uid = this.who(ws);
       if (!uid) continue;
       const you = this.seat(uid);
-      this.tell(ws, { t: 'table', id: T.id, game: T.game, seats: T.seats, phase: T.phase, host: this.seat(T.host), you, players, again,
+      this.tell(ws, { t: 'table', id: T.id, game: T.game, seats: T.seats, phase: T.phase, host: this.seat(T.host), you, players, again, style,
         view: T.g ? E.view(T.g, you) : null, deadline: T.phase === 'play' ? T.deadline : 0, turnMs: (T.g && T.g.think) || TURN_MS, now: Date.now() });
     }
   }
@@ -206,8 +334,18 @@ export class Table {
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const b = await request.json();
-      this.T = { id: b.id, game: b.game, seats: b.seats, host: b.user.uid, phase: 'lobby', made: Date.now(), players: [], g: null, deadline: 0, overAt: 0, again: [] };
+      this.T = { id: b.id, game: b.game, seats: b.seats, host: b.user.uid, phase: 'lobby', made: Date.now(), players: [], g: null, deadline: 0, overAt: 0, again: [], long: !!b.long, title: b.title || '', gifts: {} };
       await this.save();
+      return new Response('ok');
+    }
+    if (url.pathname === '/gift') { // someone paid to dress this table for everyone
+      const T = await this.load(), b = await request.json();
+      if (!T || !giftable(b.item)) return new Response('gone', { status: 404 });
+      T.gifts = { ...(T.gifts || {}), [ITEMS[b.item].slot]: b.item };
+      await this.save();
+      const from = this.seat(b.uid);
+      for (const ws of this.ctx.getWebSockets()) if (this.who(ws)) this.tell(ws, { t: 'gift', from, item: b.item });
+      this.cast();
       return new Response('ok');
     }
     const pair = new WebSocketPair();
@@ -227,10 +365,11 @@ export class Table {
       const user = await identify(m.auth, this.env, m.name);
       if (!user) return refuse('auth');
       let i = this.seat(user.uid);
+      const look = (await acct(this.env, user.uid, '/get')).look;
       if (i < 0 || T.players[i].gone) {
         if (T.phase !== 'lobby' || T.players.length >= T.seats) return refuse('full');
-        T.players.push({ uid: user.uid, tg: user.tg || 0, name: user.name, photo: user.photo, miss: 0 });
-      } else Object.assign(T.players[i], { name: user.name, photo: user.photo });
+        T.players.push({ uid: user.uid, tg: user.tg || 0, name: user.name, photo: user.photo, miss: 0, look });
+      } else Object.assign(T.players[i], { name: user.name, photo: user.photo, look });
       // one seat, one connection: a second window takes over from the first
       for (const other of this.ctx.getWebSockets()) if (other !== ws && this.who(other) === user.uid) { try { other.close(1000, 'moved'); } catch (e) { /* closed */ } }
       ws.serializeAttachment({ uid: user.uid });
@@ -278,6 +417,10 @@ export class Table {
       me.said = now;
       for (const other of this.ctx.getWebSockets()) if (this.who(other)) this.tell(other, { t: 'chat', from: you, text });
       return;
+    } else if (m.t === 'look') { // the player has changed what they wear
+      if (Date.now() - (me.looked || 0) < 1500) return;
+      me.looked = Date.now();
+      me.look = (await acct(this.env, uid, '/get')).look;
     } else if (m.t === 'invite') {
       return this.tell(ws, { t: 'invite', prepared: await this.invitation(me, m.lang === 'ru' ? 'ru' : 'en') });
     } else return;
@@ -293,8 +436,8 @@ export class Table {
   async alarm() {
     const T = await this.load(), now = Date.now();
     if (!T) return;
-    if (T.phase === 'lobby') { if (now >= T.made + LOBBY_MS) return this.drop(); return this.save(); }
-    if (T.phase === 'over') { if (now >= T.overAt + OVER_MS) return this.drop(); return this.save(); }
+    if (T.phase === 'lobby') { if (now >= T.made + LOBBY_MS * this.keep()) return this.drop(); return this.save(); }
+    if (T.phase === 'over') { if (now >= T.overAt + OVER_MS * this.keep()) return this.drop(); return this.save(); }
     if (now < T.deadline - 50) return this.save();
     if (this.botTurn()) {
       const s = T.g.turn;
@@ -321,6 +464,7 @@ export class Table {
     if (!env.BOT_TOKEN || !player.tg) return null;
     const names = { en: { durak: 'Durak', 21: 'Blackjack (21)', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge', chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon' }, ru: { durak: 'Дурак', 21: 'Очко (21)', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж', chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды' } };
     const board = E.BOARD.includes(T.game);
+    if (T.title) player = { ...player, name: `${player.name} («${T.title}»)` };
     const caption = lang === 'ru'
       ? (board ? `♟ ${player.name} зовёт сыграть: «${names.ru[T.game]}», один на один. Место ждёт.` : `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`)
       : (board ? `♟ ${player.name} invites you to a game of ${names.en[T.game]}, one on one. Your seat is waiting.` : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`);
@@ -334,5 +478,43 @@ export class Table {
       const j = await r.json();
       return j.ok ? j.result.id : null;
     } catch (e) { return null; }
+  }
+}
+
+// What one player owns and wears. Kept apart from the tables, which come and go.
+export class Account {
+  constructor(ctx) { this.ctx = ctx; this.A = undefined; }
+  async load() {
+    if (this.A === undefined) this.A = (await this.ctx.storage.get('A')) || { owned: [], wear: {}, pass: 0, day: 0, paid: [] };
+    return this.A;
+  }
+  has(item) { const A = this.A, now = Date.now(); return A.owned.includes(item) || A.pass > now || A.day > now; }
+  // what the others at a table are shown
+  look() {
+    const A = this.A, look = { badge: A.pass > Date.now() };
+    for (const slot of WORN) if (A.wear[slot] && this.has(A.wear[slot])) look[slot] = A.wear[slot];
+    return look;
+  }
+  async fetch(request) {
+    const url = new URL(request.url), A = await this.load();
+    let b = {};
+    try { b = await request.json(); } catch (e) { /* nothing sent */ }
+    if (url.pathname === '/wear' && WORN.includes(b.slot)) {
+      if (!b.item) delete A.wear[b.slot];
+      else if (ITEMS[b.item] && ITEMS[b.item].slot === b.slot && this.has(b.item)) A.wear[b.slot] = b.item;
+      await this.ctx.storage.put('A', A);
+    } else if (url.pathname === '/grant') {
+      const seen = b.charge && A.paid.some((x) => x.charge === b.charge); // Telegram may report one payment twice
+      if (b.item && ITEMS[b.item] && !A.owned.includes(b.item)) A.owned.push(b.item);
+      if (b.pass) A.pass = Math.max(A.pass, Number(b.pass) || 0);
+      if (b.day) A.day = Math.max(A.day, Number(b.day) || 0);
+      if (b.charge && !seen) A.paid = [...A.paid, { charge: b.charge, item: b.item || (b.pass ? 'pass' : b.note || ''), stars: b.stars || 0, at: Date.now() }].slice(-60);
+      await this.ctx.storage.put('A', A);
+    } else if (url.pathname === '/revoke') {
+      const x = A.paid.find((y) => y.charge === b.charge);
+      if (x) { if (x.item === 'pass') A.pass = 0; else A.owned = A.owned.filter((i) => i !== x.item); A.paid = A.paid.filter((y) => y !== x); await this.ctx.storage.put('A', A); }
+    }
+    const admin = url.pathname === '/get' && request.headers.get('x-full') === '1';
+    return new Response(JSON.stringify({ owned: A.owned, wear: A.wear, pass: A.pass, day: A.day, look: this.look(), ...(admin ? { paid: A.paid } : {}) }), { headers: { 'content-type': 'application/json' } });
   }
 }

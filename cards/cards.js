@@ -3,6 +3,7 @@
 // run by the server in backend/cards, which this page talks to over a WebSocket.
 import * as E from './engine.js';
 import * as P from './p2p.js';
+import { ITEMS, SLOTS, WORN, PACKS, PASS, GIFT, giftable } from './shop.js';
 
 // The table server's address (backend/cards). Were it empty, every table with friends would be
 // a trial table: the initiator's page runs the game and the players reach it through a public
@@ -61,6 +62,11 @@ const TEXT = {
     rulesChess: ['The usual rules of chess. White and black are drawn by lot; white moves first.', 'Tap a piece, then the square it goes to. The squares it may go to are marked.', 'Castling, taking en passant and promotion are all here. A pawn that reaches the last row becomes the piece you choose.', 'Checkmate wins. Stalemate, the same position three times, fifty moves without a capture or a pawn move, or too few pieces to mate: a draw.', 'With friends you have 90 seconds for a move. You may resign at any time.'],
     rulesCheckers: ['Russian checkers on 64 squares, twelve men each. White moves first.', 'A man moves one square forward along the diagonal. It captures by jumping, forward or backward.', 'Capturing is compulsory, and a capture must be carried on while there is something to take. Tap square by square.', 'A man that reaches the far row becomes a king, even in the middle of a capture. A king moves any distance along a diagonal.', 'You win when the other side has no pieces or no moves. The same position three times, or fifteen king moves each with nothing taken, is a draw.'],
     rulesBackgammon: ['Fifteen checkers each. Yours travel round the board to your home, the lower right quarter, and then off the board.', 'The dice are rolled for you. Each die is a separate move; a double is played four times.', 'A point with two or more of the other side’s checkers is closed. A single checker can be hit and goes to the bar.', 'A checker on the bar must come back in before anything else moves.', 'Both dice must be played if that is possible. If only one can be, it must be the larger.', 'When all your checkers are home, bear them off. First to bear off all fifteen wins. No doubling cube, nothing is staked.'],
+    shop: 'Styles and supporter pass', shopTitle: 'Styles', shopLead: 'Dress your table. Everyone you play with sees it.', slot_back: 'Card backs', slot_felt: 'Table felts', slot_set: 'Board sets', slot_frame: 'Avatar frames', slot_pack: 'Reaction packs',
+    classic: 'Classic', wear: 'Wear', wearing: 'Wearing', yours: 'Yours', passTitle: 'Supporter pass', passPerks: 'Every style, a ★ by your name, tables that wait four times longer and carry your own name.', passBuy: '⭐ {s} a month', passOn: 'You are a supporter until {d}. Thank you!', dayOn: 'Everything is open until {d}.',
+    adBtn: 'Watch an advertisement: everything for a day', adThanks: 'Thank you! Everything is open for a day.', adNone: 'No advertisement right now. Try later.',
+    shopTg: 'Buying opens inside Telegram, with Telegram Stars.', shopNote: 'Styles change how a table looks and nothing in the games. Chips and points cannot be bought. Refunds: /paysupport in the bot.', shopOff: 'The shop could not be reached. Check the connection.',
+    thanks: 'Thank you! It is yours.', payFail: 'The payment could not be started. Try again.', tableName: 'A name for your tables', giftBtn: '🎁 Dress the table for everyone', giftTitle: 'A gift for the table', giftLead: 'Everyone at this table sees it while the table is open. ⭐ {s}', giftDone: '{n} dressed the table: {i}', giftYou: 'You dressed the table: {i}',
     rulesDurak: ['36 cards, six each. The last card of the stock shows the trump suit.', 'The attacker plays a card. The defender beats it with a higher card of the same suit, or with any trump.', 'Others may add cards of a rank already on the table, up to six.', 'Beaten cards leave the game and the defender attacks next. A defender who cannot beat takes everything and misses a turn.', 'Everyone draws back up to six. When the stock is gone, the last player holding cards is the durak.'],
     rules21: ['Everyone gets two cards. Pictures count 10, an ace 11 or 1.', 'On your turn take another card or say enough. Over 21 and you are out of the round.', 'Closest to 21 takes the round. 21 in two cards beats any other 21. A tie is shared.', 'First to five rounds wins the match. Points only: nothing is staked.'],
     rulesBust: ['36 cards, six each, one trump suit. Every card shows its points in the corner: 6–10 as written, jack 2, queen 3, king 4, ace 11.', 'The attacker lays one, two or three cards. Their total is the attack (21 at most).', 'The defender answers with no more cards than the attack has, and needs a higher total without going over 21. The moment the total is higher, the attack is beaten.', 'Example: the attack is K + 9 = 13. A 10 and a 6 make 16: beaten.', 'Still short? Draw a blind card from the stock, as many times as you dare. Over 21 and you pick everything up. Or simply take the cards.', 'Trumps: an attack with a trump in it can only be beaten by cards that include a trump. And with a trump among your cards, an equal total is enough.', 'Beaten cards leave the game and the defender attacks next. If the defender takes, the next player attacks. Hands are refilled to six from the stock. Get rid of your cards: the last player holding any loses.'],
@@ -105,6 +111,11 @@ const TEXT = {
     rulesChess: ['Обычные шахматные правила. Цвет определяет жребий; белые ходят первыми.', 'Нажмите фигуру, затем поле, куда она идёт. Доступные поля отмечены.', 'Есть рокировка, взятие на проходе и превращение. Пешка, дошедшая до последнего ряда, становится фигурой на ваш выбор.', 'Мат приносит победу. Пат, троекратное повторение позиции, пятьдесят ходов без взятий и ходов пешкой или нехватка фигур для мата: ничья.', 'За столом с друзьями на ход даётся 90 секунд. Сдаться можно в любой момент.'],
     rulesCheckers: ['Русские шашки на 64 клетках, по двенадцать шашек. Белые ходят первыми.', 'Шашка ходит на одну клетку вперёд по диагонали. Бьёт прыжком, вперёд и назад.', 'Бить обязательно, и бой продолжается, пока есть что брать. Нажимайте клетку за клеткой.', 'Шашка, дошедшая до последнего ряда, становится дамкой, даже посреди боя. Дамка ходит по диагонали на любое расстояние.', 'Побеждает тот, у чьего соперника не осталось шашек или ходов. Троекратное повторение позиции или по пятнадцать ходов дамками без взятий: ничья.'],
     rulesBackgammon: ['Короткие нарды, по пятнадцать шашек. Ваши идут по кругу в ваш дом, правую нижнюю четверть, а затем снимаются с доски.', 'Кости бросаются сами. Каждая кость это отдельный ход; дубль играется четыре раза.', 'Пункт, где стоят две или больше чужих шашек, закрыт. Одинокую шашку можно побить, и она уходит на бар.', 'Шашку с бара нужно ввести в игру прежде любых других ходов.', 'Если можно сыграть обе кости, нужно сыграть обе. Если только одну, то большую.', 'Когда все шашки дома, снимайте их. Побеждает тот, кто первым снимет все пятнадцать. Без куба удвоения и без ставок.'],
+    shop: 'Оформление и пропуск поддержки', shopTitle: 'Оформление', shopLead: 'Оденьте свой стол. Это видят все, с кем вы играете.', slot_back: 'Рубашки карт', slot_felt: 'Сукно', slot_set: 'Наборы для досок', slot_frame: 'Рамки аватара', slot_pack: 'Наборы реакций',
+    classic: 'Классика', wear: 'Выбрать', wearing: 'Выбрано', yours: 'Ваше', passTitle: 'Пропуск поддержки', passPerks: 'Всё оформление, ★ у имени, столы ждут вчетверо дольше и носят ваше название.', passBuy: '⭐ {s} в месяц', passOn: 'Вы поддерживаете проект до {d}. Спасибо!', dayOn: 'Всё открыто до {d}.',
+    adBtn: 'Посмотреть рекламу: всё на сутки', adThanks: 'Спасибо! Всё открыто на сутки.', adNone: 'Сейчас рекламы нет. Попробуйте позже.',
+    shopTg: 'Покупки открываются внутри Telegram, за звёзды Telegram.', shopNote: 'Оформление меняет вид стола и ничего не меняет в играх. Фишки и очки купить нельзя. Возвраты: /paysupport в боте.', shopOff: 'Не удалось связаться с магазином. Проверьте связь.',
+    thanks: 'Спасибо! Теперь это ваше.', payFail: 'Не удалось начать оплату. Попробуйте ещё раз.', tableName: 'Название ваших столов', giftBtn: '🎁 Одеть стол для всех', giftTitle: 'Подарок столу', giftLead: 'Это видят все за столом, пока он открыт. ⭐ {s}', giftDone: '{n} дарит столу: {i}', giftYou: 'Вы подарили столу: {i}',
     rulesDurak: ['36 карт, по шесть каждому. Последняя карта колоды показывает козырь.', 'Ходящий кладёт карту. Отбивающийся бьёт её старшей картой той же масти или любым козырем.', 'Остальные могут подкидывать карты тех достоинств, что уже лежат на столе, всего до шести.', 'Отбитые карты уходят в отбой, и отбившийся ходит следующим. Кто не отбился, забирает всё и пропускает ход.', 'Все добирают до шести. Когда колода кончится, последний с картами на руках остаётся в дураках.'],
     rules21: ['Каждому по две карты. Картинки считаются за 10, туз за 11 или 1.', 'В свой ход возьмите ещё карту или скажите «хватит». Больше 21, и раунд для вас окончен.', 'Раунд берёт тот, кто ближе к 21. 21 на двух картах старше любого другого 21. Ничья делится.', 'Партия идёт до пяти раундов. Только очки: ставок нет.'],
     rulesBust: ['36 карт, по шесть каждому, один козырь. Очки написаны в углу каждой карты: от 6 до 10 по номиналу, валет 2, дама 3, король 4, туз 11.', 'Ходящий кладёт одну, две или три карты. Их сумма и есть атака (не больше 21).', 'Отбивающийся отвечает не большим числом карт, чем в атаке, и должен набрать больше, но не выше 21. Как только сумма больше, атака отбита.', 'Пример: атака К + 9 = 13. Десятка и шестёрка дают 16: отбито.', 'Не хватает? Тяните карту из колоды вслепую, сколько хватит смелости. Перебор (больше 21), и вы забираете всё. Или просто заберите карты.', 'Козыри: атаку, в которой есть козырь, можно отбить только с козырем. А если среди ваших карт есть козырь, хватит и равной суммы.', 'Отбитые карты уходят из игры, и отбившийся ходит следующим. Если он забрал, ходит следующий игрок. Руки добираются из колоды до шести. Избавьтесь от карт: проигрывает последний, у кого они остались.'],
@@ -113,6 +124,14 @@ const TEXT = {
 const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge', chess: 'chess', checkers: 'checkers', backgammon: 'backgammon' };
 const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust', seka: 'rulesSeka', poker: 'rulesPoker', bridge: 'rulesBridge', chess: 'rulesChess', checkers: 'rulesCheckers', backgammon: 'rulesBackgammon' };
 const isBoard = (g) => E.BOARD.includes(g);
+const ADS_BLOCK = ''; // the block number from the advertising network (Adsgram); while empty, no advertisement is ever offered
+// the colours of everything in the shop (cards/shop.js holds the names and prices)
+const LOOKS = {
+  'back-navy': ['#1d3a7a', '#2a4c9c', '#fbf7ea'], 'back-emerald': ['#0f5c46', '#17775b', '#fbf7ea'], 'back-rose': ['#b0476a', '#c65c80', '#fff1f4'], 'back-gold': ['#111111', '#242016', '#d9b95a'],
+  'felt-midnight': ['#2b4480', '#1c2f5a', '#0c1730', '#070f22'], 'felt-burgundy': ['#8a2a3c', '#641c2a', '#3a0e17', '#27080f'], 'felt-ocean': ['#1f7f8c', '#156270', '#093a44', '#06272e'], 'felt-charcoal': ['#4a4f57', '#33373d', '#1b1d21', '#101113'],
+  'set-marble': ['#f1f1ec', '#8d98a3', '#4b525a', '#6f7a86', '#2f3a48'], 'set-forest': ['#eeeed2', '#769656', '#3c4a2c', '#a8552f', '#2f5a3c'], 'set-night': ['#cbd5ea', '#3f5c8e', '#1c2a47', '#7d4ea3', '#27407a'],
+  'frame-gold': ['#e8c66a', '#7d6220'], 'frame-neon': ['#5ef2ff', '#0c6a78'], 'frame-ruby': ['#e0314b', '#6d1020'],
+};
 const CARD_ORDER = ['21', 'bust', 'poker', 'seka', 'durak', 'bridge']; // the order of the lobby
 E.tune({ nodes: 5000 }); // a phone has more time to think than the table server
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
@@ -216,6 +235,7 @@ const S = {
   note: '',         // a line shown instead of a table: connecting, full, closed
   sel: [],          // cards picked for a Bust attack
   bubbles: {},      // seat -> { text, until }
+  view: '', acct: null, gifting: false, tname: '', // the shop is open; what I own and wear; the gift list is open; my tables' name
   kind: 'cards', pick: -1, promo: null, // the lobby's tab; the piece picked on a board; a pawn waiting for its new rank
   raising: false, bidLevel: 0, // the raise sizes are open; the level picked in the bidding box
   chat: [], unread: false, wantInvite: false, lastEv: 0, wasTurn: false, shown: new Set(),
@@ -225,6 +245,8 @@ const S = {
   const guess = (navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
   S.lang = saved === 'ru' || saved === 'en' ? saved : guess;
   S.name = (store.get('cards.name') || '').slice(0, 24);
+  S.tname = (store.get('cards.tname') || '').slice(0, 28);
+  try { S.acct = JSON.parse(store.get('cards.acct') || 'null'); } catch (e) { S.acct = null; }
   if (GAME_KEY[store.get('cards.game')]) S.game = store.get('cards.game');
   if (QS.get('kind') === 'board' && !isBoard(S.game)) S.game = 'chess';
   if (QS.get('kind') === 'cards' && isBoard(S.game)) S.game = '21';
@@ -240,6 +262,118 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const $ = (id) => document.getElementById(id);
 const gameName = (g) => t(GAME_KEY[g]);
 
+/* ---------- the shop: styles for Telegram Stars ---------- */
+
+const owns = (id) => { const a = S.acct, now = Date.now(); return !!a && (a.owned.includes(id) || a.pass > now || a.day > now); };
+const itemName = (id) => (ITEMS[id] ? ITEMS[id][S.lang] : t('classic'));
+// what I wear, as far as I still own it
+function myLook() {
+  const a = S.acct, look = { badge: !!a && a.pass > Date.now() };
+  if (a) for (const slot of WORN) if (a.wear[slot] && owns(a.wear[slot])) look[slot] = a.wear[slot];
+  return look;
+}
+// The table is dressed by a gift first, then by its host, then by my own choice.
+function paintLook() {
+  const mine = myLook(), st = (S.T && S.T.style) || {}, css = document.body.style;
+  const felt = LOOKS[st.felt || mine.felt], set = LOOKS[st.set || mine.set], back = LOOKS[st.back || mine.back];
+  const put = (names, vals) => names.forEach((n, i) => (vals ? css.setProperty(n, vals[i]) : css.removeProperty(n)));
+  put(['--felt-hi', '--felt', '--felt-deep', '--rail'], felt);
+  put(['--sq-lt', '--sq-dk', '--bd-frame', '--pt-a', '--pt-b'], set);
+  put(['--bk1', '--bk2', '--bk3'], back);
+}
+async function shopCall(path, body) {
+  if (!SERVER) return null;
+  const auth = await getAuth();
+  if (!auth) return null;
+  try {
+    const r = await fetch(SERVER + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth, lang: S.lang, ...body }) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+function setAcct(a) {
+  if (!a || !a.owned) return false;
+  const changed = JSON.stringify(a) !== JSON.stringify(S.acct);
+  S.acct = a; store.set('cards.acct', JSON.stringify(a));
+  quickReactions();
+  return changed;
+}
+const loadAcct = () => shopCall('/shop').then((a) => { if (setAcct(a)) render(); });
+// the others at my table should see a change at once
+const showLook = () => { if (S.conn && S.conn.send && S.T && !S.T.local && !S.T.trial) S.conn.send({ t: 'look' }); if (S.real) S.real.conn.send({ t: 'look' }); };
+// after paying, Telegram tells the server; the page asks until it has heard
+async function awaitPurchase() {
+  for (let i = 0; i < 8; i++) {
+    if (setAcct(await shopCall('/shop'))) break;
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+  showLook(); render();
+}
+async function buy(what) {
+  const r = await shopCall('/shop/buy', what);
+  if (!r || !r.link) return toast(t('payFail'));
+  const kind = what.pass ? 'pass' : what.table ? 'gift' : 'item';
+  track('shop/checkout/' + kind);
+  const done = (status) => { if (status !== 'paid') return; track('shop/paid/' + kind); if (!what.table) toast(t('thanks')); awaitPurchase(); };
+  if (LOCALHOST && r.link.startsWith('dev:')) { await shopCall('/dev/pay', { payload: r.link.slice(4) }); return done('paid'); }
+  if (tg && tg.openInvoice) tg.openInvoice(r.link, done); else toast(t('shopTg'));
+}
+async function wear(slot, item) {
+  if (setAcct(await shopCall('/shop/wear', { slot, item }))) { showLook(); render(); }
+}
+// An advertisement is shown only to someone who asked for one. The network tells the server
+// when it was watched to the end, and the server opens everything for a day.
+async function watchAd() {
+  if (!ADS_BLOCK || !tg) return;
+  try {
+    if (!window.Adsgram) await new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'https://sad.adsgram.ai/js/sad.min.js'; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+    await window.Adsgram.init({ blockId: ADS_BLOCK }).show();
+    track('ad/watched'); toast(t('adThanks')); awaitPurchase();
+  } catch (e) { toast(t('adNone')); }
+}
+function swatch(id, slot) {
+  const c = LOOKS[id];
+  if (slot === 'back') return `<i class="card back sw" style="${c ? `--bk1:${c[0]};--bk2:${c[1]};--bk3:${c[2]}` : '--bk1:#8e1f2b;--bk2:#a62a37;--bk3:#fbf7ea'}"></i>`;
+  if (slot === 'felt') return `<i class="sw felt" style="background:radial-gradient(120% 90% at 50% 30%, ${c ? c[0] : '#1f7a4f'}, ${c ? c[2] : '#0b3d2a'})"></i>`;
+  if (slot === 'set') { const lt = c ? c[0] : '#ead9b0', dk = c ? c[1] : '#8a5a35'; return `<i class="sw set" style="background:conic-gradient(${dk} 25%, ${lt} 0 50%, ${dk} 0 75%, ${lt} 0)"></i>`; }
+  if (slot === 'frame') return `<span class="ava sw" style="--c:#7fc8f8;${c ? `box-shadow:0 0 0 3px ${c[0]},0 0 0 5px ${c[1]}` : ''}">A</span>`;
+  return `<i class="sw pack">${PACKS[id].slice(0, 3).join('')}</i>`;
+}
+function shop() {
+  const a = S.acct, now = Date.now(), canPay = !!(a && a.canPay);
+  const tile = (id, slot) => {
+    const worn = a && (a.wear[slot] || '') === id, mine = !id || owns(id);
+    const btn = slot === 'pack' ? (mine ? `<em class="good">${t('yours')}</em>` : `<button type="button" class="secondary" data-buy="${id}"${canPay ? '' : ' disabled'}>⭐ ${ITEMS[id].stars}</button>`)
+      : mine ? `<button type="button" class="${worn ? 'primary' : 'secondary'}" data-wear="${slot}:${id}"${worn || !a ? ' disabled' : ''}>${t(worn ? 'wearing' : 'wear')}</button>`
+        : `<button type="button" class="secondary" data-buy="${id}"${canPay ? '' : ' disabled'}>⭐ ${ITEMS[id].stars}</button>`;
+    return `<div class="tile${worn ? ' on' : ''}">${swatch(id, slot)}<b>${itemName(id)}</b>${btn}</div>`;
+  };
+  const shelves = SLOTS.map((slot) => `<h3>${t('slot_' + slot)}</h3><div class="shelf">${slot === 'pack' ? '' : tile('', slot)}${Object.keys(ITEMS).filter((id) => ITEMS[id].slot === slot).map((id) => tile(id, slot)).join('')}</div>`).join('');
+  const date = (ms) => new Date(ms).toLocaleDateString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long' });
+  const pass = a && a.pass > now
+    ? `<p class="passon">★ ${t('passOn', { d: date(a.pass) })}</p><input id="tname" type="text" maxlength="28" placeholder="${t('tableName')}" value="${esc(S.tname)}">`
+    : `<p class="note">${t('passPerks')}</p><button type="button" class="primary" data-buy="pass"${canPay ? '' : ' disabled'}>${t('passBuy', { s: PASS.stars })}</button>`;
+  const day = a && a.day > now && !(a.pass > now) ? `<p class="passon">${t('dayOn', { d: new Date(a.day).toLocaleTimeString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) })}</p>` : '';
+  return `<section class="lobby shop">
+    <h1>${t('shopTitle')}</h1><p class="lead">${t('shopLead')}</p>
+    ${!a ? `<p class="note">${t('shopOff')}</p>` : canPay ? '' : `<p class="note">${t('shopTg')}</p><a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>`}
+    <div class="passbox"><h2>★ ${t('passTitle')}</h2>${pass}</div>
+    ${day}${ADS_BLOCK && tg && a && !(a.pass > now) && !(a.day > now) ? `<button type="button" class="secondary" data-do="ad">${t('adBtn')}</button>` : ''}
+    ${shelves}
+    <p class="note">${t('shopNote')}</p>
+  </section>`;
+}
+// a look bought for everyone at this table
+function giftPanel(T) {
+  const slots = isBoard(T.game) ? ['set', 'felt'] : ['felt', 'back'];
+  const tiles = Object.keys(ITEMS).filter((id) => giftable(id) && slots.includes(ITEMS[id].slot)).map((id) => `<button type="button" class="tile" data-gift="${id}">${swatch(id, ITEMS[id].slot)}<b>${itemName(id)}</b></button>`).join('');
+  return `<div class="over gift" data-do="ungift"><div class="panel"><h2>${t('giftTitle')}</h2><p class="note">${t('giftLead', { s: GIFT.stars })}</p><div class="shelf">${tiles}</div><button type="button" class="secondary" data-do="ungift">${t('close')}</button></div></div>`;
+}
+const canGift = (T) => !!(T && !T.local && !T.trial && S.acct && S.acct.canPay);
+function quickReactions() {
+  const extra = Object.keys(PACKS).filter(owns).flatMap((id) => PACKS[id]);
+  $('chat-quick').innerHTML = [...REACTIONS, ...extra].map((r) => `<button type="button">${r}</button>`).join('');
+}
+
 /* ---------- a table played here, against bots ---------- */
 
 class LocalTable {
@@ -251,7 +385,7 @@ class LocalTable {
   deal() { this.st = E.create(this.game, this.seats); this.push(); }
   snap() {
     return { local: true, game: this.game, seats: this.seats, phase: this.st.phase === 'over' ? 'over' : 'play', host: 0, you: 0,
-      players: this.names.map((n, i) => ({ name: n, bot: i > 0, on: true })), view: E.view(this.st, 0), deadline: 0, again: [] };
+      players: this.names.map((n, i) => ({ name: n, bot: i > 0, on: true, look: i ? null : myLook() })), view: E.view(this.st, 0), deadline: 0, again: [] };
   }
   push() {
     this.onSnap(this.snap());
@@ -359,6 +493,7 @@ function onTable(m) {
     if (['full', 'gone', 'auth'].includes(m.code)) { store.set('cards.table', ''); if (m.code === 'auth') store.set('cards.pass', ''); S.T = null; S.conn = null; S.note = t(m.code); S.dead = true; render(); }
   } else if (m.t === 'chat') addChat(m.from, m.text);
   else if (m.t === 'invite') shareInvite(m.prepared);
+  else if (m.t === 'gift') { S.gifting = false; toast(m.from === (S.T && S.T.you) ? t('giftYou', { i: itemName(m.item) }) : t('giftDone', { n: nameOf(S.T, m.from) || '…', i: itemName(m.item) })); }
 }
 
 // a server table this browser sits at, so a reload comes back to it
@@ -391,7 +526,7 @@ async function openTable() {
   const auth = SERVER && !RELAY ? await getAuth() : '';
   if (!auth) return trial();
   try {
-    const r = await fetch(SERVER + '/table', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth, name: me().name, game: S.game, seats: S.seats }) });
+    const r = await fetch(SERVER + '/table', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth, name: me().name, game: S.game, seats: S.seats, title: S.tname }) });
     const j = await r.json();
     if (!r.ok || !j.id) throw new Error(j.error || 'failed');
     S.wantInvite = true;
@@ -478,7 +613,8 @@ function sortHand(hand, trump) {
 function avatar(T, seat) {
   const p = T.players[seat], name = p.name || t('you');
   const inner = p.photo ? `<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer">` : p.bot ? '🤖' : esc([...name][0] || '?').toUpperCase();
-  return `<span class="ava${p.on === false ? ' off' : ''}" style="--c:${COLORS[seat % 4]}">${inner}</span>`;
+  const look = p.look || {}, fr = LOOKS[look.frame];
+  return `<span class="ava${p.on === false ? ' off' : ''}${look.badge ? ' sup' : ''}" style="--c:${COLORS[seat % 4]}${fr ? `;box-shadow:0 0 0 3px ${fr[0]},0 0 0 5px ${fr[1]}` : ''}">${inner}</span>`;
 }
 
 // the bar that runs down while someone thinks
@@ -506,6 +642,7 @@ function lobby() {
     <div class="seg tabs"><button type="button" class="${board ? '' : 'on'}" data-kind="cards">${t('tabCards')}</button><button type="button" class="${board ? 'on' : ''}" data-kind="board">${t('tabBoard')}</button></div>
     <div class="games">${games}</div>
     <button type="button" class="link" data-do="rules">${S.rules ? t('hide') : t('rules') + ': ' + gameName(S.game)}</button>
+    ${SERVER ? `<button type="button" class="link stylelink" data-do="shop">🎨 ${t('shop')}</button>` : ''}
     ${S.rules ? `<ol class="rules">${t(RULES_KEY[S.game]).map((r) => `<li>${r}</li>`).join('')}</ol>` : ''}
     ${E.seatsFor(S.game).length > 1 ? `<div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>` : ''}
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
@@ -536,7 +673,7 @@ function room(T) {
   }).join('');
   const host = T.you === T.host;
   return `<section class="lobby">
-    <h1>${gameName(T.game)}</h1><p class="lead">${t('waiting')} · ${T.players.length}/${T.seats} ${t('seated')}</p>
+    <h1>${T.style && T.style.title ? esc(T.style.title) : gameName(T.game)}</h1><p class="lead">${T.style && T.style.title ? gameName(T.game) + ' · ' : ''}${t('waiting')} · ${T.players.length}/${T.seats} ${t('seated')}</p>
     <ul class="room">${seats}</ul>
     <button type="button" class="primary" data-do="invite">${t('sendInvite')}</button>
     <button type="button" class="secondary" data-do="copy">${t('copy')}</button>
@@ -544,7 +681,9 @@ function room(T) {
     <button type="button" class="secondary" data-do="warm">${t('warm')}</button>
     ${host && T.players.length >= 2 && E.seatsFor(T.game).includes(T.players.length) ? `<button type="button" class="secondary" data-do="start">${t('start')}</button>` : ''}
     <p class="note">${t('startNote')}${T.trial ? ' ' + t('trialNote') : ''}</p>
+    ${canGift(T) ? `<button type="button" class="link" data-do="gift">${t('giftBtn')}</button>` : ''}
     <button type="button" class="link" data-do="leave">${t('leave')}</button>
+    ${S.gifting ? giftPanel(T) : ''}
   </section>`;
 }
 
@@ -934,7 +1073,7 @@ function table(T) {
   return `<section class="table${mine ? ' mine' : ''}${isBoard(v.game) ? ' bdt' : ''}">
     ${warm}${opponents(T)}${centre(T)}
     <div class="me">${b}<p class="status">${statusLine(T)}</p>${mine ? clock(T) : ''}<div class="btns">${buttons(T)}</div>${hand(T)}</div>
-    ${T.phase === 'over' ? overPanel(T) : S.help ? helpPanel(T) : ''}
+    ${T.phase === 'over' ? overPanel(T) : S.help ? helpPanel(T) : S.gifting ? giftPanel(T) : ''}
   </section>`;
 }
 
@@ -959,15 +1098,18 @@ function render() {
   S.next = new Set();
   document.documentElement.lang = S.lang;
   $('btn-lang').textContent = S.lang === 'en' ? 'RU' : 'EN';
-  $('bar-title').textContent = T ? gameName(T.game) : t(S.kind === 'board' ? 'titleBoard' : 'title');
-  $('btn-back').hidden = !S.conn && !S.note;
+  $('bar-title').textContent = T ? gameName(T.game) : S.view === 'shop' ? t('shopTitle') : t(S.kind === 'board' ? 'titleBoard' : 'title');
+  $('btn-back').hidden = !S.conn && !S.note && S.view !== 'shop';
+  $('chat-gift').hidden = !canGift(T); $('chat-gift').textContent = t('giftBtn');
+  if (!T) S.gifting = false;
+  paintLook();
   $('btn-chat').hidden = !(T && !T.local);
   $('btn-rules').hidden = !(T && T.view); $('btn-rules').textContent = t('rules');
   if (!(T && T.view)) S.help = false;
   $('chat-dot').hidden = !S.unread;
   $('chat-title').textContent = t('chat');
   $('chat-input').placeholder = t('say');
-  $('main').innerHTML = S.askJoin ? joinAsk() : S.note ? notice() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
+  $('main').innerHTML = S.askJoin ? joinAsk() : S.note ? notice() : !T && S.view === 'shop' ? shop() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
   S.shown = S.next;
   if (T && T.view) {
     announce(T);
@@ -982,7 +1124,7 @@ function render() {
 /* ---------- taps ---------- */
 
 $('main').addEventListener('click', (e) => {
-  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card],[data-bid],[data-level],[data-raise],[data-kind],[data-sq],[data-pt],[data-promo]');
+  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card],[data-bid],[data-level],[data-raise],[data-kind],[data-sq],[data-pt],[data-promo],[data-buy],[data-wear],[data-gift]');
   if (!el || el.disabled) return;
   const d = el.dataset, T = S.T, v = T && T.view;
   if (d.game) { S.game = d.game; if (!E.seatsFor(S.game).includes(S.seats)) S.seats = E.seatsFor(S.game)[0]; return render(); }
@@ -990,6 +1132,13 @@ $('main').addEventListener('click', (e) => {
   if (d.seats) { S.seats = +d.seats; return render(); }
   if (d.do === 'resign') { if (v && v.phase === 'play' && window.confirm(t('resignAsk'))) S.conn.act({ t: 'resign' }); return; }
   if (d.do === 'rules') { S.rules = !S.rules; return render(); }
+  if (d.do === 'shop') { S.view = 'shop'; track('shop/open'); loadAcct(); $('main').scrollTop = 0; return render(); }
+  if (d.do === 'ad') return watchAd();
+  if (d.buy) return buy(d.buy === 'pass' ? { pass: true } : { item: d.buy });
+  if (d.wear) { const [slot, item] = d.wear.split(':'); return wear(slot, item); }
+  if (d.do === 'gift') { S.gifting = true; return render(); }
+  if (d.do === 'ungift') { if (el.classList.contains('over') && e.target !== el) return; S.gifting = false; return render(); }
+  if (d.gift) return buy({ item: d.gift, table: T.id });
   if (d.do === 'help') { if (el.classList.contains('over') && e.target !== el) return; S.help = false; return render(); }
   if (d.do === 'practice') return practice();
   if (d.do === 'join') { const id = S.askJoin; S.askJoin = null; return joinTable(id); }
@@ -1024,9 +1173,10 @@ $('main').addEventListener('click', (e) => {
     if (a) { buzz('light'); S.conn.act(a); }
   }
 });
-$('main').addEventListener('input', (e) => { if (e.target.id === 'name') { S.name = e.target.value.trim().slice(0, 24); store.set('cards.name', S.name); } });
+$('main').addEventListener('input', (e) => { if (e.target.id === 'tname') { S.tname = e.target.value.trim().slice(0, 28); store.set('cards.tname', S.tname); } if (e.target.id === 'name') { S.name = e.target.value.trim().slice(0, 24); store.set('cards.name', S.name); } });
 /* ---------- music: Project LA, the tracks of the space game ---------- */
-const TRACKS = ['prelude', 'blue', 'snow', 'curtains', 'afterwords', 'marionettes', 'tothefuture', 'scarletrose', 'projectla'];
+const TRACKS = ['prelude', 'blue', 'snow', 'curtains', 'afterwords', 'marionettes', 'tothefuture', 'scarletrose', 'projectla',
+  'eldorado', 'thestory', 'searchingfor', 'autumnmelody', 'whatfor', 'marionetteminus', 'inmydreams', 'doesgodlisten'];
 const music = { on: store.get('cards.music') !== '0', el: null, i: 0, bad: 0 };
 function musicNext() { music.i = (music.i + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length; music.el.src = '../music/' + TRACKS[music.i] + '.mp3'; musicPlay(); }
 function musicPlay() {
@@ -1057,6 +1207,7 @@ if ('serviceWorker' in navigator && !window.ATUMAA_PORTAL) { try { navigator.ser
 $('btn-lang').addEventListener('click', () => { S.lang = S.lang === 'en' ? 'ru' : 'en'; store.set('cards.lang', S.lang); renderChat(); render(); });
 $('btn-back').addEventListener('click', () => {
   const T = S.T;
+  if (S.view === 'shop' && !T && !S.note) { S.view = ''; return render(); }
   if (S.real) return endWarm(); // out of the warm-up, back to the waiting room
   if (T && !T.local && T.phase === 'play' && !window.confirm(t('leaveAsk'))) return;
   leaveTable();
@@ -1064,13 +1215,15 @@ $('btn-back').addEventListener('click', () => {
 $('btn-rules').addEventListener('click', () => { S.help = !S.help; render(); });
 $('btn-chat').addEventListener('click', () => { $('chat').hidden = !$('chat').hidden; S.unread = false; $('chat-dot').hidden = true; renderChat(); });
 $('chat-close').addEventListener('click', () => { $('chat').hidden = true; });
-$('chat-quick').innerHTML = REACTIONS.map((r) => `<button type="button">${r}</button>`).join('');
+quickReactions();
+$('chat-gift').addEventListener('click', () => { $('chat').hidden = true; S.gifting = true; render(); });
 $('chat-quick').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') { sendChat(e.target.textContent); $('chat').hidden = true; } });
 $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('chat-input').value); $('chat-input').value = ''; });
 
 /* ---------- start ---------- */
 
 loadTelegram().then(() => {
+  if (SERVER && (tg || store.get('cards.pass') || (LOCALHOST && QS.get('as')))) loadAcct(); // what I own and wear
   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && !store.get('cards.lang')) S.lang = (tg.initDataUnsafe.user.language_code || '').startsWith('ru') ? 'ru' : S.lang;
   if (startParam === 'board' && !isBoard(S.game)) { S.game = 'chess'; S.kind = 'board'; S.seats = 2; }
   const m = /^t-([a-z0-9]{6,16})$/.exec(startParam) || /^([a-z0-9]{6,16})$/.exec(QS.get('t') || '');
