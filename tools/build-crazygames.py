@@ -47,7 +47,10 @@ for f in ['style.css', 'game.js', 'favicon.svg']:
 # no story pictures: the cards are drawn by the game
 # nine tracks at the site's bitrate would pass the 20 MB mark, so the portal copy is encoded lighter
 os.makedirs(os.path.join(OUT, 'music'))
-for f in sorted(os.listdir(os.path.join(ROOT, 'music'))):
+# only the tracks the space game plays: the card table has more of its own
+used = sorted(set(re.findall(r"'music/([a-z0-9]+\.mp3)'", open(os.path.join(ROOT, 'game.js'), encoding='utf-8').read())))
+assert len(used) == 9, used
+for f in used:
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', os.path.join(ROOT, 'music', f), '-map_metadata', '-1',
                     '-c:a', 'libmp3lame', '-b:a', '80k', '-ar', '44100', os.path.join(OUT, 'music', f)], check=True)
 

@@ -6,11 +6,20 @@ compatibility_date = "2025-06-01"
 name = "TABLE"
 class_name = "Table"
 
+[[durable_objects.bindings]]
+name = "ACCOUNT"
+class_name = "Account"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Table"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Account"]
 
 [vars]
 ALLOW_ORIGIN = "https://atumaa.com"
 BOT_NAME = "atumaa_ai_bot"
 APP_NAME = "play"
+SUPPORT_CONTACT = ""   # where the bot sends people who ask for payment support, e.g. "@name" or an email address
