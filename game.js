@@ -1089,7 +1089,7 @@
   }
 
   /* ---------- Progress kept between runs ---------- */
-  const TRACK_NAMES = { prelude: 'Prelude', marionettes: 'Dance of Marionettes', curtains: 'The Curtains', afterwords: 'After Words', blue: 'The Blue', snow: 'Snow', tothefuture: 'To the Future', projectla: 'Project LA', scarletrose: 'The Scarlet Rose' };
+  const TRACK_NAMES = { prelude: 'Prelude', marionettes: 'The Dance of Marionettes', curtains: 'The Curtains', afterwords: 'After Words', blue: 'The Blue', snow: 'The Snow', tothefuture: 'To the Future', projectla: 'Project LA', scarletrose: 'The Scarlet Rose' };
   let far = 1, preview = '', storyReturn = '';
   const heard = new Set(), runNew = { tracks: [] };
   try {
