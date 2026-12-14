@@ -1,7 +1,7 @@
 {
   "name": "Atumaa — play together",
   "short_name": "Atumaa",
-  "description": "Card games with friends, wherever each of you is, and a one-thumb space arcade.",
+  "description": "Card and board games with friends, wherever each of you is, and a one-thumb space arcade.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

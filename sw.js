@@ -1,6 +1,6 @@
 // Keeps a copy of the pages so the card games (against bots) and the space game open without a connection.
 // The network is always asked first; the copy is only a fallback.
-const CACHE = 'atumaa-v3';
+const CACHE = 'atumaa-v4';
 const CORE = ['./', 'index.html', 'style.css', 'game.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png',
   'cards/', 'cards/index.html', 'cards/cards.css', 'cards/cards.js', 'cards/engine.js', 'cards/betting.js', 'cards/bridge.js', 'cards/boards.js', 'cards/shop.js', 'cards/p2p.js',
   'music/prelude.mp3'];

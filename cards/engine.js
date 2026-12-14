@@ -112,6 +112,8 @@ const boutCards = (st) => (st.game === 'durak' ? st.table.flatMap((x) => (x.d ? 
 function endBout(st, how) {
   const cards = boutCards(st), att = st.attacker, def = st.defender;
   if (how === 'taken') st.players[def].hand.push(...cards); else st.discard += cards.length;
+  // bouts in a row that took no card out of the game once the stock is gone: the bots use it to break a circle
+  st.stall = how === 'taken' && !st.stock.length ? (st.stall || 0) + 1 : 0;
   // draw back up: the attacker first, the defender last
   const order = [];
   for (let k = 0; k < st.n; k++) { const i = (att + k) % st.n; if (i !== def) order.push(i); }
@@ -415,18 +417,23 @@ function subsets(cards, max, room, visit) {
 }
 
 function bustBot(st, seat, rnd) {
-  const hand = st.players[seat].hand, trump = st.trump, dear = st.stock.length ? 4 : 1;
+  const hand = st.players[seat].hand, trump = st.trump, end = !st.stock.length, dear = end ? 1 : 4;
   const trumps = (cs) => cs.filter((c) => suit(c) === trump).length;
-  const long = st.seq > 300; // two bots can chase each other round for ever: after a while they play looser
+  // With the stock gone, cards leave the game only when an attack is beaten. Three or four players who each
+  // attack with something unbeatable just hand the same cards round the table, so: after a few bouts with
+  // nothing discarded the bots start leading attacks that can be answered, and more so the longer it lasts.
+  const stall = st.stall || 0, circle = end && st.n > 2 && stall >= st.n;
   if (st.stage === 'attack') {
     let best = null, top = -1e9;
     subsets(hand, BUST_MAX, 21, (cs) => {
-      const s = cs.length * 3 + sum(cs) * (st.stock.length ? 0.25 : 0.5) - trumps(cs) * dear + rnd() * (long ? 40 : 0.5);
+      const out = cs.length === hand.length ? 50 : 0;   // going out beats everything
+      const s = circle
+        ? out + cs.length * 2 - sum(cs) * 0.6 - trumps(cs) * 3 + rnd() * Math.min(12, stall)
+        : out + cs.length * 3 + sum(cs) * (end ? 0.5 : 0.25) - trumps(cs) * dear + rnd() * 0.5;
       if (s > top) { top = s; best = cs.slice(); }
     });
     return { t: 'attack', cs: best };
   }
-  if (long && !st.stock.length && rnd() < 0.2) return { t: 'take' };
   const ds = sum(defCards(st)), as = sum(st.attack);
   let best = null, top = -1e9;
   const can = handRoom(st);

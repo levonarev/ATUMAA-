@@ -108,18 +108,30 @@ function priceOf(payload) {
   if (kind === 'g' && /^[a-z0-9]{6,16}$/.test(a || '') && giftable(b)) return GIFT.stars;
   return 0;
 }
-async function paid(env, tgId, pay) {
+// A payment Telegram has confirmed. Everything here can safely run twice: the account knows each
+// payment by its number, and the table knows each gift by it. Anything that fails throws, the
+// webhook then answers with an error, and Telegram sends the same payment again later.
+async function paid(env, tgId, pay, lang) {
+  if (!priceOf(pay.invoice_payload)) return; // nothing this shop sells
   const [kind, a, b] = pay.invoice_payload.split('|'), uid = (typeof tgId === 'string' ? tgId : 't' + tgId), charge = pay.telegram_payment_charge_id || '';
   if (kind === 'b') return acct(env, uid, '/grant', { item: a, charge, stars: pay.total_amount });
   if (kind === 'p') return acct(env, uid, '/grant', { pass: pay.subscription_expiration_date ? pay.subscription_expiration_date * 1000 : Date.now() + (PASS.period + 86400) * 1000, charge, stars: pay.total_amount });
   if (kind === 'g') {
-    await acct(env, uid, '/grant', { charge, stars: pay.total_amount, note: 'gift ' + b });
-    return env.TABLE.get(env.TABLE.idFromName(a)).fetch('https://table/gift', { method: 'POST', body: JSON.stringify({ item: b, uid }) });
+    const had = await acct(env, uid, '/grant', { charge, stars: pay.total_amount, note: 'gift ' + b });
+    if ((had.paid || []).some((x) => x.charge === charge && x.back)) return; // already given back
+    const r = await env.TABLE.get(env.TABLE.idFromName(a)).fetch('https://table/gift', { method: 'POST', body: JSON.stringify({ item: b, uid, charge }) });
+    if (r.ok) return;
+    if (r.status !== 404) throw new Error('gift not delivered');
+    // the table closed while the payment was being made: the Stars go back by themselves
+    const back = typeof tgId === 'number' || env.DEV === '1' ? await tgApi(env, 'refundStarPayment', { user_id: tgId, telegram_payment_charge_id: charge }) : { ok: false };
+    if (!back.ok && !/ALREADY_REFUNDED/i.test(back.description || '')) throw new Error('gift not refunded');
+    await acct(env, uid, '/revoke', { charge });
+    if (typeof tgId === 'number') await tgApi(env, 'sendMessage', { chat_id: tgId, text: BOT_TEXT[lang === 'ru' ? 'ru' : 'en'].giftBack.replace('{s}', pay.total_amount) });
   }
 }
 const BOT_TEXT = {
-  en: { start: 'Atumaa: cards and board games with friends, wherever they are.', open: 'Open Atumaa', support: 'Payment support. Purchases here are looks for the table and the supporter pass; they change nothing in the games. If something you paid for did not arrive, or you want a refund, write to {c} with the date of the purchase. The supporter pass is cancelled in Telegram: Settings → My Stars.', terms: 'Purchases are made in Telegram Stars and are digital decorations: card backs, table felts, board sets, avatar frames, reactions and the supporter pass. Chips and points in the games cannot be bought or cashed out. Refunds: /paysupport.' },
-  ru: { start: 'Atumaa: карты и настольные игры с друзьями, где бы они ни были.', open: 'Открыть Atumaa', support: 'Поддержка по платежам. Здесь покупают оформление стола и пропуск поддержки; на сами игры это не влияет. Если покупка не появилась или нужен возврат, напишите {c} и укажите дату покупки. Пропуск поддержки отменяется в Telegram: Настройки → Мои звёзды.', terms: 'Покупки оплачиваются звёздами Telegram и являются цифровым оформлением: рубашки карт, сукно, наборы для досок, рамки аватара, реакции и пропуск поддержки. Фишки и очки в играх нельзя купить или обменять. Возвраты: /paysupport.' },
+  en: { start: 'Atumaa: cards and board games with friends, wherever they are.', open: 'Open Atumaa', support: 'Payment support. Purchases here are looks for the table and the supporter pass; they change nothing in the games. If something you paid for did not arrive, or you want a refund, write to {c} with the date of the purchase. The supporter pass is cancelled in Telegram: Settings → My Stars.', giftBack: 'The table closed before your gift arrived, so your {s} Stars have been returned.', terms: 'Purchases are made in Telegram Stars and are digital decorations: card backs, table felts, board sets, avatar frames, reactions and the supporter pass. Chips and points in the games cannot be bought or cashed out. Refunds: /paysupport.' },
+  ru: { start: 'Atumaa: карты и настольные игры с друзьями, где бы они ни были.', open: 'Открыть Atumaa', support: 'Поддержка по платежам. Здесь покупают оформление стола и пропуск поддержки; на сами игры это не влияет. Если покупка не появилась или нужен возврат, напишите {c} и укажите дату покупки. Пропуск поддержки отменяется в Telegram: Настройки → Мои звёзды.', giftBack: 'Стол закрылся раньше, чем дошёл ваш подарок, поэтому {s} звёзд возвращены.', terms: 'Покупки оплачиваются звёздами Telegram и являются цифровым оформлением: рубашки карт, сукно, наборы для досок, рамки аватара, реакции и пропуск поддержки. Фишки и очки в играх нельзя купить или обменять. Возвраты: /paysupport.' },
 };
 // what Telegram tells the bot: someone is about to pay, someone has paid, someone wrote a command
 async function telegram(update, env) {
@@ -130,7 +142,7 @@ async function telegram(update, env) {
   }
   const m = update.message;
   if (!m || !m.from || !m.chat) return;
-  if (m.successful_payment) return paid(env, m.from.id, m.successful_payment);
+  if (m.successful_payment) return paid(env, m.from.id, m.successful_payment, (m.from.language_code || '').startsWith('ru') ? 'ru' : 'en');
   const cmd = typeof m.text === 'string' ? m.text.split(/[\s@]/)[0] : '', T = BOT_TEXT[(m.from.language_code || '').startsWith('ru') ? 'ru' : 'en'];
   const app = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}`;
   if (cmd === '/paysupport') return tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: T.support.replace('{c}', env.SUPPORT_CONTACT || 'atumaa.com') });
@@ -161,13 +173,19 @@ export default {
     // each is let in by a key only they were given
     if (url.pathname === '/tg' && request.method === 'POST') {
       if (!same(request.headers.get('x-telegram-bot-api-secret-token') || '', await derived(env, 'webhook'))) return json({ error: 'key' }, 403, {});
-      try { await telegram(await request.json(), env); } catch (e) { /* Telegram is answered either way, or it would send the same message again and again */ }
+      let update = null;
+      try { update = await request.json(); } catch (e) { return json({ ok: true }, 200, {}); }
+      try { await telegram(update, env); } catch (e) {
+        // A payment that could not be written down must not be lost: an error here makes Telegram
+        // send it again (it keeps trying for a while). Anything else is answered and forgotten.
+        if (update && update.message && update.message.successful_payment) { console.error('payment not fulfilled', update.message.successful_payment.telegram_payment_charge_id, String(e)); return json({ ok: false }, 500, {}); }
+      }
       return json({ ok: true }, 200, {});
     }
     if (url.pathname.startsWith('/ad/') && request.method === 'GET') {
       const id = url.searchParams.get('userid') || '';
       if (!same(url.pathname.slice(4), await derived(env, 'ad-reward')) || !/^\d{1,16}$/.test(id)) return json({ error: 'key' }, 403, {});
-      await acct(env, 't' + id, '/grant', { day: Date.now() + DAY_MS });
+      await acct(env, 't' + id, '/grant', { lend: Date.now() + DAY_MS });
       return json({ ok: true }, 200, {});
     }
     // The owner's own door, shut unless a secret ADMIN_KEY is set: connect the bot to this server,
@@ -198,6 +216,7 @@ export default {
       if (!user) return json({ error: 'auth' }, 401, c.headers);
       const canPay = !!user.tg || env.DEV === '1';
       if (url.pathname === '/shop') return json({ ...(await acct(env, user.uid, '/get')), canPay }, 200, c.headers);
+      if (url.pathname === '/shop/want') return json({ ...(await acct(env, user.uid, '/want', { item: body.item })), canPay }, 200, c.headers);
       if (url.pathname === '/shop/wear') return json({ ...(await acct(env, user.uid, '/wear', { slot: body.slot, item: body.item })), canPay }, 200, c.headers);
       if (url.pathname === '/shop/buy') {
         if (!canPay) return json({ error: 'telegram' }, 403, c.headers);
@@ -341,7 +360,9 @@ export class Table {
     if (url.pathname === '/gift') { // someone paid to dress this table for everyone
       const T = await this.load(), b = await request.json();
       if (!T || !giftable(b.item)) return new Response('gone', { status: 404 });
+      if (b.charge && (T.giftSeen || []).includes(b.charge)) return new Response('ok'); // the same payment, reported twice
       T.gifts = { ...(T.gifts || {}), [ITEMS[b.item].slot]: b.item };
+      if (b.charge) T.giftSeen = [...(T.giftSeen || []), b.charge].slice(-20);
       await this.save();
       const from = this.seat(b.uid);
       for (const ws of this.ctx.getWebSockets()) if (this.who(ws)) this.tell(ws, { t: 'gift', from, item: b.item });
@@ -463,13 +484,13 @@ export class Table {
     const T = this.T, env = this.env;
     if (!env.BOT_TOKEN || !player.tg) return null;
     const names = { en: { durak: 'Durak', 21: 'Blackjack (21)', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge', chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon' }, ru: { durak: 'Дурак', 21: 'Очко (21)', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж', chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды' } };
-    const board = E.BOARD.includes(T.game);
+    const board = E.BOARD.includes(T.game), mark = { chess: '♟', checkers: '⚪', backgammon: '🎲' }[T.game];
     if (T.title) player = { ...player, name: `${player.name} («${T.title}»)` };
     const caption = lang === 'ru'
-      ? (board ? `♟ ${player.name} зовёт сыграть: «${names.ru[T.game]}», один на один. Место ждёт.` : `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`)
-      : (board ? `♟ ${player.name} invites you to a game of ${names.en[T.game]}, one on one. Your seat is waiting.` : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`);
+      ? (board ? `${mark} ${player.name} зовёт сыграть: «${names.ru[T.game]}», один на один. Место ждёт.` : `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`)
+        : (board ? `${mark} ${player.name} invites you to a game of ${names.en[T.game]}, one on one. Your seat is waiting.` : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`);
     const link = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=t-${T.id}`;
-    const picture = (env.ALLOW_ORIGIN || 'https://atumaa.com') + '/cards/invite.jpg';
+    const picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/${T.game}-${lang}.jpg`; // one picture per game and language
     const result = { type: 'photo', id: T.id + Date.now().toString(36), photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
       reply_markup: { inline_keyboard: [[{ text: lang === 'ru' ? 'Сесть за стол' : 'Join the table', url: link }]] } };
     try {
@@ -485,10 +506,11 @@ export class Table {
 export class Account {
   constructor(ctx) { this.ctx = ctx; this.A = undefined; }
   async load() {
-    if (this.A === undefined) this.A = (await this.ctx.storage.get('A')) || { owned: [], wear: {}, pass: 0, day: 0, paid: [] };
+    if (this.A === undefined) this.A = (await this.ctx.storage.get('A')) || { owned: [], wear: {}, pass: 0, paid: [] };
     return this.A;
   }
-  has(item) { const A = this.A, now = Date.now(); return A.owned.includes(item) || A.pass > now || A.day > now; }
+  // mine, or the pass is running, or it is the one style an advertisement opened for a day
+  has(item) { const A = this.A, now = Date.now(); return A.owned.includes(item) || A.pass > now || (!!A.lend && A.lend.item === item && A.lend.until > now); }
   // what the others at a table are shown
   look() {
     const A = this.A, look = { badge: A.pass > Date.now() };
@@ -503,18 +525,23 @@ export class Account {
       if (!b.item) delete A.wear[b.slot];
       else if (ITEMS[b.item] && ITEMS[b.item].slot === b.slot && this.has(b.item)) A.wear[b.slot] = b.item;
       await this.ctx.storage.put('A', A);
+    } else if (url.pathname === '/want') { // which style to open if an advertisement is watched next
+      if (ITEMS[b.item] && WORN.includes(ITEMS[b.item].slot)) { A.want = b.item; await this.ctx.storage.put('A', A); }
     } else if (url.pathname === '/grant') {
-      const seen = b.charge && A.paid.some((x) => x.charge === b.charge); // Telegram may report one payment twice
-      if (b.item && ITEMS[b.item] && !A.owned.includes(b.item)) A.owned.push(b.item);
-      if (b.pass) A.pass = Math.max(A.pass, Number(b.pass) || 0);
-      if (b.day) A.day = Math.max(A.day, Number(b.day) || 0);
+      const rec = b.charge && A.paid.find((x) => x.charge === b.charge), seen = !!rec; // Telegram may report one payment twice
+      const back = !!(rec && rec.back);                                               // and a payment that was given back grants nothing
+      if (!back && b.item && ITEMS[b.item] && !A.owned.includes(b.item)) A.owned.push(b.item);
+      if (!back && b.pass) A.pass = Math.max(A.pass, Number(b.pass) || 0);
+      if (b.lend && A.want) { A.lend = { item: A.want, until: Number(b.lend) || 0 }; A.wear[ITEMS[A.want].slot] = A.want; }
       if (b.charge && !seen) A.paid = [...A.paid, { charge: b.charge, item: b.item || (b.pass ? 'pass' : b.note || ''), stars: b.stars || 0, at: Date.now() }].slice(-60);
       await this.ctx.storage.put('A', A);
     } else if (url.pathname === '/revoke') {
       const x = A.paid.find((y) => y.charge === b.charge);
-      if (x) { if (x.item === 'pass') A.pass = 0; else A.owned = A.owned.filter((i) => i !== x.item); A.paid = A.paid.filter((y) => y !== x); await this.ctx.storage.put('A', A); }
+      if (x && !x.back) { if (x.item === 'pass') A.pass = 0; else A.owned = A.owned.filter((i) => i !== x.item); x.back = Date.now(); await this.ctx.storage.put('A', A); }
     }
-    const admin = url.pathname === '/get' && request.headers.get('x-full') === '1';
-    return new Response(JSON.stringify({ owned: A.owned, wear: A.wear, pass: A.pass, day: A.day, look: this.look(), ...(admin ? { paid: A.paid } : {}) }), { headers: { 'content-type': 'application/json' } });
+    // the owner of the account sees what was bought and what was given back; the payment numbers stay inside
+    const full = url.pathname === '/grant' || (url.pathname === '/get' && request.headers.get('x-full') === '1');
+    const history = A.paid.slice(-12).reverse().map((x) => ({ item: x.item, stars: x.stars, at: x.at, back: x.back || 0 }));
+    return new Response(JSON.stringify({ owned: A.owned, wear: A.wear, pass: A.pass, lend: A.lend && A.lend.until > Date.now() ? A.lend : null, look: this.look(), history, ...(full ? { paid: A.paid } : {}) }), { headers: { 'content-type': 'application/json' } });
   }
 }
