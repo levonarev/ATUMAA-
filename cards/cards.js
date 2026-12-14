@@ -1252,8 +1252,8 @@ $('main').addEventListener('input', (e) => { if (e.target.id === 'tname') { S.tn
 /* ---------- music: Project LA, the tracks of the space game ---------- */
 const TRACKS = ['prelude', 'blue', 'snow', 'curtains', 'afterwords', 'marionettes', 'tothefuture', 'scarletrose', 'projectla',
   'eldorado', 'thestory', 'searchingfor', 'autumnmelody', 'whatfor', 'marionetteminus', 'inmydreams', 'doesgodlisten'];
-const TRACK_NAME = { prelude: 'Prelude', blue: 'Blue', snow: 'Snow', curtains: 'Curtains', afterwords: 'Afterwords', marionettes: 'Marionettes', tothefuture: 'To the Future', scarletrose: 'Scarlet Rose', projectla: 'Project LA',
-  eldorado: 'Eldorado', thestory: 'The Story', searchingfor: 'Searching For', autumnmelody: 'Autumn Melody', whatfor: 'What For', marionetteminus: 'Marionette Minus', inmydreams: 'In My Dreams', doesgodlisten: 'Does God Listen' };
+const TRACK_NAME = { prelude: 'Prelude', blue: 'The Blue', snow: 'The Snow', curtains: 'The Curtains', afterwords: 'After Words', marionettes: 'The Dance of Marionettes', tothefuture: 'To the Future', scarletrose: 'The Scarlet Rose', projectla: 'Project LA',
+  eldorado: 'Eldorado', thestory: 'The Story', searchingfor: 'Searching For', autumnmelody: 'Autumn Melody', whatfor: 'What For', marionetteminus: 'Marionette', inmydreams: 'In My Dreams', doesgodlisten: 'Does God Listen' };
 const music = { on: store.get('cards.music') !== '0', el: null, i: 0, bad: 0, live: false };
 const trackName = () => TRACK_NAME[TRACKS[music.i]] || '';
 function musicNext() { music.live = false; music.i = (music.i + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length; music.el.src = '../music/' + TRACKS[music.i] + '.mp3'; musicPlay(); }

@@ -165,9 +165,9 @@ first seats than later. A Gap appears once in Seat I so it is met early.
 
 ## Soundtrack
 
-Music by Project LA, in `music/`: *Prelude*, *Dance of Marionettes*, *The Curtains* and
+Music by Project LA, in `music/`: *Prelude*, *The Dance of Marionettes*, *The Curtains* and
 *After Words*. A run starts with the track that suits its seat (Prelude for Seats I–III,
-Dance of Marionettes for IV–VI, The Curtains for VII, After Words for VIII–X). Tracks are
+The Dance of Marionettes for IV–VI, The Curtains for VII, After Words for VIII–X). Tracks are
 never looped: when one ends, the next unheard one begins, preferring the one that suits the
 current seat, and the list only starts again after all nine have played. The music is kept
 quiet (`MUSIC_LEVEL`), evened out between recordings (`trim`), and drops further while a Gap
