@@ -64,6 +64,12 @@ const TEXT = {
     rulesBackgammon: ['Fifteen checkers each. Yours travel round the board to your home, the lower right quarter, and then off the board.', 'The dice are rolled for you. Each die is a separate move; a double is played four times.', 'A point with two or more of the other side’s checkers is closed. A single checker can be hit and goes to the bar.', 'A checker on the bar must come back in before anything else moves.', 'Both dice must be played if that is possible. If only one can be, it must be the larger.', 'When all your checkers are home, bear them off. First to bear off all fifteen wins. No doubling cube, nothing is staked.'],
     shop: 'Styles and supporter pass', shopTitle: 'Styles', shopLead: 'Dress your table. Everyone you play with sees it.', slot_back: 'Card backs', slot_felt: 'Table felts', slot_set: 'Board sets', slot_frame: 'Avatar frames', slot_pack: 'Reaction packs',
     classic: 'Classic', wear: 'Wear', wearing: 'Wearing', yours: 'Yours', passTitle: 'Supporter pass', passPerks: 'Every style, a ★ by your name, tables that wait four times longer and carry your own name.', passBuy: '⭐ {s} a month', passOn: 'You are a supporter until {d}. Thank you!', 
+    offBtn: '✈ Play offline', offTitle: 'Play offline', offLead: 'On a plane or with no signal, every game here still plays against bots. Set it up once while you are online.',
+    offGames: 'The games', offReady: '✓ Saved on this device. Ready to play with no connection.', offSaving: 'Saving the games…', offSave: 'Save the games for offline play', offNoSw: 'This browser cannot keep the games for offline play. Try Safari or Chrome.',
+    offApp: 'An icon on your home screen', offInstalled: '✓ You are using the home-screen app.', offInstall: 'Add Atumaa to the home screen', offIos: 'In Safari tap Share, then «Add to Home Screen». Atumaa then opens like an app, with or without a connection.', offOther: 'In your browser menu choose «Install app» or «Add to Home screen». Atumaa then opens like an app, with or without a connection.',
+    offTg: 'Telegram needs a connection to open a mini app, so offline play happens in your browser. Open Atumaa there once, and it is ready for the flight.', offOpen: 'Open Atumaa in the browser',
+    offMusic: 'Music', offMusicLead: '{k} of {n} tracks saved.', offMusicGet: 'Save all the music ({mb} MB)', offMusicBusy: 'Saving the music… {k}/{n}', offMusicDone: '✓ All {n} tracks are saved.', offMusicDrop: 'Remove the saved music', offMusicFail: 'Some tracks could not be saved. Check the connection and try again.',
+    offNow: '✈ No connection. Play with bots now; tables with friends come back with the connection.', offBack: 'Back to the games',
     revenge: 'Revenge', inviteThis: 'Play this with a friend', challenge: 'Challenge another friend', shareResult: 'Share the result', tallyTwo: 'You {a} : {b} {n}', tallyMany: 'Your wins at this table: {a} of {k}', streak: '{k} wins in a row.', oneBehind: 'One win and you are level.', level: 'All level. The next one decides.',
     shareWon: '🏆 I just won at {g} on Atumaa. Think you can beat me?', shareLost: 'I just lost at {g} on Atumaa. Come and do better than I did.', sharePlayed: 'A game of {g} on Atumaa. Sit down with me?', shareOpen: 'Play {g}',
     nowPlaying: '♪ {n}', nextTrack: 'Next track ›', tryBtn: '▶ 1 day', lendOn: '«{i}» is open until {d}.', history: 'Your purchases', histBack: 'returned', histGift: 'Gift for a table', histPass: 'Supporter pass', support: 'Something missing? Write /paysupport to the bot.',
@@ -116,6 +122,12 @@ const TEXT = {
     rulesBackgammon: ['Короткие нарды, по пятнадцать шашек. Ваши идут по кругу в ваш дом, правую нижнюю четверть, а затем снимаются с доски.', 'Кости бросаются сами. Каждая кость это отдельный ход; дубль играется четыре раза.', 'Пункт, где стоят две или больше чужих шашек, закрыт. Одинокую шашку можно побить, и она уходит на бар.', 'Шашку с бара нужно ввести в игру прежде любых других ходов.', 'Если можно сыграть обе кости, нужно сыграть обе. Если только одну, то большую.', 'Когда все шашки дома, снимайте их. Побеждает тот, кто первым снимет все пятнадцать. Без куба удвоения и без ставок.'],
     shop: 'Оформление и пропуск поддержки', shopTitle: 'Оформление', shopLead: 'Оденьте свой стол. Это видят все, с кем вы играете.', slot_back: 'Рубашки карт', slot_felt: 'Сукно', slot_set: 'Наборы для досок', slot_frame: 'Рамки аватара', slot_pack: 'Наборы реакций',
     classic: 'Классика', wear: 'Выбрать', wearing: 'Выбрано', yours: 'Ваше', passTitle: 'Пропуск поддержки', passPerks: 'Всё оформление, ★ у имени, столы ждут вчетверо дольше и носят ваше название.', passBuy: '⭐ {s} в месяц', passOn: 'Вы поддерживаете проект до {d}. Спасибо!', 
+    offBtn: '✈ Играть без интернета', offTitle: 'Игра без интернета', offLead: 'В самолёте или без связи все игры работают против ботов. Подготовьте один раз, пока есть интернет.',
+    offGames: 'Игры', offReady: '✓ Сохранено на этом устройстве. Можно играть без связи.', offSaving: 'Сохраняем игры…', offSave: 'Сохранить игры для игры без интернета', offNoSw: 'Этот браузер не умеет хранить игры для работы без интернета. Попробуйте Safari или Chrome.',
+    offApp: 'Значок на главном экране', offInstalled: '✓ Вы уже в приложении с главного экрана.', offInstall: 'Добавить Atumaa на главный экран', offIos: 'В Safari нажмите «Поделиться», затем «На экран „Домой“». Atumaa будет открываться как приложение, со связью и без неё.', offOther: 'В меню браузера выберите «Установить приложение» или «Добавить на главный экран». Atumaa будет открываться как приложение, со связью и без неё.',
+    offTg: 'Telegram не открывает мини-приложения без связи, поэтому без интернета играют в браузере. Откройте там Atumaa один раз, и всё готово к полёту.', offOpen: 'Открыть Atumaa в браузере',
+    offMusic: 'Музыка', offMusicLead: 'Сохранено треков: {k} из {n}.', offMusicGet: 'Сохранить всю музыку ({mb} МБ)', offMusicBusy: 'Сохраняем музыку… {k}/{n}', offMusicDone: '✓ Все {n} треков сохранены.', offMusicDrop: 'Удалить сохранённую музыку', offMusicFail: 'Часть треков сохранить не удалось. Проверьте связь и попробуйте ещё раз.',
+    offNow: '✈ Нет связи. Сейчас можно играть с ботами; столы с друзьями вернутся вместе со связью.', offBack: 'К играм',
     revenge: 'Реванш', inviteThis: 'Сыграть в это с другом', challenge: 'Позвать другого соперника', shareResult: 'Поделиться результатом', tallyTwo: 'Вы {a} : {b} {n}', tallyMany: 'Ваших побед за этим столом: {a} из {k}', streak: 'Побед подряд: {k}.', oneBehind: 'Одна победа, и счёт равный.', level: 'Счёт равный. Следующая партия решает.',
     shareWon: '🏆 Я только что выиграл в «{g}» на Atumaa. Сможешь обыграть меня?', shareLost: 'Я только что проиграл в «{g}» на Atumaa. Попробуй сыграть лучше.', sharePlayed: 'Партия в «{g}» на Atumaa. Сыграем?', shareOpen: 'Играть: {g}',
     nowPlaying: '♪ {n}', nextTrack: 'Следующий трек ›', tryBtn: '▶ 1 день', lendOn: '«{i}» открыто до {d}.', history: 'Ваши покупки', histBack: 'возвращено', histGift: 'Подарок столу', histPass: 'Пропуск поддержки', support: 'Что-то не пришло? Напишите боту /paysupport.',
@@ -383,6 +395,73 @@ function shop() {
     <p class="note">${t('shopNote')}${canPay ? ' ' + t('support') : ''}</p>
   </section>`;
 }
+/* ---------- playing with no connection ---------- */
+// The pages are kept by the service worker (sw.js); this screen makes that visible, fetches
+// whatever is still missing, and saves the music if the player wants it.
+const OFF = { ready: null, busy: false, saved: new Set(), music: 0, fail: false, install: null };
+const NEED = ['./', 'cards.css', 'cards.js', 'engine.js', 'betting.js', 'bridge.js', 'boards.js', 'shop.js', 'p2p.js', '../', '../style.css', '../game.js', '../manifest.webmanifest', '../favicon.svg'];
+const MUSIC_MB = 51, MUSIC_CACHE = 'atumaa-music';
+const trackUrl = (n) => new URL('../music/' + n + '.mp3', location.href).href;
+const canKeep = () => 'serviceWorker' in navigator && 'caches' in window && !window.ATUMAA_PORTAL;
+const standalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+async function offCheck() {
+  if (!canKeep()) { OFF.ready = false; return; }
+  try {
+    const hits = await Promise.all(NEED.map((u) => caches.match(new URL(u, location.href).href.split('?')[0], { ignoreSearch: true })));
+    OFF.ready = hits.every(Boolean);
+    const c = await caches.open(MUSIC_CACHE), keys = (await c.keys()).map((r) => r.url);
+    OFF.saved = new Set(TRACKS.filter((n) => keys.includes(trackUrl(n))));
+  } catch (e) { OFF.ready = false; }
+  if (S.view === 'offline' && !S.T) render();
+}
+// ask for every file once more: the service worker keeps each one as it passes
+async function offSave() {
+  if (OFF.busy || !canKeep()) return;
+  OFF.busy = true; render();
+  try { await navigator.serviceWorker.ready; await Promise.all(NEED.map((u) => fetch(new URL(u, location.href).href, { cache: 'reload' }).catch(() => null))); } catch (e) { /* checked below */ }
+  OFF.busy = false; track('offline/saved', true);
+  await offCheck(); render();
+}
+async function offMusic() {
+  if (OFF.music || !canKeep()) return;
+  OFF.fail = false; track('offline/music', true);
+  try {
+    const c = await caches.open(MUSIC_CACHE);
+    for (const n of TRACKS) {
+      OFF.music = OFF.saved.size + 1; if (S.view === 'offline') render();
+      if (OFF.saved.has(n)) continue;
+      try { const r = await fetch(trackUrl(n), { cache: 'reload' }); if (r.status !== 200) throw new Error('status'); await c.put(trackUrl(n), r); OFF.saved.add(n); } catch (e) { OFF.fail = true; }
+    }
+  } catch (e) { OFF.fail = true; }
+  OFF.music = 0; render();
+}
+async function offDrop() {
+  try { const c = await caches.open(MUSIC_CACHE); for (const n of TRACKS) if (n !== TRACKS[0]) await c.delete(trackUrl(n)); } catch (e) { /* nothing kept */ }
+  await offCheck(); render();
+}
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); OFF.install = e; if (S.view === 'offline') render(); });
+window.addEventListener('online', () => { if (!S.T) render(); });
+window.addEventListener('offline', () => { if (!S.T) render(); });
+function offlineScreen() {
+  const n = TRACKS.length, k = OFF.saved.size, ios = /iPhone|iPad|iPod/.test(navigator.userAgent), on = navigator.onLine !== false;
+  const games = !canKeep() ? `<p class="note">${t('offNoSw')}</p>`
+    : OFF.ready ? `<p class="passon">${t('offReady')}</p>`
+      : OFF.busy || OFF.ready === null ? `<p class="note">${t('offSaving')}</p>` : `<button type="button" class="primary" data-do="offsave"${on ? '' : ' disabled'}>${t('offSave')}</button>`;
+  const app = tg ? `<p class="note">${t('offTg')}</p><button type="button" class="primary" data-do="offopen">${t('offOpen')}</button>`
+    : standalone() ? `<p class="passon">${t('offInstalled')}</p>`
+      : OFF.install ? `<button type="button" class="primary" data-do="offinstall">${t('offInstall')}</button>` : `<p class="note">${t(ios ? 'offIos' : 'offOther')}</p>`;
+  const tunes = !canKeep() ? '' : `<div class="passbox"><h2>♪ ${t('offMusic')}</h2>${OFF.music ? `<p class="note">${t('offMusicBusy', { k: Math.min(OFF.music, n), n })}</p><div class="bar"><i style="width:${Math.round(100 * k / n)}%"></i></div>`
+    : k >= n ? `<p class="passon">${t('offMusicDone', { n })}</p><button type="button" class="link" data-do="offdrop">${t('offMusicDrop')}</button>`
+      : `<p class="note">${t('offMusicLead', { k, n })}${OFF.fail ? ' ' + t('offMusicFail') : ''}</p><button type="button" class="secondary" data-do="offmusic"${on ? '' : ' disabled'}>${t('offMusicGet', { mb: Math.max(1, Math.round(MUSIC_MB * (n - k) / n)) })}</button>`}</div>`;
+  return `<section class="lobby shop off">
+    <h1>${t('offTitle')}</h1><p class="lead">${t('offLead')}</p>
+    ${tg ? '' : `<div class="passbox"><h2>1 · ${t('offGames')}</h2>${games}</div>`}
+    <div class="passbox"><h2>${tg ? '' : '2 · '}${t('offApp')}</h2>${app}</div>
+    ${tg ? '' : tunes}
+    <button type="button" class="secondary" data-do="offback">${t('offBack')}</button>
+  </section>`;
+}
+
 // a look bought for everyone at this table
 function giftPanel(T) {
   const slots = isBoard(T.game) ? ['set', 'felt'] : ['felt', 'back'];
@@ -655,21 +734,22 @@ function lobby() {
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
     </button>`).join('');
   const seats = E.seatsFor(S.game).map((n) => `<button type="button" class="${n === S.seats ? 'on' : ''}" data-seats="${n}">${n}</button>`).join('');
-  const online = SERVER || TRIAL;
+  const offline = navigator.onLine === false, online = (SERVER || TRIAL) && !offline;
   const why = !SERVER ? t('soon') : t('needTg');
   const ask = !tg && !QS.get('name');
   return `<section class="lobby">
     <p class="brand">${t('brand')}</p><h1>${t(board ? 'titleBoard' : 'title')}</h1><p class="lead">${t(board ? 'leadBoard' : 'lead')}</p>
+    ${offline ? `<p class="offnow">${t('offNow')}</p>` : ''}
     <div class="seg tabs"><button type="button" class="${board ? '' : 'on'}" data-kind="cards">${t('tabCards')}</button><button type="button" class="${board ? 'on' : ''}" data-kind="board">${t('tabBoard')}</button></div>
     <div class="games">${games}</div>
     <button type="button" class="link" data-do="rules">${S.rules ? t('hide') : t('rules') + ': ' + gameName(S.game)}</button>
-    ${SERVER ? `<button type="button" class="link stylelink" data-do="shop">🎨 ${t('shop')}</button>` : ''}
+    <div class="pills">${SERVER && !offline ? `<button type="button" class="pill" data-do="shop">🎨 ${t('shop')}</button>` : ''}${window.ATUMAA_PORTAL ? '' : `<button type="button" class="pill" data-do="offline">${t('offBtn')}</button>`}</div>
     ${S.rules ? `<ol class="rules">${t(RULES_KEY[S.game]).map((r) => `<li>${r}</li>`).join('')}</ol>` : ''}
     ${E.seatsFor(S.game).length > 1 ? `<div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>` : ''}
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
-    <div class="dock"><button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button><button type="button" class="secondary" data-do="practice">${t('practice')}</button></div>
+    <div class="dock">${offline ? '' : `<button type="button" class="primary" data-do="open"${online ? '' : ' disabled'}>${t('invite')}</button>`}<button type="button" class="${offline ? 'primary' : 'secondary'}" data-do="practice">${t('practice')}</button></div>
     ${TRIAL && !SERVER ? `<p class="note">${t('trialNote')}</p>` : ''}
-    ${online ? '' : `<p class="note">${why}</p>${SERVER && !inTg ? `<a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>` : ''}`}
+    ${online || offline ? '' : `<p class="note">${why}</p>${SERVER && !inTg ? `<a class="link" href="${TG_APP}?startapp=cards">${t('openTg')}</a>` : ''}`}
     ${music.on && music.live ? `<p class="note now">${t('nowPlaying', { n: 'Project LA — ' + trackName() })} <button type="button" class="link inline" data-do="skip">${t('nextTrack')}</button></p>` : ''}
     <p class="note">${t('musicBy')} · ${t('stats')}</p>
     <a class="link" href="../?home=1${location.hash}">${t('back')}</a>
@@ -1169,8 +1249,8 @@ function render() {
   if (T && T.view && T.phase === 'over') noteResult(T);
   document.documentElement.lang = S.lang;
   $('btn-lang').textContent = S.lang === 'en' ? 'RU' : 'EN';
-  $('bar-title').textContent = T ? gameName(T.game) : S.view === 'shop' ? t('shopTitle') : t(S.kind === 'board' ? 'titleBoard' : 'title');
-  $('btn-back').hidden = !S.conn && !S.note && S.view !== 'shop';
+  $('bar-title').textContent = T ? gameName(T.game) : S.view === 'shop' ? t('shopTitle') : S.view === 'offline' ? t('offTitle') : t(S.kind === 'board' ? 'titleBoard' : 'title');
+  $('btn-back').hidden = !S.conn && !S.note && !S.view;
   $('chat-gift').hidden = !canGift(T); $('chat-gift').textContent = t('giftBtn');
   if (!T) S.gifting = false;
   paintLook();
@@ -1180,7 +1260,7 @@ function render() {
   $('chat-dot').hidden = !S.unread;
   $('chat-title').textContent = t('chat');
   $('chat-input').placeholder = t('say');
-  $('main').innerHTML = S.askJoin ? joinAsk() : S.note ? notice() : !T && S.view === 'shop' ? shop() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
+  $('main').innerHTML = S.askJoin ? joinAsk() : S.note ? notice() : !T && S.view === 'shop' ? shop() : !T && S.view === 'offline' ? offlineScreen() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
   S.shown = S.next;
   if (T && T.view) {
     announce(T);
@@ -1206,6 +1286,13 @@ $('main').addEventListener('click', (e) => {
   if (d.do === 'rules') { S.rules = !S.rules; return render(); }
   if (d.do === 'shop') { S.view = 'shop'; track('shop/open'); loadAcct(); $('main').scrollTop = 0; return render(); }
   if (d.try) return watchAd(d.try);
+  if (d.do === 'offline') { S.view = 'offline'; track('offline/open'); $('main').scrollTop = 0; render(); return void offCheck().then(() => { if (OFF.ready === false && canKeep() && navigator.onLine !== false) offSave(); }); }
+  if (d.do === 'offback') { S.view = ''; return render(); }
+  if (d.do === 'offsave') return offSave();
+  if (d.do === 'offmusic') return offMusic();
+  if (d.do === 'offdrop') return offDrop();
+  if (d.do === 'offopen') { const url = 'https://atumaa.com/cards/?offline=1'; track('offline/browser'); try { if (tg && tg.openLink) return tg.openLink(url); } catch (e) { /* fall through */ } return void window.open(url, '_blank'); }
+  if (d.do === 'offinstall') { const e = OFF.install; OFF.install = null; if (e) { track('offline/install'); e.prompt(); } return render(); }
   if (d.buy) return buy(d.buy === 'pass' ? { pass: true } : { item: d.buy });
   if (d.wear) { const [slot, item] = d.wear.split(':'); return wear(slot, item); }
   if (d.do === 'gift') { S.gifting = true; return render(); }
@@ -1256,7 +1343,10 @@ const TRACK_NAME = { prelude: 'Prelude', blue: 'The Blue', snow: 'The Snow', cur
   eldorado: 'Eldorado', thestory: 'The Story', searchingfor: 'Searching For', autumnmelody: 'Autumn Melody', whatfor: 'What For', marionetteminus: 'Marionette', inmydreams: 'In My Dreams', doesgodlisten: 'Does God Listen' };
 const music = { on: store.get('cards.music') !== '0', el: null, i: 0, bad: 0, live: false };
 const trackName = () => TRACK_NAME[TRACKS[music.i]] || '';
-function musicNext() { music.live = false; music.i = (music.i + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length; music.el.src = '../music/' + TRACKS[music.i] + '.mp3'; musicPlay(); }
+function musicNext() {
+  music.live = false;
+  const kept = navigator.onLine === false ? TRACKS.map((n, i) => i).filter((i) => OFF.saved.has(TRACKS[i]) && (i !== music.i || OFF.saved.size === 1)) : [];
+  music.i = kept.length ? kept[Math.floor(Math.random() * kept.length)] : (music.i + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length; music.el.src = '../music/' + TRACKS[music.i] + '.mp3'; musicPlay(); }
 function musicPlay() {
   if (!music.on || document.hidden) return;
   if (!music.el) {
@@ -1285,7 +1375,7 @@ if ('serviceWorker' in navigator && !window.ATUMAA_PORTAL) { try { navigator.ser
 $('btn-lang').addEventListener('click', () => { S.lang = S.lang === 'en' ? 'ru' : 'en'; store.set('cards.lang', S.lang); renderChat(); render(); });
 $('btn-back').addEventListener('click', () => {
   const T = S.T;
-  if (S.view === 'shop' && !T && !S.note) { S.view = ''; return render(); }
+  if (S.view && !T && !S.note) { S.view = ''; return render(); }
   if (S.real) return endWarm(); // out of the warm-up, back to the waiting room
   if (T && !T.local && T.phase === 'play' && !window.confirm(t('leaveAsk'))) return;
   leaveTable();
@@ -1306,6 +1396,9 @@ loadTelegram().then(() => {
   if (landOn(startParam)) settle();
   const m = /^t-([a-z0-9]{6,16})$/.exec(startParam) || /^([a-z0-9]{6,16})$/.exec(QS.get('t') || '');
   const id = m ? m[1] : (TRIAL && P.savedHost()) || keptTable(); // no invitation, but a table of my own still open: back to it
+  offCheck();
+  if (QS.get('offline') && !m) { S.view = 'offline'; render(); return void offCheck().then(() => { if (OFF.ready === false && canKeep()) offSave(); }); }
+  if (navigator.onLine === false && !m) return render(); // no connection: straight to the games against bots
   if (!(id && P.isTrialId(id) ? TRIAL : id && SERVER)) return render();
   if (m && !tg && !S.name && !QS.get('name')) { S.askJoin = id; return render(); }
   joinTable(id);

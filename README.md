@@ -335,6 +335,13 @@ friends the host can also "Seat a bot" in any empty seat.
 the site has been visited. Tables with friends need a connection, and Telegram itself needs one
 to open the mini app.
 
+**Play offline.** The lobby's "✈ Play offline" button opens a screen that confirms the games are saved on
+the device (and fetches whatever is missing), explains the home-screen icon (or offers the browser's install
+prompt), and can save all the music (about 50 MB, kept in its own cache `atumaa-music`, which a new version
+of the pages does not clear). Inside Telegram it explains that a mini app cannot open without a connection
+and opens `cards/?offline=1` in the browser. With no connection the lobby shows only bot play, and music
+plays from the saved tracks.
+
 How a table with friends works: the initiator picks a game and the number of seats, the page
 opens a table on the server and Telegram's chat picker sends an invitation card with a
 "Join the table" button (`t.me/atumaa_ai_bot/play?startapp=t-<id>`). The front page forwards

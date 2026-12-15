@@ -1,15 +1,16 @@
 // Keeps a copy of the pages so the card games (against bots) and the space game open without a connection.
 // The network is always asked first; the copy is only a fallback.
-const CACHE = 'atumaa-v4';
+const CACHE = 'atumaa-v5';
+const MUSIC = 'atumaa-music'; // the tracks live apart, so a new version of the pages does not throw them away
 const CORE = ['./', 'index.html', 'style.css', 'game.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png',
   'cards/', 'cards/index.html', 'cards/cards.css', 'cards/cards.js', 'cards/engine.js', 'cards/betting.js', 'cards/bridge.js', 'cards/boards.js', 'cards/shop.js', 'cards/p2p.js',
   'music/prelude.mp3'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all(CORE.map((u) => caches.open(u.startsWith('music/') ? MUSIC : CACHE).then((c) => c.add(u)).catch(() => {}))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== MUSIC).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // a page is kept under its address without the query (?home=1 and the like)
@@ -17,7 +18,7 @@ const keyOf = (req) => { const u = new URL(req.url); return req.mode === 'naviga
 
 // music is asked for in pieces; a piece is cut from the whole file kept here
 async function music(req) {
-  const c = await caches.open(CACHE), range = req.headers.get('range');
+  const c = await caches.open(MUSIC), range = req.headers.get('range');
   let hit = await c.match(req.url);
   if (!hit) {
     try {
