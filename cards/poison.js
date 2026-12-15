@@ -5,8 +5,8 @@
 // sender for a Diamond that came back or a Poison that was accepted. Once in a match a player
 // may put the Golden Seal on a card: that one counts double, and the recipient sees the seal.
 //
-// Nothing is shown until everyone has decided, so the choices are made one after another here
-// (the table has one turn at a time) without anyone learning anything early.
+// Everyone chooses at the same time and nothing is shown until all have chosen. A match that
+// ends level is settled by one last envelope between two of the leaders (sudden death).
 //
 // Same shape as the other games: create, legal, apply, forfeit, view, autoMove, botMove.
 
@@ -14,71 +14,98 @@ export const ROUNDS = 6, EACH = 4, POINTS = 2;
 // who scores: [sender, recipient] for a Diamond or Poison that was accepted or returned
 const PAY = { da: [0, 1], dr: [1, 0], pa: [1, 0], pr: [0, 1] };
 export function rules(o) { if (o && o.pay) Object.assign(PAY, o.pay); } // for the test bench only
+// the Whisper: a line a sender may put on a card, one tap, no typing
+export const WHISPERS = {
+  en: ['Trust me.', 'This one is safe.', 'I promise.', 'You know what to do.', 'This is for last time.', 'Would I lie to you?', '😇', '😈'],
+  ru: ['Доверься мне.', 'Эта безопасная.', 'Обещаю.', 'Ты знаешь, что делать.', 'Это за прошлый раз.', 'Разве я совру?', '😇', '😈'],
+};
+const NW = WHISPERS.en.length;
 
 const fail = (code) => { throw new Error(code); };
 const say = (st, ev) => { st.seq++; st.ev = { ...ev, seq: st.seq }; };
-// round by round each player sends to the next one along, then the one after: everyone sends one and receives one
-export const target = (st, i) => (i + 1 + (st.round % (st.n - 1))) % st.n;
+// round by round each player sends to the next one along, then the one after: everyone sends one
+// and receives one. In sudden death there is one envelope only.
+export const target = (st, i) => (st.sudden ? (i === st.sudden.from ? st.sudden.to : -1) : (i + 1 + (st.round % (st.n - 1))) % st.n);
 const sender = (st, j) => st.players.findIndex((p, i) => target(st, i) === j);
 const order = (st) => Array.from({ length: st.n }, (_, k) => (st.starter + k) % st.n);
+// Everyone chooses at the same time: these are the seats still to choose in this step.
+// Nothing is shown until the step is complete, so the order they answer in tells nobody anything.
+export function waiting(st) {
+  if (st.phase !== 'play') return [];
+  if (st.sudden) return st.stage === 'offer' ? (st.players[st.sudden.from].offer ? [] : [st.sudden.from]) : (st.players[st.sudden.to].dec ? [] : [st.sudden.to]);
+  return order(st).filter((i) => (st.stage === 'offer' ? !st.players[i].offer : !st.players[i].dec));
+}
 
 export function create(game, n, rnd) {
-  const st = { game, n, seq: 0, phase: 'play', stage: 'offer', round: 0, rounds: ROUNDS, starter: Math.floor(rnd() * n), turn: -1, last: null, log: [], ev: null, result: null, think: 45000,
+  const st = { game, n, seq: 0, phase: 'play', stage: 'offer', round: 0, rounds: ROUNDS, starter: Math.floor(rnd() * n), turn: -1, last: null, log: [], ev: null, result: null, think: 45000, sudden: null,
     players: Array.from({ length: n }, () => ({ d: EACH, p: EACH, seal: true, score: 0, offer: null, dec: null, out: false })) };
   st.turn = st.starter;
   return st;
 }
 
 export function legal(st, seat) {
-  if (st.phase !== 'play' || seat !== st.turn) return [];
+  if (!waiting(st).includes(seat)) return [];
   const me = st.players[seat];
   if (st.stage === 'decide') return [{ t: 'accept' }, { t: 'return' }];
+  if (st.sudden) return [{ t: 'offer', c: 'd', seal: false }, { t: 'offer', c: 'p', seal: false }]; // a fresh choice, whatever is left in hand
   const out = [];
   for (const c of ['d', 'p']) if (me[c] > 0) { out.push({ t: 'offer', c, seal: false }); if (me.seal) out.push({ t: 'offer', c, seal: true }); }
   return out;
 }
 
-function finish(st, left) {
+function end(st, winner, tie, extra) {
+  st.phase = 'over'; st.turn = -1;
+  st.result = { winner, tie, scores: st.players.map((p) => p.score), ...extra };
+}
+// Level at the top after the last round: one last envelope between two of those who are level.
+function finish(st, left, rnd = Math.random) {
   const best = Math.max(...st.players.filter((p) => !p.out).map((p) => p.score));
   const top = st.players.map((p, i) => (!p.out && p.score === best ? i : -1)).filter((i) => i >= 0);
-  st.phase = 'over'; st.turn = -1;
-  st.result = { winner: top.length === 1 ? top[0] : null, tie: top.length > 1 ? top : null, scores: st.players.map((p) => p.score), ...(left ? { left: true } : {}) };
+  if (top.length === 1 || left) return end(st, top.length === 1 ? top[0] : null, top.length > 1 ? top : null, left ? { left: true } : {});
+  const a = top.splice(Math.floor(rnd() * top.length), 1)[0], b = top[Math.floor(rnd() * top.length)];
+  st.sudden = { from: a, to: b }; st.stage = 'offer'; st.turn = a;
+  say(st, { t: 'sudden', from: a, to: b });
 }
 
-function reveal(st) {
+function reveal(st, rnd) {
   const shown = [];
   for (let i = 0; i < st.n; i++) {
-    const j = target(st, i), o = st.players[i].offer, took = st.players[j].dec === 'a';
-    const pay = PAY[o.c + (took ? 'a' : 'r')], pts = POINTS * (o.seal ? 2 : 1);
+    const j = target(st, i); if (j < 0) continue;
+    const o = st.players[i].offer, took = st.players[j].dec === 'a';
+    const pay = PAY[o.c + (took ? 'a' : 'r')], pts = st.sudden ? 0 : POINTS * (o.seal ? 2 : 1);
     st.players[i].score += pay[0] * pts; st.players[j].score += pay[1] * pts;
-    shown.push({ from: i, to: j, c: o.c, seal: o.seal, took, pts, win: pay[1] ? j : i });
+    shown.push({ from: i, to: j, c: o.c, seal: o.seal, took, pts, win: pay[1] ? j : i, w: o.w });
   }
   st.last = shown;
-  st.log.push(shown.map((x) => [x.from, x.to, x.c, x.took ? 1 : 0, x.seal ? 1 : 0]));
+  st.log.push(shown.map((x) => [x.from, x.to, x.c, x.took ? 1 : 0, x.seal ? 1 : 0, x.w]));
   for (const p of st.players) { p.offer = null; p.dec = null; }
+  say(st, { t: 'reveal', round: st.round + 1 });
+  if (st.sudden) return end(st, shown[0].win, null, { sudden: true });
   st.round++;
-  say(st, { t: 'reveal', round: st.round });
-  if (st.round >= st.rounds) return finish(st);
+  if (st.round >= st.rounds) return finish(st, false, rnd);
   st.stage = 'offer'; st.starter = (st.starter + 1) % st.n; st.turn = st.starter;
 }
 
-export function apply(st, seat, a) {
+export function apply(st, seat, a, rnd) {
   if (st.phase !== 'play') fail('over');
-  if (seat !== st.turn) fail('turn');
+  if (!waiting(st).includes(seat)) fail('turn');
   const me = st.players[seat];
   if (st.stage === 'offer') {
-    if (a.t !== 'offer' || (a.c !== 'd' && a.c !== 'p') || me[a.c] < 1 || (a.seal && !me.seal)) fail('move');
-    me[a.c]--; me.offer = { c: a.c, seal: !!a.seal }; if (a.seal) me.seal = false;
-    say(st, { t: 'offer', seat, to: target(st, seat), seal: !!a.seal });
-    const next = order(st).find((i) => !st.players[i].offer);
-    if (next !== undefined) st.turn = next; else { st.stage = 'decide'; st.turn = st.starter; }
+    if (a.t !== 'offer' || (a.c !== 'd' && a.c !== 'p')) fail('move');
+    if (!st.sudden && (me[a.c] < 1 || (a.seal && !me.seal))) fail('move');
+    const w = Number.isInteger(a.w) && a.w >= 0 && a.w < NW ? a.w : -1;
+    if (!st.sudden) { me[a.c]--; if (a.seal) me.seal = false; }
+    me.offer = { c: a.c, seal: !st.sudden && !!a.seal, w };
+    say(st, { t: 'offer', seat });
+    const next = waiting(st)[0];
+    if (next !== undefined) st.turn = next; else { st.stage = 'decide'; st.turn = waiting(st)[0]; }
     return;
   }
   if (a.t !== 'accept' && a.t !== 'return') fail('move');
   me.dec = a.t === 'accept' ? 'a' : 'r';
   say(st, { t: 'decided', seat });
-  const next = order(st).find((i) => !st.players[i].dec);
-  if (next !== undefined) st.turn = next; else reveal(st);
+  const next = waiting(st)[0];
+  if (next !== undefined) st.turn = next; else reveal(st, rnd);
 }
 
 // someone leaves for good: the match stops there and the best score among those who stayed wins
@@ -90,41 +117,79 @@ export function forfeit(st, seat) {
   finish(st, true);
 }
 
+// what happened to each player over the match: for the result screen
+function tally(st) {
+  const t = st.players.map(() => ({ reads: 0, caught: 0, fooled: 0, bluffs: 0 }));
+  for (const round of st.log) for (const [from, to, c, took] of round) {
+    const right = (c === 'd') === !!took;
+    if (right) { t[to].reads++; if (c === 'p') t[to].caught++; } else { t[to].fooled++; t[from].bluffs++; }
+  }
+  return t;
+}
+
 export function view(st, seat) {
-  const me = st.players[seat], mine = st.phase === 'play' && seat === st.turn;
-  const v = { game: st.game, n: st.n, seq: st.seq, phase: st.phase, stage: st.stage, turn: st.turn, round: Math.min(st.round + 1, st.rounds), rounds: st.rounds, ev: st.ev, result: st.result, last: st.last,
-    legal: me ? legal(st, seat) : [],
-    players: st.players.map((p, i) => ({ n: p.d + p.p, score: p.score, seal: p.seal, offered: !!p.offer, decided: !!p.dec, out: p.out, sealed: !!(p.offer && p.offer.seal), ...(i === seat ? { d: p.d, p: p.p } : {}) })) };
+  const me = st.players[seat], wait = waiting(st), mine = wait.includes(seat);
+  // whoever still has to choose sees their own turn; the others see the first one everyone is waiting for
+  const v = { game: st.game, n: st.n, seq: st.seq, phase: st.phase, stage: st.stage, turn: mine ? seat : st.turn, round: Math.min(st.round + 1, st.rounds), rounds: st.rounds, ev: st.ev, result: st.result, last: st.last,
+    sudden: st.sudden, wait, legal: me ? legal(st, seat) : [],
+    players: st.players.map((p, i) => ({ n: p.d + p.p, score: p.score, seal: p.seal, offered: !!p.offer, decided: !!p.dec, out: p.out, ...(i === seat ? { d: p.d, p: p.p } : {}) })) };
+  if (st.phase === 'over') v.stats = tally(st);
   if (me && st.phase === 'play') {
-    v.to = target(st, seat);                                   // who my card goes to this round
-    v.from = sender(st, seat);                                 // whose card comes to me
-    v.sent = me.offer ? { c: me.offer.c, seal: me.offer.seal } : null;
-    v.incoming = st.stage === 'decide' ? { from: v.from, seal: st.players[v.from].offer.seal } : null;
+    v.to = target(st, seat);                                   // who my card goes to this round (-1: nobody)
+    v.from = sender(st, seat);                                 // whose card comes to me (-1: nobody)
+    v.sent = me.offer ? { c: me.offer.c, seal: me.offer.seal, w: me.offer.w } : null;
+    v.incoming = st.stage === 'decide' && v.from >= 0 ? { from: v.from, seal: st.players[v.from].offer.seal, w: st.players[v.from].offer.w } : null;
     v.mine = mine;
   }
   return v;
 }
 
 /* ---------- bots ---------- */
-// A bot keeps both kinds in hand as long as it can (a hand of one kind is an open book), leans a
-// little towards whichever it has more of, and when deciding counts what the sender has left.
-export function botMove(st, seat, rnd) {
-  const me = st.players[seat];
+// Every bot keeps both kinds in hand as long as it can (a hand of one kind is an open book) and
+// counts what a sender has left. On top of that each has a character a player can learn:
+//   Mila   cautious and trusting: accepts a little too often, and her whispers are mostly honest
+//   Oscar  a deceiver: his sweet words usually ride on Poison, and he saves the Golden Seal for a sting
+//   Vera   a student: she watches what you sent before and what your whispers were worth
+const STYLE = { mila: 'trust', 'мила': 'trust', oscar: 'sting', 'оскар': 'sting', vera: 'study', 'вера': 'study' };
+const styleOf = (who) => STYLE[String(who || '').toLowerCase()] || '';
+const KIND = [0, 1, 2, 5, 6]; // whispers that sound friendly
+
+export function botMove(st, seat, rnd, who) {
+  const me = st.players[seat], style = styleOf(who);
   if (st.stage === 'offer') {
+    if (st.sudden) { const c = rnd() < (style === 'trust' ? 0.6 : style === 'sting' ? 0.4 : 0.5) ? 'd' : 'p'; return { t: 'offer', c, seal: false, w: rnd() < 0.5 ? KIND[Math.floor(rnd() * KIND.length)] : -1 }; }
     const left = st.rounds - st.round;                          // rounds still to play, this one included
     let pd = me.d / (me.d + me.p);
     if (me.d <= 1 && left > 1 && me.p > 1) pd = 0.12;           // do not run out of Diamonds early
     if (me.p <= 1 && left > 1 && me.d > 1) pd = 0.88;
     const c = me.d === 0 ? 'p' : me.p === 0 ? 'd' : rnd() < pd ? 'd' : 'p';
-    return { t: 'offer', c, seal: me.seal && rnd() < 1 / left };
+    let seal = me.seal && rnd() < 1 / left, w = rnd() < 0.35 ? Math.floor(rnd() * NW) : -1;
+    if (style === 'trust') w = rnd() < (c === 'd' ? 0.7 : 0.15) ? KIND[Math.floor(rnd() * 3)] : -1;
+    if (style === 'sting') {
+      w = rnd() < (c === 'p' ? 0.7 : 0.25) ? [0, 5, 6][Math.floor(rnd() * 3)] : -1;
+      const prev = st.log.length ? st.log[st.log.length - 1].find((x) => x[1] === target(st, seat)) : null; // did my target accept last time?
+      seal = me.seal && (left === 1 || (c === 'p' && !!prev && prev[3] === 1 && rnd() < 0.7) || rnd() < 0.08);
+    }
+    if (style === 'study') w = rnd() < 0.5 ? Math.floor(rnd() * NW) : -1;
+    return { t: 'offer', c, seal, w };
   }
-  const s = st.players[sender(st, seat)], o = s.offer;           // the bot may not look at o.c: only at what is public
+  const from = sender(st, seat), s = st.players[from], o = s.offer;  // the bot may not look at o.c: only at what is public
+  if (st.sudden) return { t: rnd() < (style === 'trust' ? 0.62 : 0.5) ? 'accept' : 'return' };
   const d = s.d + (o.c === 'd' ? 1 : 0), p = s.p + (o.c === 'p' ? 1 : 0); // what the sender held before this card (everyone can count it)
-  const pPoison = Math.min(0.85, Math.max(0.15, p / (d + p)));
+  let pPoison = p / (d + p);
+  if (style === 'trust') pPoison -= o.w >= 0 ? 0.22 : 0.12;
+  if (style === 'study') {
+    // what this sender's whispers (or silences) have been worth so far
+    let n = 0, bad = 0;
+    for (const round of st.log) for (const x of round) if (x[0] === from && (x[5] >= 0) === (o.w >= 0)) { n++; if (x[2] === 'p') bad++; }
+    if (n) pPoison = (pPoison * 2 + (bad / n) * n) / (2 + n);
+  }
+  if (o.seal && style !== 'trust') pPoison += 0.08;              // a sealed card is more often a sting
+  pPoison = Math.min(0.88, Math.max(0.12, pPoison));
   return { t: rnd() < pPoison ? 'return' : 'accept' };
 }
 
-export function autoMove(st) { return { seat: st.turn, action: botMove(st, st.turn, Math.random) }; }
+export function autoMove(st) { const seat = waiting(st)[0]; return { seat, action: botMove(st, seat, Math.random) }; }
 
 /* ---------- the sealed gift: one card, one decision, sent as an invitation ---------- */
 // the lines a sender may write on the envelope (the page shows them, the server sends them)

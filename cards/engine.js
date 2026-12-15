@@ -461,8 +461,12 @@ function bustBot(st, seat, rnd) {
   return { t: 'take' };
 }
 
-export function botMove(st, seat, rnd = Math.random) {
-  if (MODS[st.game]) return MODS[st.game].botMove(st, seat, rnd);
+// who may act now: one seat in most games, several where everyone chooses at once
+export const waiting = (st) => (MODS[st.game] && MODS[st.game].waiting ? MODS[st.game].waiting(st) : st.phase === 'play' && st.turn >= 0 ? [st.turn] : []);
+// the bot that should move now, or -1 (isBot: seat -> is that seat a bot)
+export const botSeat = (st, isBot) => { const s = waiting(st).find((i) => isBot(i)); return s === undefined ? -1 : s; };
+export function botMove(st, seat, rnd = Math.random, who = '') {
+  if (MODS[st.game]) return MODS[st.game].botMove(st, seat, rnd, who);
   if (st.game === '21') {
     const h = st.players[seat].hand, v = value(h);
     return { t: v < 17 || (v === 17 && soft(h)) ? 'hit' : 'stand' };

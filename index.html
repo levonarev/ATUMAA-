@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Atumaa — play together, wherever you are</title>
-<meta name="description" content="Atumaa: card and board games with friends and family, wherever each of you is. Backgammon, Chess, Checkers, Blackjack, Bust, Poker, Seka, Durak and Bridge at a private table, in Telegram or any browser. Free, no downloads, no real-money betting. And The Seventh Seat, a one-thumb space arcade.">
+<meta name="description" content="Atumaa: card and board games with friends and family, wherever each of you is. Poison (send a friend a secret card: a Diamond, or Poison?), Backgammon, Chess, Checkers, Blackjack, Bust, Poker, Seka, Durak and Bridge at a private table, in Telegram or any browser. Free, no downloads, no real-money betting. And The Seventh Seat, a one-thumb space arcade.">
 <meta name="theme-color" content="#05070d">
 <meta property="og:title" content="Atumaa — play together, wherever you are">
-<meta property="og:description" content="A private table for friends who are apart: Backgammon, Chess, Checkers, Blackjack, Bust, Poker, Seka, Durak, Bridge. Plus The Seventh Seat, a space arcade.">
+<meta property="og:description" content="A private table for friends who are apart. New: Poison, a secret card for a friend. Also Backgammon, Chess, Checkers, Blackjack, Bust, Poker, Seka, Durak, Bridge. Plus The Seventh Seat, a space arcade.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://atumaa.com/">
 <meta property="og:image" content="https://atumaa.com/og.png">
@@ -29,7 +29,7 @@
   if (/[?&]home=/.test(location.search)) return;
   var s = new URLSearchParams(location.search).get('tgWebAppStartParam') || '', m = /tgWebAppData=([^&]*)/.exec(location.hash);
   if (!s && m) s = new URLSearchParams(decodeURIComponent(m[1])).get('start_param') || '';
-  if (/^([tg]-[a-z0-9]+|(cards|board|originals|21|blackjack|bust|poker|seka|durak|bridge|chess|checkers|backgammon|poison)(_[a-z0-9-]{1,24})?)$/i.test(s)) location.replace('cards/' + location.search + location.hash);
+  if (/^([tg]-[a-z0-9]+|(cards|board|originals|quick|rivals|21|blackjack|bust|poker|seka|durak|bridge|chess|checkers|backgammon|poison)(_[a-z0-9-]{1,24})?)$/i.test(s)) location.replace('cards/' + location.search + location.hash);
 } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="style.css">
@@ -40,31 +40,46 @@
     <button id="hub-lang" type="button" aria-label="Language">RU</button>
     <h1>ATUMAA</h1>
     <p id="hub-lead" class="hub-lead">Play together. Wherever you are.</p>
+    <button id="hub-poison" class="hub-tile poison" type="button">
+      <em id="hub-new" class="hub-new">NEW</em>
+      <span class="hub-art" aria-hidden="true"><i class="pd"><svg viewBox="0 0 48 48"><path d="M14 9h20l9 11-19 21L5 20z" fill="#bfeeff"/><path d="M14 9l-9 11h38L34 9z" fill="#7fd6ff"/><path d="M5 20l19 21 0-21z" fill="#4fb8ee"/><path d="M24 20v21l19-21z" fill="#2a8fd0"/></svg></i><i class="pq">?</i><i class="pp"><svg viewBox="0 0 48 48"><rect x="19.5" y="4" width="9" height="5" rx="1.5" fill="#b98a4a"/><path d="M20.5 9h7v9.5a13 13 0 1 1-7 0z" fill="#2b1836" stroke="#c9a2e6" stroke-width="1.6"/><path d="M12.6 30a11.4 11.4 0 0 0 22.8 0c-4-2.6-7.4 1.6-11.4 0s-7.400-2.200-11.400 0z" fill="#7dff6a"/><circle cx="24" cy="29.500" r="6.200" fill="#f4f1e6"/><circle cx="21.700" cy="28.700" r="1.700" fill="#2b1836"/><circle cx="26.300" cy="28.700" r="1.700" fill="#2b1836"/></svg></i></span>
+      <b id="hub-poison-t">Poison</b>
+      <small id="hub-poison-s">How well do you know your friends? Send a secret card: a Diamond, or Poison.</small>
+      <span id="hub-poison-c" class="hub-cta">Challenge a friend · 10 seconds</span>
+    </button>
+    <div class="hub-grid">
     <button id="hub-cards" class="hub-tile cards" type="button">
       <span class="hub-art" aria-hidden="true"><i>A<u>♠</u></i><i class="r">K<u>♥</u></i><i>Q<u>♣</u></i></span>
       <b id="hub-cards-t">Card Games</b>
-      <small id="hub-cards-s">Blackjack · Bust · Poker · Seka · Durak · Bridge. Invite friends to a private table, or play bots.</small>
+      <small id="hub-cards-s">Blackjack, Poker, Durak and more</small>
     </button>
     <button id="hub-board" class="hub-tile board" type="button">
-      <span class="hub-art" aria-hidden="true"><i>♞&#xFE0E;</i><em></em><em class="d"></em><u>⚄</u></span>
+      <span class="hub-art" aria-hidden="true"><i>♞&#xFE0E;</i><em></em><em class="d"></em></span>
       <b id="hub-board-t">Board Games</b>
-      <small id="hub-board-s">Chess · Checkers · Backgammon. One on one with a friend, or against a bot.</small>
+      <small id="hub-board-s">Chess, Checkers, Backgammon</small>
+    </button>
+    <button id="hub-orig" class="hub-tile orig" type="button">
+      <span class="hub-art" aria-hidden="true"><i>★</i></span>
+      <b id="hub-orig-t">Atumaa Originals</b>
+      <small id="hub-orig-s">Bust and Poison: only here</small>
     </button>
     <button id="hub-space" class="hub-tile space" type="button">
       <span class="hub-art" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em><em></em><em class="lit"></em></span>
-      <b id="hub-space-t">Space Game</b>
-      <small id="hub-space-s">The Seventh Seat. Answer the signal with one thumb.</small>
+      <b id="hub-space-t">Space Arcade</b>
+      <small id="hub-space-s">The Seventh Seat</small>
     </button>
+    </div>
+    <p class="hub-links"><a id="hub-rivals" href="cards/?rivals=1">⚔ My Rivals</a><a id="hub-offline" href="cards/?offline=1">✈ Play offline</a></p>
   </div>
   <script>
   // The first screen: two doors. A link that already points into one of the games skips it.
   (function () {
     var hub = document.getElementById('hub'), q, deep = false, lang = 'en';
-    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', ct: 'Карточные игры', cs: 'Очко (21) · Перебор · Покер · Сека · Дурак · Бридж. Позовите друзей за свой стол или сыграйте с ботами.', bt: 'Настольные игры', bs: 'Шахматы · Шашки · Нарды. Один на один с другом или против бота.', st: 'Космическая игра', ss: 'Седьмое место. Ответьте на сигнал одним пальцем.' };
-    var EN = { lead: 'Play together. Wherever you are.', ct: 'Card Games', cs: 'Blackjack · Bust · Poker · Seka · Durak · Bridge. Invite friends to a private table, or play bots.', bt: 'Board Games', bs: 'Chess · Checkers · Backgammon. One on one with a friend, or against a bot.', st: 'Space Game', ss: 'The Seventh Seat. Answer the signal with one thumb.' };
+    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', nw: 'НОВОЕ', pt: 'Яд', ps: 'Хорошо ли вы знаете друзей? Отправьте тайную карту: Алмаз или Яд.', pc: 'Бросить вызов другу · 10 секунд', ct: 'Карточные игры', cs: 'Очко, Покер, Дурак и другие', bt: 'Настольные игры', bs: 'Шахматы, Шашки, Нарды', ot: 'Atumaa Originals', os: 'Перебор и Яд: только здесь', st: 'Космическая аркада', ss: 'Седьмое место', rv: '⚔ Мои соперники', of: '✈ Игра без сети' };
+    var EN = { lead: 'Play together. Wherever you are.', nw: 'NEW', pt: 'Poison', ps: 'How well do you know your friends? Send a secret card: a Diamond, or Poison.', pc: 'Challenge a friend · 10 seconds', ct: 'Card Games', cs: 'Blackjack, Poker, Durak and more', bt: 'Board Games', bs: 'Chess, Checkers, Backgammon', ot: 'Atumaa Originals', os: 'Bust and Poison: only here', st: 'Space Arcade', ss: 'The Seventh Seat', rv: '⚔ My Rivals', of: '✈ Play offline' };
     function paint() {
       var T = lang === 'ru' ? RU : EN, set = function (id, v) { document.getElementById(id).textContent = v; };
-      set('hub-lead', T.lead); set('hub-cards-t', T.ct); set('hub-cards-s', T.cs); set('hub-board-t', T.bt); set('hub-board-s', T.bs); set('hub-space-t', T.st); set('hub-space-s', T.ss);
+      set('hub-lead', T.lead); set('hub-cards-t', T.ct); set('hub-cards-s', T.cs); set('hub-board-t', T.bt); set('hub-board-s', T.bs); set('hub-space-t', T.st); set('hub-space-s', T.ss); set('hub-new', T.nw); set('hub-poison-t', T.pt); set('hub-poison-s', T.ps); set('hub-poison-c', T.pc); set('hub-orig-t', T.ot); set('hub-orig-s', T.os); set('hub-rivals', T.rv); set('hub-offline', T.of);
       set('hub-lang', lang === 'ru' ? 'EN' : 'RU');
     }
     try {
@@ -82,6 +97,9 @@
     document.getElementById('hub-lang').addEventListener('click', function () { lang = lang === 'ru' ? 'en' : 'ru'; try { localStorage.setItem('cards.lang', lang); } catch (e) {} paint(); });
     function count(what) { try { window.goatcounter.count({ path: 'event/hub/' + what, title: 'hub/' + what, event: true }); } catch (e) {} }
     document.getElementById('hub-cards').addEventListener('click', function () { count('cards'); location.href = 'cards/?kind=cards' + location.hash; });
+    document.getElementById('hub-poison').addEventListener('click', function () { count('poison'); location.href = 'cards/?quick=1' + location.hash; });
+    document.getElementById('hub-orig').addEventListener('click', function () { count('originals'); location.href = 'cards/?kind=originals' + location.hash; });
+    document.getElementById('hub-rivals').addEventListener('click', function (e) { e.preventDefault(); count('rivals'); location.href = 'cards/?rivals=1' + location.hash; });
     document.getElementById('hub-board').addEventListener('click', function () { count('board'); location.href = 'cards/?kind=board' + location.hash; });
     document.getElementById('hub-space').addEventListener('click', function () { count('space'); hub.hidden = true; });
     paint();

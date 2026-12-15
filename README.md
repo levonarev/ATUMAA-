@@ -412,22 +412,36 @@ The lobby has a third shelf, **Originals**, for games that exist only here: Bust
 (`?kind=originals`, `?game=poison`, or `startapp=originals` / `startapp=poison` in Telegram).
 
 **Poison** (`cards/poison.js`, 2 to 4 players). Everyone holds four Diamonds and four Poisons and
-plays six rounds. Each round you slide one card face down to another player, who accepts or
-returns it unseen. A right read scores 2 for the recipient (a Diamond accepted, a Poison
-returned); a successful bluff scores 2 for the sender. Once a match a card may carry the Golden
-Seal: it counts double and the recipient sees the seal. The engine has the same shape as the
-other games, so bots, friends' tables and the trial host all work without special cases.
+plays six rounds. Each round everyone slides one card face down to another player, all at the
+same time, and may add a **whisper** (one of eight one-tap lines the other reads before deciding).
+Each then accepts or returns the card unseen. A right read scores 2 for the recipient (a Diamond
+accepted, a Poison returned); a successful bluff scores 2 for the sender. Once a match a card may
+carry the Golden Seal: it counts double and the recipient sees the seal. If the leaders are level
+after six rounds, **sudden death**: one last envelope between two of them decides the match.
+The bots have characters a player can learn (Mila trusts, Oscar stings, Vera studies you).
+The engine reports who may act now (`waiting`), so the server, the trial host and the bot table
+let several seats choose at once without special cases elsewhere.
 
-**The sealed gift** is Poison in one move, and the invitation is itself the move: pick a card,
-pick a line for the envelope, send it. Whoever opens the link (`startapp=g-<id>`, or `?g=<id>` in
+**Quick Poison** is Poison in one move, and the invitation is itself the move: choose a secret
+card, choose a line, send the envelope. Whoever opens the link (`startapp=g-<id>`, or `?g=<id>` in
 a browser) accepts or returns it and sees at once who read whom, then can send one back or open a
-full match. Server routes: `POST /poison/send`, `/poison/mine`, `/poison/see`, `/poison/answer`.
-An envelope lives for a week, can be answered once, and never by its sender.
+full match. It is featured on the home page (`cards/?quick=1`, `startapp=quick`). A browser guest
+is asked for a name first and offered one. The sender's screen refreshes by itself, the lobby shows
+a notice when someone has answered, and in Telegram the bot writes to the sender. Server routes:
+`POST /poison/send`, `/poison/mine`, `/poison/see`, `/poison/answer`. An envelope lives for a week,
+can be answered once, and never by its sender.
 
-**The Rivalry Book** keeps each player's record against everyone they have met: every finished
-game at a friends' table and every answered envelope is written into both players' accounts
-(`POST /rivals` reads it). It shows in the lobby (⚔ Rivals) and, for a table of two, as an
-all-time line on the result screen. Only the player sees their own book; no ids leave the server.
+Counted separately (GoatCounter events under `cards/gift/`): `created`, `share-open`, `copied`,
+`share-confirmed`, `share-cancelled`, `opened` (once per envelope and browser), `answered`,
+`return-created`, `return-answered`; and `cards/poison/match-done` for a finished match between
+people. Only `share-confirmed` means a message was really sent.
+
+**My Rivals** keeps each player's record against everyone they have met: every finished game at a
+friends' table and every answered envelope is written into both players' accounts (`POST /rivals`
+reads it; with a table id it returns the record against the other person at that table, found by
+identity, not by name). It shows in the lobby (⚔ Rivals, `cards/?rivals=1`) with a challenge and a
+play button per rival, and as an all-time line on the result screen of a table of two. Only the
+player sees their own book; no ids leave the server.
 
 **The test bench** (`tools/originals-lab.mjs`, not shipped to the page) plays tens of thousands of
 games of Poison, Heist and The Crown between programmed players and prints what the rules do:
