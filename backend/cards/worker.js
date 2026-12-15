@@ -17,6 +17,7 @@
 
 import * as E from '../../cards/engine.js';
 import { ITEMS, WORN, PASS, GIFT, DAY_MS, giftable } from '../../cards/shop.js';
+import { NOTES, giftRead } from '../../cards/poison.js';
 
 E.tune({ nodes: 350 });        // the board-game bots think briefly here: the server's time is short
 const TURN_MS = 40000;          // time for one move
@@ -128,6 +129,16 @@ async function paid(env, tgId, pay, lang) {
     await acct(env, uid, '/revoke', { charge });
     if (typeof tgId === 'number') await tgApi(env, 'sendMessage', { chat_id: tgId, text: BOT_TEXT[lang === 'ru' ? 'ru' : 'en'].giftBack.replace('{s}', pay.total_amount) });
   }
+}
+// the envelope as a Telegram card with a button; null where the bot cannot prepare one (a browser guest)
+async function giftCard(env, user, id, note, lang) {
+  if (!env.BOT_TOKEN || !user.tg) return null;
+  const ru = lang === 'ru', picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/gift-${lang}.jpg`;
+  const caption = ru ? `🎁 ${user.name} прислал(а) вам запечатанный подарок в игре Atumaa.\n«${NOTES.ru[note]}»\n\nВнутри Алмаз или Яд. Принять или вернуть?` : `🎁 ${user.name} has sent you a sealed gift in the Atumaa game.\n“${NOTES.en[note]}”\n\nIt is a Diamond or it is Poison. Accept it, or send it back?`;
+  const result = { type: 'photo', id: 'g' + id, photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
+    reply_markup: { inline_keyboard: [[{ text: ru ? 'Открыть конверт' : 'Open the envelope', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=g-${id}` }]] } };
+  const r = await tgApi(env, 'savePreparedInlineMessage', { user_id: user.tg, result, allow_user_chats: true, allow_group_chats: true, allow_bot_chats: false, allow_channel_chats: false });
+  return r.ok && r.result ? r.result.id : null;
 }
 const BOT_TEXT = {
   en: { start: 'Atumaa: cards and board games with friends, wherever they are.', open: 'Open Atumaa', support: 'Payment support. Purchases here are looks for the table and the supporter pass; they change nothing in the games. If something you paid for did not arrive, or you want a refund, write to {c} with the date of the purchase. The supporter pass is cancelled in Telegram: Settings → My Stars.', giftBack: 'The table closed before your gift arrived, so your {s} Stars have been returned.', terms: 'Purchases are made in Telegram Stars and are digital decorations: card backs, table felts, board sets, avatar frames, reactions and the supporter pass. Chips and points in the games cannot be bought or cashed out. Refunds: /paysupport.' },
@@ -251,6 +262,59 @@ export default {
       return made ? json(made, 200, c.headers) : json({ error: 'failed' }, 500, c.headers);
     }
 
+    // the Rivalry Book: my record against each person I have played
+    if (url.pathname === '/rivals' && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, c.headers); }
+      const user = await identify(body.auth, env, '');
+      if (!user) return json({ error: 'auth' }, 401, c.headers);
+      return json(await acct(env, user.uid, '/rivals'), 200, c.headers);
+    }
+
+    // Quick Poison: a sealed card sent as an invitation, answered whenever the friend opens it
+    if (url.pathname.startsWith('/poison/') && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, c.headers); }
+      const user = await identify(body.auth, env, body.name);
+      if (!user) return json({ error: 'auth' }, 401, c.headers);
+      const lang = body.lang === 'ru' ? 'ru' : 'en', gift = (id) => env.TABLE.get(env.TABLE.idFromName('pg:' + id));
+      const ask = async (id, path, b) => { const r = await gift(id).fetch('https://table' + path, { method: 'POST', body: JSON.stringify(b) }); return [r.status, await r.json().catch(() => ({}))]; };
+      if (url.pathname === '/poison/send') {
+        if (await rationed()) return json({ error: 'slow down' }, 429, c.headers);
+        const note = Number(body.note);
+        if ((body.card !== 'd' && body.card !== 'p') || !NOTES.en[note]) return json({ error: 'gift' }, 400, c.headers);
+        const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+        const [st] = await ask(id, '/pg/make', { id, from: user, c: body.card, note, lang });
+        if (st !== 200) return json({ error: 'failed' }, 500, c.headers);
+        await acct(env, user.uid, '/gifts', { add: id });
+        return json({ id, prepared: await giftCard(env, user, id, note, lang) }, 200, c.headers);
+      }
+      const id = String(body.id || '');
+      if (url.pathname === '/poison/mine') {
+        const ids = (await acct(env, user.uid, '/gifts')).gifts || [];
+        const all = await Promise.all(ids.slice(0, 12).map((g) => ask(g, '/pg/see', { uid: user.uid })));
+        return json({ gifts: all.filter((x) => x[0] === 200).map((x) => x[1]) }, 200, c.headers);
+      }
+      if (!/^[a-z0-9]{6,16}$/.test(id)) return json({ error: 'gift' }, 400, c.headers);
+      if (url.pathname === '/poison/see') { const [st, g] = await ask(id, '/pg/see', { uid: user.uid }); return json(g, st, c.headers); }
+      if (url.pathname === '/poison/answer') {
+        const [st, g] = await ask(id, '/pg/answer', { user, take: !!body.take });
+        if (st === 200 && g.fresh) {
+          // both books remember it, and the sender hears how it went if the bot may write to them
+          const read = giftRead(g.c, g.took);
+          await Promise.all([acct(env, user.uid, '/rival', { uid: g.fromUid, name: g.from, game: 'gift', res: read ? 1 : -1 }), acct(env, g.fromUid, '/rival', { uid: user.uid, name: user.name, game: 'gift', res: read ? -1 : 1 })]);
+          if (g.fromTg) {
+            const ru = g.lang === 'ru', what = g.c === 'd' ? (ru ? 'Алмаз' : 'Diamond') : (ru ? 'Яд' : 'Poison'), did = g.took ? (ru ? 'принял(а)' : 'accepted') : (ru ? 'вернул(а)' : 'returned');
+            const text = ru ? `🎁 ${user.name} ${did} ваш подарок. Внутри был ${what}. ${read ? 'Вас раскусили.' : 'Вы перехитрили!'}` : `🎁 ${user.name} ${did} your gift. It was a ${what}. ${read ? 'They read you right.' : 'You fooled them!'}`;
+            await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? 'Отправить ещё' : 'Send another', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=poison` }]] } });
+          }
+        }
+        delete g.fromUid; delete g.fromTg; delete g.fresh;
+        return json(g, st, c.headers);
+      }
+      return json({ error: 'not found' }, 404, c.headers);
+    }
+
     if (url.pathname === '/table' && request.method === 'POST') {
       if (await rationed()) return json({ error: 'slow down' }, 429, c.headers);
       let body;
@@ -330,7 +394,7 @@ export class Table {
   // after anything changes in the game: is it over, and when does the clock next run out
   moved() {
     const T = this.T;
-    if (T.g.phase === 'over') { T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : this.botTurn() ? BOT_MS : T.g.think || TURN_MS);
+    if (T.g.phase === 'over') { if (T.phase !== 'over') this.ctx.waitUntil(this.record()); T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : this.botTurn() ? BOT_MS : T.g.think || TURN_MS);
   }
   botTurn() { const T = this.T, p = T.g && T.g.phase === 'play' ? T.players[T.g.turn] : null; return !!(p && p.bot); }
   // bridge needs all four: whoever leaves is replaced by a bot rather than dropped
@@ -350,6 +414,7 @@ export class Table {
       if (this.minute !== minute) { this.minute = minute; this.hits = 0; }
       return new Response('', { status: ++this.hits > GATE_MAX ? 429 : 200 });
     }
+    if (url.pathname.startsWith('/pg/')) return this.sealed(url.pathname, await request.json());
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const b = await request.json();
@@ -453,10 +518,55 @@ export class Table {
   async webSocketClose() { if (await this.load()) this.cast(); }
   async webSocketError() { if (await this.load()) this.cast(); }
 
+  // A sealed gift (Quick Poison): not a table, just one card waiting for one answer. Kept a week.
+  async sealed(path, b) {
+    const out = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    let G = await this.ctx.storage.get('G');
+    if (path === '/pg/make') {
+      if (G || (await this.load())) return out({}, 409);
+      G = { id: b.id, from: { uid: b.from.uid, name: b.from.name, tg: b.from.tg || 0 }, c: b.c, note: b.note, lang: b.lang, at: Date.now(), by: null, took: null };
+      await this.ctx.storage.put('G', G);
+      await this.ctx.storage.setAlarm(Date.now() + 7 * 24 * 3600000);
+      return out({ id: G.id });
+    }
+    if (!G) return out({ error: 'gone' }, 404);
+    // the card stays hidden from everyone but its sender until it has been answered
+    const shown = (uid) => ({ id: G.id, from: G.from.name, note: G.note, at: G.at, mine: G.from.uid === uid, done: !!G.by, ...(G.by ? { c: G.c, took: G.took, by: G.by.name, byMe: G.by.uid === uid } : G.from.uid === uid ? { c: G.c } : {}) });
+    if (path === '/pg/see') return out(shown(b.uid));
+    if (path === '/pg/answer') {
+      if (G.from.uid === b.user.uid) return out({ ...shown(b.user.uid), error: 'own' }, 403);
+      if (G.by) return out(shown(b.user.uid)); // answered already: whoever comes later is shown how it went
+      G.by = { uid: b.user.uid, name: b.user.name }; G.took = !!b.take;
+      await this.ctx.storage.put('G', G);
+      return out({ ...shown(b.user.uid), fresh: true, fromUid: G.from.uid, fromTg: G.from.tg, lang: G.lang });
+    }
+    return out({}, 404);
+  }
+
+  // The Rivalry Book: when a game between people ends, each of them remembers how it went with each other.
+  async record() {
+    const T = this.T, r = T.g && T.g.result, n = T.players.length;
+    if (!r) return;
+    const res = (a, b) => { // how seat a did against seat b: 1 won, -1 lost, 0 level, null nothing to say
+      if (T.game === 'bridge' && !r.left) return r.team === null || r.team === undefined ? 0 : (a % 2 === b % 2 ? null : a % 2 === r.team ? 1 : -1);
+      if ('loser' in r && !r.left) return r.loser === null ? 0 : a === r.loser ? -1 : b === r.loser ? 1 : null;
+      if (r.winner === null || r.winner === undefined) return 0;
+      return a === r.winner ? 1 : b === r.winner ? -1 : null;
+    };
+    const jobs = [];
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+      const A = T.players[a], B = T.players[b];
+      if (a === b || A.bot || B.bot || !A.uid || !B.uid) continue;
+      const x = res(a, b);
+      if (x !== null) jobs.push(acct(this.env, A.uid, '/rival', { uid: B.uid, name: B.name, game: T.game, res: x }));
+    }
+    try { await Promise.all(jobs); } catch (e) { /* the game itself is not held up by the book */ }
+  }
+
   // the clock: a move nobody made, a round of 21 to clear away, a table nobody came back to
   async alarm() {
     const T = await this.load(), now = Date.now();
-    if (!T) return;
+    if (!T) return this.ctx.storage.deleteAll(); // a sealed gift whose week is up, or nothing at all
     if (T.phase === 'lobby') { if (now >= T.made + LOBBY_MS * this.keep()) return this.drop(); return this.save(); }
     if (T.phase === 'over') { if (now >= T.overAt + OVER_MS * this.keep()) return this.drop(); return this.save(); }
     if (now < T.deadline - 50) return this.save();
@@ -483,7 +593,7 @@ export class Table {
   async invitation(player, lang) {
     const T = this.T, env = this.env;
     if (!env.BOT_TOKEN || !player.tg) return null;
-    const names = { en: { durak: 'Durak', 21: 'Blackjack (21)', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge', chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon' }, ru: { durak: 'Дурак', 21: 'Очко (21)', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж', chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды' } };
+    const names = { en: { durak: 'Durak', 21: 'Blackjack (21)', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge', chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon', poison: 'Poison' }, ru: { durak: 'Дурак', 21: 'Очко (21)', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж', chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды', poison: 'Яд' } };
     const board = E.BOARD.includes(T.game), mark = { chess: '♟', checkers: '⚪', backgammon: '🎲' }[T.game];
     if (T.title) player = { ...player, name: `${player.name} («${T.title}»)` };
     const caption = lang === 'ru'
@@ -525,6 +635,23 @@ export class Account {
       if (!b.item) delete A.wear[b.slot];
       else if (ITEMS[b.item] && ITEMS[b.item].slot === b.slot && this.has(b.item)) A.wear[b.slot] = b.item;
       await this.ctx.storage.put('A', A);
+    } else if (url.pathname === '/rival' && typeof b.uid === 'string') { // one finished game against one person
+      const R = A.rivals || (A.rivals = {}), x = R[b.uid] || (R[b.uid] = { name: '', g: {}, run: 0, at: 0 });
+      const k = x.g[b.game] || (x.g[b.game] = [0, 0, 0]);
+      k[b.res > 0 ? 0 : b.res < 0 ? 1 : 2]++;
+      x.name = String(b.name || x.name).slice(0, 24); x.at = Date.now();
+      x.run = b.res > 0 ? Math.max(1, x.run + 1) : b.res < 0 ? Math.min(-1, x.run - 1) : 0; // wins in a row, or losses below zero
+      const ids = Object.keys(R);
+      if (ids.length > 60) delete R[ids.sort((p, q) => R[p].at - R[q].at)[0]];
+      await this.ctx.storage.put('A', A);
+      return new Response('{}', { headers: { 'content-type': 'application/json' } });
+    } else if (url.pathname === '/rivals') {
+      const R = A.rivals || {};
+      const list = Object.keys(R).map((uid) => ({ name: R[uid].name, g: R[uid].g, run: R[uid].run, at: R[uid].at })).sort((p, q) => q.at - p.at);
+      return new Response(JSON.stringify({ rivals: list }), { headers: { 'content-type': 'application/json' } });
+    } else if (url.pathname === '/gifts') { // the sealed gifts I have sent, newest first
+      if (b.add) { A.gifts = [b.add, ...(A.gifts || [])].slice(0, 20); await this.ctx.storage.put('A', A); }
+      return new Response(JSON.stringify({ gifts: A.gifts || [] }), { headers: { 'content-type': 'application/json' } });
     } else if (url.pathname === '/want') { // which style to open if an advertisement is watched next
       if (ITEMS[b.item] && WORN.includes(ITEMS[b.item].slot)) { A.want = b.item; await this.ctx.storage.put('A', A); }
     } else if (url.pathname === '/grant') {

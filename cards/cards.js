@@ -4,6 +4,7 @@
 import * as E from './engine.js';
 import * as P from './p2p.js';
 import { ITEMS, SLOTS, WORN, PACKS, PASS, GIFT, giftable } from './shop.js';
+import { NOTES } from './poison.js';
 
 // The table server's address (backend/cards). Were it empty, every table with friends would be
 // a trial table: the initiator's page runs the game and the players reach it through a public
@@ -71,6 +72,16 @@ const TEXT = {
     offTg: 'Telegram needs a connection to open a mini app, so offline play happens in your browser. Open Atumaa there once, and it is ready for the flight.', offOpen: 'Open Atumaa in the browser',
     offMusic: 'Music', offMusicLead: '{k} of {n} tracks saved.', offMusicGet: 'Save all the music ({mb} MB)', offMusicBusy: 'Saving the music… {k}/{n}', offMusicDone: '✓ All {n} tracks are saved.', offMusicDrop: 'Remove the saved music', offMusicFail: 'Some tracks could not be saved. Check the connection and try again.',
     offNow: '✈ No connection. Play with bots now; tables with friends come back with the connection.', offBack: 'Back to the games',
+    tabOrig: 'Originals ★', titleOrig: 'Atumaa Originals', leadOrig: 'Games you will find only here.', poison: 'Poison', poisonPitch: 'A Diamond, or Poison? Read your friend.',
+    rulesPoison: ['Everyone holds four Diamonds 💎 and four Poisons ☠️. Six rounds are played, so two of your cards are never used.', 'Each round you slide one card, face down, to another player, and one comes to you.', 'Without seeing it, accept the card or return it. Nothing is shown until everyone has decided.', 'Read the other right and you score 2: accept a Diamond, or return a Poison.', 'Fool them and you score 2: your Diamond comes back, or your Poison is accepted.', 'Once in a match you may put the Golden Seal ✨ on a card. It counts double, and the other player sees the seal before deciding.', 'Most points after six rounds wins.'],
+    pzOffer: 'Round {r} of {k}. Choose a card for {n}.', pzOfferWait: 'Round {r} of {k}. {n} is choosing a card…', pzDecide: '{n} slid you a card. Accept it, or return it?', pzDecideSeal: '{n} slid you a card with the Golden Seal ✨: it counts double. Accept it, or return it?', pzDecideWait: '{n} is deciding…',
+    pzAccept: 'Accept', pzReturn: 'Return', pzSeal: '✨ Golden Seal: double', pzSealOn: '✨ Golden Seal is on', pzSent: 'Your card is with {n}.', pzDiamond: 'Diamond', pzPoison: 'Poison', pzTook: 'accepted', pzBack: 'returned', pzLast: 'Last round', pzFirst: 'Slide a card to your friend. They will not see it.',
+    giftBtn1: '🎁 Send a sealed gift · 10 seconds', giftTitle1: 'A sealed gift', giftLead1: 'Pick a card, write a line, send the envelope. Your friend accepts it or returns it without seeing inside.', giftPick: 'What goes inside?', giftNote: 'What do you write on it?', giftSend: 'Send the envelope', giftSending: 'Sealing…', giftFail: 'The envelope could not be sent. Check the connection and try again.',
+    giftShare: '🎁 {n} has sent you a sealed gift. “{m}” A Diamond, or Poison? Accept it or send it back:', giftMine: 'Envelopes you have sent', giftWait: 'not opened yet', giftGot: '{n} {did} your {c}', giftFooled: 'you fooled them', giftCaught: 'they read you right',
+    giftFrom: '{n} has sent you a sealed gift', giftInside: 'It is a Diamond, or it is Poison.', giftOwn: 'This is your own envelope. Send it to a friend and wait for their answer.', giftGone: 'This envelope is no longer here.', giftTaken: '{n} has already opened this one.',
+    giftWinDA: 'A Diamond! {n} meant it. You read them right.', giftWinPR: 'It was Poison. You caught {n}!', giftLoseDR: 'It was a Diamond. You sent back a real gift, and {n} takes the points.', giftLosePA: 'Poison! {n} got you.',
+    giftAgain: 'Send one back', giftMatch: 'Play a full match', giftAll: 'All games', giftLoad: 'Opening the envelope…',
+    rivalsBtn: '⚔ Rivals', rivalsTitle: 'Rivalry Book', rivalsLead: 'Your record against everyone you have played here. Only you see it.', rivalsNone: 'Play someone at a table, or send a sealed gift, and your record with them appears here.', rivalsYou: 'You', rivalsRunW: '{k} wins in a row', rivalsRunL: 'they lead the last {k}', rivalsGift: 'Sealed gifts', rivalsAll: 'All time: you {a} : {b} {n}', rivalsDraws: 'level {d}',
     revenge: 'Revenge', inviteThis: 'Play this with a friend', challenge: 'Challenge another friend', shareResult: 'Share the result', tallyTwo: 'You {a} : {b} {n}', tallyMany: 'Your wins at this table: {a} of {k}', streak: '{k} wins in a row.', oneBehind: 'One win and you are level.', level: 'All level. The next one decides.',
     shareWon: '🏆 I just won at {g} on Atumaa. Think you can beat me?', shareLost: 'I just lost at {g} on Atumaa. Come and do better than I did.', sharePlayed: 'A game of {g} on Atumaa. Sit down with me?', shareOpen: 'Play {g}',
     nowPlaying: '♪ {n}', nextTrack: 'Next track ›', tryBtn: '▶ 1 day', lendOn: '«{i}» is open until {d}.', history: 'Your purchases', histBack: 'returned', histGift: 'Gift for a table', histPass: 'Supporter pass', support: 'Something missing? Write /paysupport to the bot.',
@@ -130,6 +141,16 @@ const TEXT = {
     offTg: 'Telegram не открывает мини-приложения без связи, поэтому без интернета играют в браузере. Откройте там Atumaa один раз, и всё готово к полёту.', offOpen: 'Открыть Atumaa в браузере',
     offMusic: 'Музыка', offMusicLead: 'Сохранено треков: {k} из {n}.', offMusicGet: 'Сохранить всю музыку ({mb} МБ)', offMusicBusy: 'Сохраняем музыку… {k}/{n}', offMusicDone: '✓ Все {n} треков сохранены.', offMusicDrop: 'Удалить сохранённую музыку', offMusicFail: 'Часть треков сохранить не удалось. Проверьте связь и попробуйте ещё раз.',
     offNow: '✈ Нет связи. Сейчас можно играть с ботами; столы с друзьями вернутся вместе со связью.', offBack: 'К играм',
+    tabOrig: 'Авторские ★', titleOrig: 'Atumaa Originals', leadOrig: 'Игры, которых больше нигде нет.', poison: 'Яд', poisonPitch: 'Алмаз или яд? Раскусите друга.',
+    rulesPoison: ['У каждого четыре Алмаза 💎 и четыре Яда ☠️. Играют шесть раундов, так что две карты остаются в руке.', 'Каждый раунд вы кладёте одну карту рубашкой вверх другому игроку, и одна приходит вам.', 'Не видя карту, примите её или верните. Ничего не открывается, пока не решат все.', 'Раскусили соперника — 2 очка: приняли Алмаз или вернули Яд.', 'Обманули — 2 очка: ваш Алмаз вернули или ваш Яд приняли.', 'Раз за партию можно поставить на карту Золотую печать ✨. Она удваивает очки, и соперник видит печать до решения.', 'Побеждает тот, у кого больше очков после шести раундов.'],
+    pzOffer: 'Раунд {r} из {k}. Выберите карту для: {n}.', pzOfferWait: 'Раунд {r} из {k}. {n} выбирает карту…', pzDecide: '{n} положил(а) вам карту. Принять или вернуть?', pzDecideSeal: '{n} положил(а) вам карту с Золотой печатью ✨: очки вдвойне. Принять или вернуть?', pzDecideWait: '{n} решает…',
+    pzAccept: 'Принять', pzReturn: 'Вернуть', pzSeal: '✨ Золотая печать: вдвойне', pzSealOn: '✨ Золотая печать стоит', pzSent: 'Ваша карта у игрока {n}.', pzDiamond: 'Алмаз', pzPoison: 'Яд', pzTook: 'принято', pzBack: 'возвращено', pzLast: 'Прошлый раунд', pzFirst: 'Положите карту другу. Он её не увидит.',
+    giftBtn1: '🎁 Отправить подарок · 10 секунд', giftTitle1: 'Запечатанный подарок', giftLead1: 'Выберите карту, подпишите конверт и отправьте. Друг примет его или вернёт, не заглядывая внутрь.', giftPick: 'Что внутри?', giftNote: 'Что написать на конверте?', giftSend: 'Отправить конверт', giftSending: 'Запечатываем…', giftFail: 'Конверт не удалось отправить. Проверьте связь и попробуйте ещё раз.',
+    giftShare: '🎁 {n} прислал(а) вам запечатанный подарок. «{m}» Алмаз или яд? Примите или верните:', giftMine: 'Ваши конверты', giftWait: 'ещё не открыт', giftGot: '{n}: {did}, внутри {c}', giftFooled: 'вы перехитрили', giftCaught: 'вас раскусили',
+    giftFrom: '{n} прислал(а) вам запечатанный подарок', giftInside: 'Внутри Алмаз или Яд.', giftOwn: 'Это ваш собственный конверт. Отправьте его другу и ждите ответа.', giftGone: 'Этого конверта больше нет.', giftTaken: '{n} уже открыл(а) этот конверт.',
+    giftWinDA: 'Алмаз! {n} не обманул(а). Вы всё поняли верно.', giftWinPR: 'Это был Яд. Вы раскусили: {n}!', giftLoseDR: 'Это был Алмаз. Вы вернули настоящий подарок, и очки получает {n}.', giftLosePA: 'Яд! {n} вас провёл(а).',
+    giftAgain: 'Отправить в ответ', giftMatch: 'Сыграть полную партию', giftAll: 'Все игры', giftLoad: 'Открываем конверт…',
+    rivalsBtn: '⚔ Соперники', rivalsTitle: 'Книга соперников', rivalsLead: 'Ваш счёт с каждым, с кем вы здесь играли. Видите только вы.', rivalsNone: 'Сыграйте с кем-нибудь за столом или отправьте подарок, и счёт появится здесь.', rivalsYou: 'Вы', rivalsRunW: 'побед подряд: {k}', rivalsRunL: 'соперник выиграл последние {k}', rivalsGift: 'Подарки', rivalsAll: 'За всё время: вы {a} : {b} {n}', rivalsDraws: 'ничьих {d}',
     revenge: 'Реванш', inviteThis: 'Сыграть в это с другом', challenge: 'Позвать другого соперника', shareResult: 'Поделиться результатом', tallyTwo: 'Вы {a} : {b} {n}', tallyMany: 'Ваших побед за этим столом: {a} из {k}', streak: 'Побед подряд: {k}.', oneBehind: 'Одна победа, и счёт равный.', level: 'Счёт равный. Следующая партия решает.',
     shareWon: '🏆 Я только что выиграл в «{g}» на Atumaa. Сможешь обыграть меня?', shareLost: 'Я только что проиграл в «{g}» на Atumaa. Попробуй сыграть лучше.', sharePlayed: 'Партия в «{g}» на Atumaa. Сыграем?', shareOpen: 'Играть: {g}',
     nowPlaying: '♪ {n}', nextTrack: 'Следующий трек ›', tryBtn: '▶ 1 день', lendOn: '«{i}» открыто до {d}.', history: 'Ваши покупки', histBack: 'возвращено', histGift: 'Подарок столу', histPass: 'Пропуск поддержки', support: 'Что-то не пришло? Напишите боту /paysupport.',
@@ -141,9 +162,12 @@ const TEXT = {
     rulesBust: ['36 карт, по шесть каждому, один козырь. Очки написаны в углу каждой карты: от 6 до 10 по номиналу, валет 2, дама 3, король 4, туз 11.', 'Ходящий кладёт одну, две или три карты. Их сумма и есть атака (не больше 21).', 'Отбивающийся отвечает не большим числом карт, чем в атаке, и должен набрать больше, но не выше 21. Как только сумма больше, атака отбита.', 'Пример: атака К + 9 = 13. Десятка и шестёрка дают 16: отбито.', 'Не хватает? Тяните карту из колоды вслепую, сколько хватит смелости. Перебор (больше 21), и вы забираете всё. Или просто заберите карты.', 'Козыри: атаку, в которой есть козырь, можно отбить только с козырем. А если среди ваших карт есть козырь, хватит и равной суммы.', 'Отбитые карты уходят из игры, и отбившийся ходит следующим. Если он забрал, ходит следующий игрок. Руки добираются из колоды до шести. Избавьтесь от карт: проигрывает последний, у кого они остались.'],
   },
 };
-const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge', chess: 'chess', checkers: 'checkers', backgammon: 'backgammon' };
-const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust', seka: 'rulesSeka', poker: 'rulesPoker', bridge: 'rulesBridge', chess: 'rulesChess', checkers: 'rulesCheckers', backgammon: 'rulesBackgammon' };
+const GAME_KEY = { durak: 'durak', 21: 'g21', bust: 'bust', seka: 'seka', poker: 'poker', bridge: 'bridge', chess: 'chess', checkers: 'checkers', backgammon: 'backgammon', poison: 'poison' };
+const RULES_KEY = { durak: 'rulesDurak', 21: 'rules21', bust: 'rulesBust', seka: 'rulesSeka', poker: 'rulesPoker', bridge: 'rulesBridge', chess: 'rulesChess', checkers: 'rulesCheckers', backgammon: 'rulesBackgammon', poison: 'rulesPoison' };
 const isBoard = (g) => E.BOARD.includes(g);
+// the lobby's three shelves; Bust stands on two of them
+const SHELF = { cards: () => CARD_ORDER, board: () => E.BOARD, orig: () => E.ORIGINALS };
+const kindOf = (g) => (isBoard(g) ? 'board' : g === 'poison' ? 'orig' : 'cards');
 const ADS_BLOCK = ''; // the block number from the advertising network (Adsgram); while empty, no advertisement is ever offered
 // the colours of everything in the shop (cards/shop.js holds the names and prices)
 const LOOKS = {
@@ -284,11 +308,11 @@ function landOn(word) {
   const m = /^([a-z0-9]+)(?:_([a-z0-9-]{1,24}))?$/.exec(String(word || '').toLowerCase());
   if (!m) return false;
   const g = m[1] === 'blackjack' ? '21' : m[1];
-  if (g === 'board') { if (!isBoard(S.game)) S.game = 'chess'; } else if (g === 'cards') { if (isBoard(S.game)) S.game = '21'; } else if (GAME_KEY[g]) S.game = g; else return false;
+  if (g === 'board') { if (!isBoard(S.game)) S.game = 'chess'; } else if (g === 'cards') { if (kindOf(S.game) !== 'cards') S.game = '21'; } else if (g === 'originals') { S.kind = 'orig'; if (!E.ORIGINALS.includes(S.game)) S.game = 'poison'; } else if (GAME_KEY[g]) S.game = g; else return false;
   if (m[2]) track('campaign/' + m[2] + '/' + g, true);
   return true;
 }
-function settle() { S.kind = isBoard(S.game) ? 'board' : 'cards'; if (!E.seatsFor(S.game).includes(S.seats)) S.seats = E.seatsFor(S.game)[0]; }
+function settle() { if (!SHELF[S.kind] || !SHELF[S.kind]().includes(S.game)) S.kind = kindOf(S.game); if (!E.seatsFor(S.game).includes(S.seats)) S.seats = E.seatsFor(S.game)[0]; }
 landOn(QS.get('game') ? QS.get('game') + (QS.get('c') ? '_' + QS.get('c') : '') : QS.get('kind'));
 settle();
 const t = (key, vars) => {
@@ -409,7 +433,7 @@ function shop() {
 // The pages are kept by the service worker (sw.js); this screen makes that visible, fetches
 // whatever is still missing, and saves the music if the player wants it.
 const OFF = { ready: null, busy: false, saved: new Set(), music: 0, fail: false, install: null };
-const NEED = ['./', 'cards.css', 'cards.js', 'engine.js', 'betting.js', 'bridge.js', 'boards.js', 'shop.js', 'p2p.js', '../', '../style.css', '../game.js', '../manifest.webmanifest', '../favicon.svg'];
+const NEED = ['./', 'cards.css', 'cards.js', 'engine.js', 'betting.js', 'bridge.js', 'boards.js', 'shop.js', 'poison.js', 'p2p.js', '../', '../style.css', '../game.js', '../manifest.webmanifest', '../favicon.svg'];
 const MUSIC_MB = 51, MUSIC_CACHE = 'atumaa-music';
 const trackUrl = (n) => new URL('../music/' + n + '.mp3', location.href).href;
 const canKeep = () => 'serviceWorker' in navigator && 'caches' in window && !window.ATUMAA_PORTAL;
@@ -749,10 +773,10 @@ function clock(T) {
 }
 
 function lobby() {
-  const board = S.kind === 'board';
-  const art = (g) => (isBoard(g) ? `<span class="fan bd ${g}">${{ chess: '<i>♞\uFE0E</i>', checkers: '<i class="man w"></i><i class="man b"></i>', backgammon: '<i class="die">⚄</i><i class="die">⚁</i>' }[g]}</span>`
+  const board = S.kind === 'board', orig = S.kind === 'orig', off0 = navigator.onLine === false;
+  const art = (g) => (g === 'poison' ? '<span class="fan bd pz"><i>💎</i><i>☠️</i></span>' : isBoard(g) ? `<span class="fan bd ${g}">${{ chess: '<i>♞\uFE0E</i>', checkers: '<i class="man w"></i><i class="man b"></i>', backgammon: '<i class="die">⚄</i><i class="die">⚁</i>' }[g]}</span>`
     : `<span class="fan">${{ durak: ['6s', 'Ah'], 21: ['Ad', 'Ks'], bust: ['7c', 'Jd', 'Ah'], seka: ['7c', 'As', 'Ks'], poker: ['Ah', 'Kh'], bridge: ['As', 'Qh', 'Jd'] }[g].map((c) => card(c)).join('')}</span>`);
-  const games = (board ? E.BOARD : CARD_ORDER).map((g) => `
+  const games = SHELF[S.kind]().map((g) => `
     <button type="button" class="game${g === S.game ? ' on' : ''}" data-game="${g}">
       ${art(g)}
       <span class="game-text"><b>${gameName(g)}${g === 'bust' ? ' <em>★</em>' : ''}</b><small>${t(GAME_KEY[g] + 'Pitch')}</small></span>
@@ -762,12 +786,13 @@ function lobby() {
   const why = !SERVER ? t('soon') : t('needTg');
   const ask = !tg && !QS.get('name');
   return `<section class="lobby">
-    <p class="brand">${t('brand')}</p><h1>${t(board ? 'titleBoard' : 'title')}</h1><p class="lead">${t(board ? 'leadBoard' : 'lead')}</p>
+    <p class="brand">${t('brand')}</p><h1>${t(board ? 'titleBoard' : orig ? 'titleOrig' : 'title')}</h1><p class="lead">${t(board ? 'leadBoard' : orig ? 'leadOrig' : 'lead')}</p>
     ${offline ? `<p class="offnow">${t('offNow')}</p>` : ''}
-    <div class="seg tabs"><button type="button" class="${board ? '' : 'on'}" data-kind="cards">${t('tabCards')}</button><button type="button" class="${board ? 'on' : ''}" data-kind="board">${t('tabBoard')}</button></div>
+    <div class="seg tabs"><button type="button" class="${board || orig ? '' : 'on'}" data-kind="cards">${t('tabCards')}</button><button type="button" class="${board ? 'on' : ''}" data-kind="board">${t('tabBoard')}</button><button type="button" class="${orig ? 'on' : ''}" data-kind="orig">${t('tabOrig')}</button></div>
     <div class="games">${games}</div>
+    ${S.game === 'poison' && SERVER && !off0 ? `<button type="button" class="giftbtn" data-do="quick">${t('giftBtn1')}</button>` : ''}
     <button type="button" class="link" data-do="rules">${S.rules ? t('hide') : t('rules') + ': ' + gameName(S.game)}</button>
-    <div class="pills">${SERVER && !offline ? `<button type="button" class="pill" data-do="shop">🎨 ${t('shop')}</button>` : ''}${window.ATUMAA_PORTAL ? '' : `<button type="button" class="pill" data-do="offline">${t('offBtn')}</button>`}${homeOffer() ? `<button type="button" class="pill" data-do="addhome" data-from="lobby">${t('homeBtn')}</button>` : ''}</div>
+    <div class="pills">${SERVER && !offline ? `<button type="button" class="pill" data-do="shop">🎨 ${t('shop')}</button><button type="button" class="pill" data-do="rivals">${t('rivalsBtn')}</button>` : ''}${window.ATUMAA_PORTAL ? '' : `<button type="button" class="pill" data-do="offline">${t('offBtn')}</button>`}${homeOffer() ? `<button type="button" class="pill" data-do="addhome" data-from="lobby">${t('homeBtn')}</button>` : ''}</div>
     ${S.rules ? `<ol class="rules">${t(RULES_KEY[S.game]).map((r) => `<li>${r}</li>`).join('')}</ol>` : ''}
     ${E.seatsFor(S.game).length > 1 ? `<div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>` : ''}
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
@@ -1166,15 +1191,141 @@ const BD = { opps: bdOpps, centre: bdCentre, status: bdStatus, buttons: () => ''
 
 // the games drawn by the functions above, rather than by the ones written for Durak, Bust and 21
 const BET = { opps: betOpps, centre: betCentre, status: betStatus, buttons: betButtons, hand: betHand };
-const EXTRA = { poker: BET, seka: BET, bridge: { opps: brOpps, centre: brCentre, status: brStatus, buttons: brButtons, hand: brHand }, chess: BD, checkers: BD, backgammon: BD };
+/* ---------- Poison ---------- */
+const PZ_ICON = { d: '💎', p: '☠️' };
+const pzCard = (c, o = {}) => `<span class="pzc ${c ? 'f-' + c : 'back'}${o.seal ? ' seal' : ''}${o.cls ? ' ' + o.cls : ''}">${c ? PZ_ICON[c] : '?'}${o.seal ? '<u>✨</u>' : ''}</span>`;
+function pzOpps(T) {
+  const v = T.view, n = T.players.length;
+  let html = '';
+  for (let k = 1; k < n; k++) {
+    const i = (T.you + k) % n, p = v.players[i], turn = v.turn === i && v.phase === 'play';
+    const tag = `<em class="score">★ ${p.score}</em><em>🂠 ${p.n}</em>${p.seal ? '<em>✨</em>' : ''}${p.out ? `<em>${t('leftTag')}</em>` : ''}`;
+    html += `<div class="opp${turn ? ' turn' : ''}${p.out ? ' gone' : ''}">${avatar(T, i)}<span class="who">${esc(T.players[i].name)}</span><span class="tags">${tag}</span>${turn ? clock(T) : ''}${bubble(i)}</div>`;
+  }
+  return `<div class="opps n${n - 1}">${html}</div>`;
+}
+function pzCentre(T) {
+  const v = T.view, n = (i) => esc(nameOf(T, i));
+  const rows = (v.last || []).map((x) => `<li class="${x.win === T.you ? 'won' : x.from === T.you || x.to === T.you ? 'lost' : ''}">${pzCard(x.c, { seal: x.seal, cls: 'sm' })}<span>${n(x.from)} → ${n(x.to)}: ${t(x.took ? 'pzTook' : 'pzBack')}</span><b>+${x.pts} ${n(x.win)}</b></li>`).join('');
+  const now = v.phase !== 'play' ? '' : v.incoming && v.mine ? `<div class="pzin">${pzCard('', { seal: v.incoming.seal, cls: 'big' })}</div>`
+    : v.sent ? `<p class="note">${pzCard(v.sent.c, { seal: v.sent.seal, cls: 'sm' })} ${t('pzSent', { n: n(v.to) })}</p>` : '';
+  return `<div class="centre pz">${now}${rows ? `<p class="note">${t('pzLast')}</p><ul class="pzlast">${rows}</ul>` : v.phase === 'play' && !now ? `<p class="note">${t('pzFirst')}</p>` : ''}</div>`;
+}
+function pzStatus(T) {
+  const v = T.view, who = esc(nameOf(T, v.turn)), o = { r: v.round, k: v.rounds };
+  if (v.stage === 'offer') return v.turn === T.you ? t('pzOffer', { ...o, n: esc(nameOf(T, v.to)) }) : t('pzOfferWait', { ...o, n: who });
+  return v.turn === T.you ? t(v.incoming && v.incoming.seal ? 'pzDecideSeal' : 'pzDecide', { n: esc(nameOf(T, v.from)) }) : t('pzDecideWait', { n: who });
+}
+function pzButtons(T) {
+  const v = T.view;
+  if (v.stage === 'decide') return `<button type="button" class="primary" data-act="accept">${t('pzAccept')}</button><button type="button" class="secondary" data-act="return">${t('pzReturn')}</button>`;
+  return v.players[T.you].seal ? `<button type="button" class="${S.pzSeal ? 'primary' : 'secondary'}" data-do="pzseal">${t(S.pzSeal ? 'pzSealOn' : 'pzSeal')}</button>` : '';
+}
+function pzHand(T) {
+  const v = T.view, me = v.players[T.you], can = v.phase === 'play' && v.turn === T.you && v.stage === 'offer';
+  const pile = (c) => `<button type="button" class="pzpile" data-pz="${c}"${can && me[c] > 0 ? '' : ' disabled'}>${pzCard(c, { seal: can && S.pzSeal })}<b>${t(c === 'd' ? 'pzDiamond' : 'pzPoison')} × ${me[c]}</b></button>`;
+  return `<div class="hand pz">${pile('d')}${pile('p')}<span class="mine">★ ${me.score}</span></div>`;
+}
+const PZ = { opps: pzOpps, centre: pzCentre, status: pzStatus, buttons: pzButtons, hand: pzHand };
+
+/* ---------- the sealed gift (Quick Poison) ---------- */
+// One card, one decision, and the invitation itself is the first move.
+const Q = { c: 'd', note: 0, busy: false, mine: null, gift: null, id: '' };
+const api = (path, body) => shopCall(path, { name: me().name, ...body });
+const giftLink = (id) => (tg ? TG_APP + '?startapp=g-' + id : location.origin + location.pathname + '?' + (LOCALHOST && QS.get('server') ? 'server=' + encodeURIComponent(SERVER) + '&' : '') + 'g=' + id);
+async function quickOpen() { S.view = 'quick'; $('main').scrollTop = 0; render(); const r = await api('/poison/mine'); if (r && r.gifts) { Q.mine = r.gifts; if (S.view === 'quick') render(); } }
+async function quickSend() {
+  if (Q.busy) return;
+  Q.busy = true; render();
+  const r = await api('/poison/send', { card: Q.c, note: Q.note });
+  Q.busy = false;
+  if (!r || !r.id) { toast(t('giftFail')); return render(); }
+  track('gift/made');
+  const link = giftLink(r.id), text = t('giftShare', { n: me().name, m: NOTES[S.lang][Q.note] });
+  const sent = (ok) => { track(ok ? 'gift/sent' : 'gift/cancelled'); if (S.view === 'quick') quickOpen(); };
+  try {
+    if (r.prepared && tg && tg.shareMessage) tg.shareMessage(r.prepared, sent);
+    else if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); sent(true); }
+    else if (navigator.share) navigator.share({ text, url: link }).then(() => sent(true), () => sent(false));
+    else (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + link) : Promise.reject()).then(() => { toast(t('copied')); sent(true); }, () => { window.prompt(t('copy'), link); sent(true); });
+  } catch (e) { window.prompt(t('copy'), link); }
+  quickOpen();
+}
+function quickScreen() {
+  const pick = (c) => `<button type="button" class="pzpile${Q.c === c ? ' on' : ''}" data-qc="${c}">${pzCard(c)}<b>${t(c === 'd' ? 'pzDiamond' : 'pzPoison')}</b></button>`;
+  const notes = NOTES[S.lang].map((m, i) => `<button type="button" class="chip${Q.note === i ? ' on' : ''}" data-qn="${i}">${esc(m)}</button>`).join('');
+  const what = (g) => t(g.c === 'd' ? 'pzDiamond' : 'pzPoison');
+  const mine = (Q.mine || []).filter((g) => g.mine).map((g) => `<li>${pzCard(g.c, { cls: 'sm' })}<span>${g.done ? t('giftGot', { n: esc(g.by), did: t(g.took ? 'pzTook' : 'pzBack'), c: what(g) }) : '«' + esc(NOTES[S.lang][g.note] || '') + '»'}</span><em>${!g.done ? t('giftWait') : (g.c === 'd') === g.took ? t('giftCaught') : '+2 · ' + t('giftFooled')}</em></li>`).join('');
+  return `<section class="lobby shop quick">
+    <h1>${t('giftTitle1')}</h1><p class="lead">${t('giftLead1')}</p>
+    <h3>${t('giftPick')}</h3><div class="pzpick">${pick('d')}${pick('p')}</div>
+    <h3>${t('giftNote')}</h3><div class="chips">${notes}</div>
+    <button type="button" class="primary" data-do="qsend"${Q.busy ? ' disabled' : ''}>${t(Q.busy ? 'giftSending' : 'giftSend')}</button>
+    ${mine ? `<h3>${t('giftMine')}</h3><ul class="hist gifts">${mine}</ul>` : ''}
+    <button type="button" class="link" data-do="offback">${t('offBack')}</button>
+  </section>`;
+}
+async function giftOpen(id) {
+  Q.id = id; Q.gift = null; S.view = 'gift'; render();
+  const g = await api('/poison/see', { id });
+  Q.gift = g && g.id ? g : { gone: true };
+  if (g && g.id && !g.mine && !g.done) track('gift/opened');
+  render();
+}
+async function giftAnswer(take) {
+  if (Q.busy) return;
+  Q.busy = true; render();
+  const g = await api('/poison/answer', { id: Q.id, take });
+  Q.busy = false;
+  if (g && g.id) { Q.gift = g; if (g.byMe) { track('gift/answered'); buzz('medium'); } } else toast(t('giftFail'));
+  render();
+}
+function giftScreen() {
+  const g = Q.gift, tail = (extra = '') => `${extra}<button type="button" class="link" data-do="offback">${t('giftAll')}</button>`;
+  if (!g) return `<section class="lobby center"><p class="lead">${t('giftLoad')}</p><div class="spin"></div></section>`;
+  if (g.gone) return `<section class="lobby center"><p class="lead">${t('giftGone')}</p>${tail()}</section>`;
+  const n = esc(g.from), note = `<p class="pznote">“${esc(NOTES[S.lang][g.note] || '')}”</p>`;
+  const next = `<button type="button" class="primary" data-do="qback">${t('giftAgain')}</button><button type="button" class="secondary" data-do="qmatch">${t('giftMatch')}</button>`;
+  if (!g.done) {
+    if (g.mine) return `<section class="lobby center gift">${pzCard(g.c, { cls: 'huge' })}${note}<p class="lead">${t('giftOwn')}</p>${tail()}</section>`;
+    return `<section class="lobby center gift"><h1>${t('giftFrom', { n })}</h1>${pzCard('', { cls: 'huge' })}${note}<p class="lead">${t('giftInside')}</p>
+      <div class="dock in"><button type="button" class="primary" data-do="qtake"${Q.busy ? ' disabled' : ''}>${t('pzAccept')}</button><button type="button" class="secondary" data-do="qreturn"${Q.busy ? ' disabled' : ''}>${t('pzReturn')}</button></div></section>`;
+  }
+  const read = (g.c === 'd') === g.took;
+  if (g.byMe) return `<section class="lobby center gift ${read ? 'won' : 'lost'}">${pzCard(g.c, { cls: 'huge' })}<h1>${t(read ? (g.c === 'd' ? 'giftWinDA' : 'giftWinPR') : g.c === 'd' ? 'giftLoseDR' : 'giftLosePA', { n })}</h1>${note}${tail(next)}</section>`;
+  if (g.mine) return `<section class="lobby center gift">${pzCard(g.c, { cls: 'huge' })}<h1>${t('giftGot', { n: esc(g.by), did: t(g.took ? 'pzTook' : 'pzBack'), c: t(g.c === 'd' ? 'pzDiamond' : 'pzPoison') })}</h1><p class="lead">${read ? t('giftCaught') : '+2 · ' + t('giftFooled')}</p>${tail(`<button type="button" class="primary" data-do="quick">${t('giftSend')}</button>`)}</section>`;
+  return `<section class="lobby center gift">${pzCard(g.c, { cls: 'huge' })}<p class="lead">${t('giftTaken', { n: esc(g.by) })}</p>${tail(`<button type="button" class="primary" data-do="quick">${t('giftSend')}</button>`)}</section>`;
+}
+
+/* ---------- the Rivalry Book ---------- */
+const RV = { list: null };
+const loadRivals = () => api('/rivals').then((r) => { if (r && r.rivals) { RV.list = r.rivals; if (S.view === 'rivals' || (S.T && S.T.phase === 'over')) render(); } });
+const rivalSum = (x) => Object.values(x.g).reduce((a, k) => [a[0] + k[0], a[1] + k[1], a[2] + k[2]], [0, 0, 0]);
+function rivalsScreen() {
+  const list = RV.list;
+  const row = (x) => {
+    const [w, l, d] = rivalSum(x);
+    const games = Object.keys(x.g).map((g) => `<li><span>${g === 'gift' ? t('rivalsGift') : GAME_KEY[g] ? gameName(g) : esc(g)}</span><b>${x.g[g][0]} : ${x.g[g][1]}</b></li>`).join('');
+    const run = x.run > 1 ? t('rivalsRunW', { k: x.run }) : x.run < -1 ? t('rivalsRunL', { k: -x.run }) : '';
+    return `<div class="rival"><div class="vs"><b>${t('rivalsYou')}</b><strong class="${w > l ? 'up' : w < l ? 'down' : ''}">${w} : ${l}</strong><b>${esc(x.name)}</b></div>${run || d ? `<p class="note">${[run, d ? t('rivalsDraws', { d }) : ''].filter(Boolean).join(' · ')}</p>` : ''}<ul>${games}</ul></div>`;
+  };
+  return `<section class="lobby shop rivals">
+    <h1>${t('rivalsTitle')}</h1><p class="lead">${t('rivalsLead')}</p>
+    ${!list ? '<div class="spin"></div>' : list.length ? list.map(row).join('') : `<p class="note">${t('rivalsNone')}</p>`}
+    <button type="button" class="secondary" data-do="offback">${t('offBack')}</button>
+  </section>`;
+}
+
+const EXTRA = { poker: BET, seka: BET, bridge: { opps: brOpps, centre: brCentre, status: brStatus, buttons: brButtons, hand: brHand }, chess: BD, checkers: BD, backgammon: BD, poison: PZ };
 
 function overPanel(T) {
   const v = T.view, r = v.result, n = (i) => esc(nameOf(T, i));
   let line;
-  const solo = ['21', 'poker', 'seka'].includes(v.game), my = T.you % 2;
+  const solo = ['21', 'poker', 'seka', 'poison'].includes(v.game), my = T.you % 2;
   let sub = '';
   if (isBoard(v.game)) { line = r.winner === null ? t('draw') : r.winner === T.you ? (r.left ? t('lastYou') : t('bdWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('bdLose', { n: n(r.winner) }); sub = r.why === 'resign' && r.winner !== T.you ? '' : t('why' + r.why[0].toUpperCase() + r.why.slice(1)) || ''; }
   else if (v.game === 'bridge') line = r.left ? t('stopped') : r.team === null ? t('brDraw', { a: r.score[0], b: r.score[1] }) : r.team === my ? t('weWin', { a: r.score[my], b: r.score[1 - my] }) : t('theyWin', { n: n(1 - my) + ' & ' + n(3 - my), a: r.score[1 - my], b: r.score[my] });
+  else if (solo && r.winner === null) line = t('draw');
   else if (solo) line = r.winner === T.you ? (r.left ? t('lastYou') : t('youWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('wins', { n: n(r.winner) });
   else if (r.left) line = r.winner === T.you ? t('lastYou') : t('lastOne', { n: n(r.winner) });
   else if (r.loser === null) line = t('draw');
@@ -1192,7 +1343,10 @@ function overPanel(T) {
     else if (T.players.length === 2 && k.lost === k.won) score += ' · ' + t('level');
   }
   const lostIt = outcome(T) < 0;
-  return `<div class="over"><div class="panel"><p class="big">${good ? '🏆' : isBoard(v.game) ? (r.winner === null ? '🤝' : '♟\uFE0E') : '🃏'}</p><h2>${line}</h2>${sub ? `<p class="note">${sub}</p>` : ''}${score ? `<p class="score">${score}</p>` : ''}
+  // the Rivalry Book's line for a table of two people
+  const foe = humans && T.players.length === 2 && RV.list ? RV.list.find((x) => x.name === T.players[1 - T.you].name) : null, fs = foe ? rivalSum(foe) : null;
+  const allTime = fs && fs[0] + fs[1] > 1 && (!k || fs[0] !== k.won || fs[1] !== k.lost) ? `<p class="note">${t('rivalsAll', { a: fs[0], b: fs[1], n: n(1 - T.you) })}</p>` : '';
+  return `<div class="over"><div class="panel"><p class="big">${good ? '🏆' : isBoard(v.game) ? (r.winner === null ? '🤝' : '♟\uFE0E') : '🃏'}</p><h2>${line}</h2>${sub ? `<p class="note">${sub}</p>` : ''}${score ? `<p class="score">${score}</p>` : ''}${allTime}
     ${voted ? `<p class="note">${t('againWait', { a: T.again.length, b: here })}</p>` : `<button type="button" class="primary" data-do="again">${humans && lostIt ? t('revenge') : t('again')}</button>`}
     ${T.warm ? '' : SERVER || TRIAL ? `<button type="button" class="secondary" data-do="challenge">${t(humans ? 'challenge' : 'inviteThis')}</button>` : ''}
     <div class="row2"><button type="button" class="link" data-do="share" data-won="${good ? 1 : lostIt ? 0 : 2}">${t('shareResult')}</button><button type="button" class="link" data-do="home">${t('toLobby')}</button></div>
@@ -1202,7 +1356,7 @@ function overPanel(T) {
 function outcome(T) {
   const v = T.view, r = v.result, my = T.you % 2;
   if (v.game === 'bridge' && !r.left) return r.team === null ? 0 : r.team === my ? 1 : -1;
-  if (isBoard(v.game) || ['21', 'poker', 'seka'].includes(v.game) || r.left) return r.winner === T.you ? 1 : r.winner === null || r.winner === undefined ? 0 : -1;
+  if (isBoard(v.game) || ['21', 'poker', 'seka', 'poison'].includes(v.game) || r.left) return r.winner === T.you ? 1 : r.winner === null || r.winner === undefined ? 0 : -1;
   return r.loser === null ? 0 : r.loser === T.you ? -1 : 1;
 }
 // how I have done at this table so far (kept only while the table is open)
@@ -1211,6 +1365,7 @@ function noteResult(T) {
   const v = T.view, r = v.result, key = tallyId(T) + ':' + v.seq;
   if (S.overKey === key || !r) return;
   S.overKey = key;
+  if (!T.local && !T.trial && SERVER) setTimeout(loadRivals, 1500); // the server has written this game into the book by then
   if (!S.tally || S.tally.id !== tallyId(T)) S.tally = { id: tallyId(T), games: 0, won: 0, lost: 0, run: 0 };
   const k = S.tally, res = outcome(T);
   k.games++;
@@ -1274,7 +1429,7 @@ function render() {
   if (T && T.view && T.phase === 'over') noteResult(T);
   document.documentElement.lang = S.lang;
   $('btn-lang').textContent = S.lang === 'en' ? 'RU' : 'EN';
-  $('bar-title').textContent = T ? gameName(T.game) : S.view === 'shop' ? t('shopTitle') : S.view === 'offline' ? t('offTitle') : t(S.kind === 'board' ? 'titleBoard' : 'title');
+  $('bar-title').textContent = T ? gameName(T.game) : S.view === 'shop' ? t('shopTitle') : S.view === 'offline' ? t('offTitle') : S.view === 'rivals' ? t('rivalsTitle') : S.view === 'quick' || S.view === 'gift' ? t('giftTitle1') : t(S.kind === 'board' ? 'titleBoard' : S.kind === 'orig' ? 'titleOrig' : 'title');
   $('btn-back').hidden = !S.conn && !S.note && !S.view;
   $('chat-gift').hidden = !canGift(T); $('chat-gift').textContent = t('giftBtn');
   if (!T) S.gifting = false;
@@ -1285,7 +1440,7 @@ function render() {
   $('chat-dot').hidden = !S.unread;
   $('chat-title').textContent = t('chat');
   $('chat-input').placeholder = t('say');
-  $('main').innerHTML = S.askJoin ? joinAsk() : S.note ? notice() : !T && S.view === 'shop' ? shop() : !T && S.view === 'offline' ? offlineScreen() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
+  $('main').innerHTML = S.askJoin ? joinAsk() : S.note ? notice() : !T && S.view === 'shop' ? shop() : !T && S.view === 'offline' ? offlineScreen() : !T && S.view === 'rivals' ? rivalsScreen() : !T && S.view === 'quick' ? quickScreen() : !T && S.view === 'gift' ? giftScreen() : !T ? lobby() : T.phase === 'lobby' ? room(T) : table(T);
   S.shown = S.next;
   if (T && T.view) {
     announce(T);
@@ -1301,11 +1456,11 @@ function render() {
 /* ---------- taps ---------- */
 
 $('main').addEventListener('click', (e) => {
-  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card],[data-bid],[data-level],[data-raise],[data-kind],[data-sq],[data-pt],[data-promo],[data-buy],[data-wear],[data-gift],[data-try]');
+  const el = e.target.closest('[data-game],[data-seats],[data-do],[data-act],[data-card],[data-bid],[data-level],[data-raise],[data-kind],[data-sq],[data-pt],[data-promo],[data-buy],[data-wear],[data-gift],[data-try],[data-pz],[data-qc],[data-qn]');
   if (!el || el.disabled) return;
   const d = el.dataset, T = S.T, v = T && T.view;
   if (d.game) { S.game = d.game; if (!E.seatsFor(S.game).includes(S.seats)) S.seats = E.seatsFor(S.game)[0]; return render(); }
-  if (d.kind) { if (d.kind !== S.kind) { S.kind = d.kind; S.game = d.kind === 'board' ? 'chess' : '21'; S.rules = false; S.seats = E.seatsFor(S.game)[0]; } return render(); }
+  if (d.kind) { if (d.kind !== S.kind) { S.kind = d.kind; S.game = d.kind === 'board' ? 'chess' : d.kind === 'orig' ? 'poison' : '21'; S.rules = false; S.seats = E.seatsFor(S.game)[0]; } return render(); }
   if (d.seats) { S.seats = +d.seats; return render(); }
   if (d.do === 'resign') { if (v && v.phase === 'play' && window.confirm(t('resignAsk'))) S.conn.act({ t: 'resign' }); return; }
   if (d.do === 'rules') { S.rules = !S.rules; return render(); }
@@ -1313,6 +1468,15 @@ $('main').addEventListener('click', (e) => {
   if (d.try) return watchAd(d.try);
   if (d.do === 'offline') { S.view = 'offline'; track('offline/open'); $('main').scrollTop = 0; render(); return void offCheck().then(() => { if (OFF.ready === false && canKeep() && navigator.onLine !== false) offSave(); }); }
   if (d.do === 'offback') { S.view = ''; return render(); }
+  if (d.do === 'rivals') { S.view = 'rivals'; track('rivals/open'); $('main').scrollTop = 0; render(); return void loadRivals(); }
+  if (d.do === 'quick') { track('gift/compose'); return void quickOpen(); }
+  if (d.qc) { Q.c = d.qc; return render(); }
+  if (d.qn) { Q.note = +d.qn; return render(); }
+  if (d.do === 'qsend') return void quickSend();
+  if (d.do === 'qtake' || d.do === 'qreturn') return void giftAnswer(d.do === 'qtake');
+  if (d.do === 'qback') { track('gift/back'); return void quickOpen(); }
+  if (d.do === 'qmatch') { track('gift/match'); S.view = ''; S.game = 'poison'; S.seats = 2; settle(); return openTable(); }
+  if (d.do === 'pzseal') { S.pzSeal = !S.pzSeal; return render(); }
   if (d.do === 'offsave') return offSave();
   if (d.do === 'offmusic') return offMusic();
   if (d.do === 'offdrop') return offDrop();
@@ -1342,6 +1506,7 @@ $('main').addEventListener('click', (e) => {
   if (d.do === 'raise' || d.do === 'noraise') { S.raising = d.do === 'raise'; return render(); }
   if (d.level) { S.bidLevel = +d.level; return render(); }
   if (!v || v.turn !== T.you) return;
+  if (d.pz) { const seal = !!S.pzSeal && v.players[T.you].seal; S.pzSeal = false; buzz('light'); return S.conn.act({ t: 'offer', c: d.pz, seal }); }
   if (d.sq) return tapSquare(T, +d.sq);
   if (d.pt) return tapPoint(T, +d.pt);
   if (d.promo && S.promo) { const a = v.legal.find((x) => x.from === S.promo.from && x.to === S.promo.to && x.promo === d.promo); S.promo = null; S.pick = -1; return a ? S.conn.act(a) : render(); }
@@ -1422,6 +1587,8 @@ loadTelegram().then(() => {
   const m = /^t-([a-z0-9]{6,16})$/.exec(startParam) || /^([a-z0-9]{6,16})$/.exec(QS.get('t') || '');
   const id = m ? m[1] : (TRIAL && P.savedHost()) || keptTable(); // no invitation, but a table of my own still open: back to it
   offCheck();
+  const gm = /^g-([a-z0-9]{6,16})$/.exec(startParam) || /^([a-z0-9]{6,16})$/.exec(QS.get('g') || '');
+  if (gm && SERVER) { S.game = 'poison'; settle(); return void giftOpen(gm[1]); }
   if (QS.get('offline') && !m) { S.view = 'offline'; render(); return void offCheck().then(() => { if (OFF.ready === false && canKeep()) offSave(); }); }
   if (navigator.onLine === false && !m) return render(); // no connection: straight to the games against bots
   if (!(id && P.isTrialId(id) ? TRIAL : id && SERVER)) return render();

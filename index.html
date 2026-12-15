@@ -29,7 +29,7 @@
   if (/[?&]home=/.test(location.search)) return;
   var s = new URLSearchParams(location.search).get('tgWebAppStartParam') || '', m = /tgWebAppData=([^&]*)/.exec(location.hash);
   if (!s && m) s = new URLSearchParams(decodeURIComponent(m[1])).get('start_param') || '';
-  if (/^(t-[a-z0-9]+|(cards|board|21|blackjack|bust|poker|seka|durak|bridge|chess|checkers|backgammon)(_[a-z0-9-]{1,24})?)$/i.test(s)) location.replace('cards/' + location.search + location.hash);
+  if (/^([tg]-[a-z0-9]+|(cards|board|originals|21|blackjack|bust|poker|seka|durak|bridge|chess|checkers|backgammon|poison)(_[a-z0-9-]{1,24})?)$/i.test(s)) location.replace('cards/' + location.search + location.hash);
 } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="style.css">
