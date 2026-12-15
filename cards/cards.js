@@ -64,9 +64,10 @@ const TEXT = {
     rulesBackgammon: ['Fifteen checkers each. Yours travel round the board to your home, the lower right quarter, and then off the board.', 'The dice are rolled for you. Each die is a separate move; a double is played four times.', 'A point with two or more of the other side’s checkers is closed. A single checker can be hit and goes to the bar.', 'A checker on the bar must come back in before anything else moves.', 'Both dice must be played if that is possible. If only one can be, it must be the larger.', 'When all your checkers are home, bear them off. First to bear off all fifteen wins. No doubling cube, nothing is staked.'],
     shop: 'Styles and supporter pass', shopTitle: 'Styles', shopLead: 'Dress your table. Everyone you play with sees it.', slot_back: 'Card backs', slot_felt: 'Table felts', slot_set: 'Board sets', slot_frame: 'Avatar frames', slot_pack: 'Reaction packs',
     classic: 'Classic', wear: 'Wear', wearing: 'Wearing', yours: 'Yours', passTitle: 'Supporter pass', passPerks: 'Every style, a ★ by your name, tables that wait four times longer and carry your own name.', passBuy: '⭐ {s} a month', passOn: 'You are a supporter until {d}. Thank you!', 
+    homeBtn: '📲 Add to home screen', homeDone: 'Atumaa is on your home screen.', homeTgNote: 'One tap puts an Atumaa icon on your home screen. It opens the game in Telegram, so it needs a connection.', ios1: 'Tap Share in Safari', ios1b: 'Tap Share in your browser', ios2: 'Choose «Add to Home Screen»', ios3: 'Tap «Add». Open Atumaa from the new icon.',
     offBtn: '✈ Play offline', offTitle: 'Play offline', offLead: 'On a plane or with no signal, every game here still plays against bots. Set it up once while you are online.',
     offGames: 'The games', offReady: '✓ Saved on this device. Ready to play with no connection.', offSaving: 'Saving the games…', offSave: 'Save the games for offline play', offNoSw: 'This browser cannot keep the games for offline play. Try Safari or Chrome.',
-    offApp: 'An icon on your home screen', offInstalled: '✓ You are using the home-screen app.', offInstall: 'Add Atumaa to the home screen', offIos: 'In Safari tap Share, then «Add to Home Screen». Atumaa then opens like an app, with or without a connection.', offOther: 'In your browser menu choose «Install app» or «Add to Home screen». Atumaa then opens like an app, with or without a connection.',
+    offApp: 'An icon on your home screen', offInstalled: '✓ You are using the home-screen app.', offInstall: 'Add Atumaa to the home screen', offOther: 'In your browser menu choose «Install app» or «Add to Home screen». Atumaa then opens like an app, with or without a connection.',
     offTg: 'Telegram needs a connection to open a mini app, so offline play happens in your browser. Open Atumaa there once, and it is ready for the flight.', offOpen: 'Open Atumaa in the browser',
     offMusic: 'Music', offMusicLead: '{k} of {n} tracks saved.', offMusicGet: 'Save all the music ({mb} MB)', offMusicBusy: 'Saving the music… {k}/{n}', offMusicDone: '✓ All {n} tracks are saved.', offMusicDrop: 'Remove the saved music', offMusicFail: 'Some tracks could not be saved. Check the connection and try again.',
     offNow: '✈ No connection. Play with bots now; tables with friends come back with the connection.', offBack: 'Back to the games',
@@ -122,9 +123,10 @@ const TEXT = {
     rulesBackgammon: ['Короткие нарды, по пятнадцать шашек. Ваши идут по кругу в ваш дом, правую нижнюю четверть, а затем снимаются с доски.', 'Кости бросаются сами. Каждая кость это отдельный ход; дубль играется четыре раза.', 'Пункт, где стоят две или больше чужих шашек, закрыт. Одинокую шашку можно побить, и она уходит на бар.', 'Шашку с бара нужно ввести в игру прежде любых других ходов.', 'Если можно сыграть обе кости, нужно сыграть обе. Если только одну, то большую.', 'Когда все шашки дома, снимайте их. Побеждает тот, кто первым снимет все пятнадцать. Без куба удвоения и без ставок.'],
     shop: 'Оформление и пропуск поддержки', shopTitle: 'Оформление', shopLead: 'Оденьте свой стол. Это видят все, с кем вы играете.', slot_back: 'Рубашки карт', slot_felt: 'Сукно', slot_set: 'Наборы для досок', slot_frame: 'Рамки аватара', slot_pack: 'Наборы реакций',
     classic: 'Классика', wear: 'Выбрать', wearing: 'Выбрано', yours: 'Ваше', passTitle: 'Пропуск поддержки', passPerks: 'Всё оформление, ★ у имени, столы ждут вчетверо дольше и носят ваше название.', passBuy: '⭐ {s} в месяц', passOn: 'Вы поддерживаете проект до {d}. Спасибо!', 
+    homeBtn: '📲 На главный экран', homeDone: 'Atumaa теперь на главном экране.', homeTgNote: 'Одно нажатие, и значок Atumaa появится на главном экране. Он открывает игру в Telegram, поэтому нужна связь.', ios1: 'Нажмите «Поделиться» в Safari', ios1b: 'Нажмите «Поделиться» в браузере', ios2: 'Выберите «На экран „Домой“»', ios3: 'Нажмите «Добавить». Открывайте Atumaa с нового значка.',
     offBtn: '✈ Играть без интернета', offTitle: 'Игра без интернета', offLead: 'В самолёте или без связи все игры работают против ботов. Подготовьте один раз, пока есть интернет.',
     offGames: 'Игры', offReady: '✓ Сохранено на этом устройстве. Можно играть без связи.', offSaving: 'Сохраняем игры…', offSave: 'Сохранить игры для игры без интернета', offNoSw: 'Этот браузер не умеет хранить игры для работы без интернета. Попробуйте Safari или Chrome.',
-    offApp: 'Значок на главном экране', offInstalled: '✓ Вы уже в приложении с главного экрана.', offInstall: 'Добавить Atumaa на главный экран', offIos: 'В Safari нажмите «Поделиться», затем «На экран „Домой“». Atumaa будет открываться как приложение, со связью и без неё.', offOther: 'В меню браузера выберите «Установить приложение» или «Добавить на главный экран». Atumaa будет открываться как приложение, со связью и без неё.',
+    offApp: 'Значок на главном экране', offInstalled: '✓ Вы уже в приложении с главного экрана.', offInstall: 'Добавить Atumaa на главный экран', offOther: 'В меню браузера выберите «Установить приложение» или «Добавить на главный экран». Atumaa будет открываться как приложение, со связью и без неё.',
     offTg: 'Telegram не открывает мини-приложения без связи, поэтому без интернета играют в браузере. Откройте там Atumaa один раз, и всё готово к полёту.', offOpen: 'Открыть Atumaa в браузере',
     offMusic: 'Музыка', offMusicLead: 'Сохранено треков: {k} из {n}.', offMusicGet: 'Сохранить всю музыку ({mb} МБ)', offMusicBusy: 'Сохраняем музыку… {k}/{n}', offMusicDone: '✓ Все {n} треков сохранены.', offMusicDrop: 'Удалить сохранённую музыку', offMusicFail: 'Часть треков сохранить не удалось. Проверьте связь и попробуйте ещё раз.',
     offNow: '✈ Нет связи. Сейчас можно играть с ботами; столы с друзьями вернутся вместе со связью.', offBack: 'К играм',
@@ -175,6 +177,7 @@ setInterval(() => { if (trackQ.length) track(trackQ.pop()); }, 3000);
 
 /* ---------- Telegram ---------- */
 
+const HOME = { tg: '' }; // Telegram's answer about its home-screen icon: '', unknown, missed, added, unsupported
 let tg = null, startParam = '';
 try {
   startParam = QS.get('tgWebAppStartParam') || '';
@@ -199,6 +202,13 @@ function loadTelegram() {
           if (tg.setHeaderColor) tg.setHeaderColor('#0b3d2a');
           if (tg.setBackgroundColor) tg.setBackgroundColor('#0b3d2a');
           startParam = startParam || (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+          // Telegram can put the mini app's icon on the home screen (since version 8.0); on an iPhone it cannot say whether it is there already
+          if (tg.addToHomeScreen && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+            HOME.tg = 'unknown';
+            const got = (st) => { HOME.tg = st || 'unknown'; if (window.atumaaPaint) window.atumaaPaint(); };
+            try { tg.checkHomeScreenStatus((st) => got(st)); } catch (e) { /* stays unknown */ }
+            try { tg.onEvent('homeScreenAdded', () => { got('added'); track('home/tg-added', true); }); } catch (e) { /* no event */ }
+          }
         }
       } catch (e) { tg = null; }
       done();
@@ -403,6 +413,18 @@ const NEED = ['./', 'cards.css', 'cards.js', 'engine.js', 'betting.js', 'bridge.
 const MUSIC_MB = 51, MUSIC_CACHE = 'atumaa-music';
 const trackUrl = (n) => new URL('../music/' + n + '.mp3', location.href).href;
 const canKeep = () => 'serviceWorker' in navigator && 'caches' in window && !window.ATUMAA_PORTAL;
+const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// can an icon be offered with one tap right now: 'tg' Telegram's own, 'app' the browser's install prompt
+const homeOffer = () => (tg ? (HOME.tg && HOME.tg !== 'added' && HOME.tg !== 'unsupported' && !store.get('cards.homeAsked') ? 'tg' : '') : OFF.install && !standalone() ? 'app' : '');
+function addHome(from) {
+  if (tg) { track('home/tg-ask/' + from); store.set('cards.homeAsked', '1'); try { tg.addToHomeScreen(); } catch (e) { /* not offered here */ } return render(); }
+  const e = OFF.install; OFF.install = null;
+  if (e) { track('home/install-ask/' + from); e.prompt(); if (e.userChoice) e.userChoice.then((c) => { if (c && c.outcome === 'accepted') track('home/installed', true); }).catch(() => {}); }
+  render();
+}
+const IOS_SHARE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/></svg>';
+const IOS_PLUS = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const iosGuide = () => `<ol class="ios"><li><i>${IOS_SHARE}</i><span>${t(/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) ? 'ios1b' : 'ios1')}</span></li><li><i>${IOS_PLUS}</i><span>${t('ios2')}</span></li><li><i class="app">A</i><span>${t('ios3')}</span></li></ol>`;
 const standalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 async function offCheck() {
   if (!canKeep()) { OFF.ready = false; return; }
@@ -439,17 +461,19 @@ async function offDrop() {
   try { const c = await caches.open(MUSIC_CACHE); for (const n of TRACKS) if (n !== TRACKS[0]) await c.delete(trackUrl(n)); } catch (e) { /* nothing kept */ }
   await offCheck(); render();
 }
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); OFF.install = e; if (S.view === 'offline') render(); });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); OFF.install = e; if (!S.T || S.T.phase === 'over') render(); });
+window.addEventListener('appinstalled', () => { OFF.install = null; toast(t('homeDone')); render(); });
+window.atumaaPaint = () => { if (!S.T) render(); };
 window.addEventListener('online', () => { if (!S.T) render(); });
 window.addEventListener('offline', () => { if (!S.T) render(); });
 function offlineScreen() {
-  const n = TRACKS.length, k = OFF.saved.size, ios = /iPhone|iPad|iPod/.test(navigator.userAgent), on = navigator.onLine !== false;
+  const n = TRACKS.length, k = OFF.saved.size, ios = isIos(), on = navigator.onLine !== false;
   const games = !canKeep() ? `<p class="note">${t('offNoSw')}</p>`
     : OFF.ready ? `<p class="passon">${t('offReady')}</p>`
       : OFF.busy || OFF.ready === null ? `<p class="note">${t('offSaving')}</p>` : `<button type="button" class="primary" data-do="offsave"${on ? '' : ' disabled'}>${t('offSave')}</button>`;
-  const app = tg ? `<p class="note">${t('offTg')}</p><button type="button" class="primary" data-do="offopen">${t('offOpen')}</button>`
+  const app = tg ? `<p class="note">${t('offTg')}</p><button type="button" class="primary" data-do="offopen">${t('offOpen')}</button>${homeOffer() ? `<p class="note">${t('homeTgNote')}</p><button type="button" class="secondary" data-do="addhome" data-from="offline">${t('homeBtn')}</button>` : ''}`
     : standalone() ? `<p class="passon">${t('offInstalled')}</p>`
-      : OFF.install ? `<button type="button" class="primary" data-do="offinstall">${t('offInstall')}</button>` : `<p class="note">${t(ios ? 'offIos' : 'offOther')}</p>`;
+      : OFF.install ? `<button type="button" class="primary" data-do="addhome" data-from="offline">${t('offInstall')}</button>` : ios ? iosGuide() : `<p class="note">${t('offOther')}</p>`;
   const tunes = !canKeep() ? '' : `<div class="passbox"><h2>♪ ${t('offMusic')}</h2>${OFF.music ? `<p class="note">${t('offMusicBusy', { k: Math.min(OFF.music, n), n })}</p><div class="bar"><i style="width:${Math.round(100 * k / n)}%"></i></div>`
     : k >= n ? `<p class="passon">${t('offMusicDone', { n })}</p><button type="button" class="link" data-do="offdrop">${t('offMusicDrop')}</button>`
       : `<p class="note">${t('offMusicLead', { k, n })}${OFF.fail ? ' ' + t('offMusicFail') : ''}</p><button type="button" class="secondary" data-do="offmusic"${on ? '' : ' disabled'}>${t('offMusicGet', { mb: Math.max(1, Math.round(MUSIC_MB * (n - k) / n)) })}</button>`}</div>`;
@@ -743,7 +767,7 @@ function lobby() {
     <div class="seg tabs"><button type="button" class="${board ? '' : 'on'}" data-kind="cards">${t('tabCards')}</button><button type="button" class="${board ? 'on' : ''}" data-kind="board">${t('tabBoard')}</button></div>
     <div class="games">${games}</div>
     <button type="button" class="link" data-do="rules">${S.rules ? t('hide') : t('rules') + ': ' + gameName(S.game)}</button>
-    <div class="pills">${SERVER && !offline ? `<button type="button" class="pill" data-do="shop">🎨 ${t('shop')}</button>` : ''}${window.ATUMAA_PORTAL ? '' : `<button type="button" class="pill" data-do="offline">${t('offBtn')}</button>`}</div>
+    <div class="pills">${SERVER && !offline ? `<button type="button" class="pill" data-do="shop">🎨 ${t('shop')}</button>` : ''}${window.ATUMAA_PORTAL ? '' : `<button type="button" class="pill" data-do="offline">${t('offBtn')}</button>`}${homeOffer() ? `<button type="button" class="pill" data-do="addhome" data-from="lobby">${t('homeBtn')}</button>` : ''}</div>
     ${S.rules ? `<ol class="rules">${t(RULES_KEY[S.game]).map((r) => `<li>${r}</li>`).join('')}</ol>` : ''}
     ${E.seatsFor(S.game).length > 1 ? `<div class="seats"><span>${t('seats')}</span><div class="seg">${seats}</div></div>` : ''}
     ${ask ? `<input id="name" type="text" maxlength="24" placeholder="${t('yourName')}" value="${esc(S.name)}" autocomplete="nickname">` : ''}
@@ -1171,7 +1195,8 @@ function overPanel(T) {
   return `<div class="over"><div class="panel"><p class="big">${good ? '🏆' : isBoard(v.game) ? (r.winner === null ? '🤝' : '♟\uFE0E') : '🃏'}</p><h2>${line}</h2>${sub ? `<p class="note">${sub}</p>` : ''}${score ? `<p class="score">${score}</p>` : ''}
     ${voted ? `<p class="note">${t('againWait', { a: T.again.length, b: here })}</p>` : `<button type="button" class="primary" data-do="again">${humans && lostIt ? t('revenge') : t('again')}</button>`}
     ${T.warm ? '' : SERVER || TRIAL ? `<button type="button" class="secondary" data-do="challenge">${t(humans ? 'challenge' : 'inviteThis')}</button>` : ''}
-    <div class="row2"><button type="button" class="link" data-do="share" data-won="${good ? 1 : lostIt ? 0 : 2}">${t('shareResult')}</button><button type="button" class="link" data-do="home">${t('toLobby')}</button></div></div></div>`;
+    <div class="row2"><button type="button" class="link" data-do="share" data-won="${good ? 1 : lostIt ? 0 : 2}">${t('shareResult')}</button><button type="button" class="link" data-do="home">${t('toLobby')}</button></div>
+    ${homeOffer() && !T.warm ? `<button type="button" class="pill" data-do="addhome" data-from="over">${t('homeBtn')}</button>` : ''}</div></div>`;
 }
 // a finished game from my side: 1 won, -1 lost, 0 neither
 function outcome(T) {
@@ -1292,7 +1317,7 @@ $('main').addEventListener('click', (e) => {
   if (d.do === 'offmusic') return offMusic();
   if (d.do === 'offdrop') return offDrop();
   if (d.do === 'offopen') { const url = 'https://atumaa.com/cards/?offline=1'; track('offline/browser'); try { if (tg && tg.openLink) return tg.openLink(url); } catch (e) { /* fall through */ } return void window.open(url, '_blank'); }
-  if (d.do === 'offinstall') { const e = OFF.install; OFF.install = null; if (e) { track('offline/install'); e.prompt(); } return render(); }
+  if (d.do === 'addhome') return addHome(d.from || 'lobby');
   if (d.buy) return buy(d.buy === 'pass' ? { pass: true } : { item: d.buy });
   if (d.wear) { const [slot, item] = d.wear.split(':'); return wear(slot, item); }
   if (d.do === 'gift') { S.gifting = true; return render(); }
