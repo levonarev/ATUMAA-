@@ -406,3 +406,11 @@ em { font-style: normal; }
 .hist span { color: var(--dim); flex: none; }
 .hist b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hist em { font-style: normal; flex: none; color: var(--brass); }
+
+/* playing with no connection */
+.pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.pill { min-height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(232, 198, 106, .55); color: var(--brass); font-weight: 700; font-size: 15px; }
+.offnow { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(232, 198, 106, .5); font-size: 14.5px; text-align: center; }
+.off .passbox .primary, .off .passbox .secondary { width: 100%; }
+.off .bar { height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .35); overflow: hidden; }
+.off .bar i { display: block; height: 100%; background: var(--brass); transition: width .3s; }
