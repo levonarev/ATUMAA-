@@ -339,7 +339,10 @@ to open the mini app.
 the device (and fetches whatever is missing), explains the home-screen icon (or offers the browser's install
 prompt), and can save all the music (about 50 MB, kept in its own cache `atumaa-music`, which a new version
 of the pages does not clear). Inside Telegram it explains that a mini app cannot open without a connection
-and opens `cards/?offline=1` in the browser. With no connection the lobby shows only bot play, and music
+and opens `cards/?offline=1` in the browser. **The home-screen icon** is offered with one tap wherever the
+platform allows it: the browser's install prompt on Android (lobby, offline screen and after a finished game),
+Telegram's own `addToHomeScreen` inside the mini app (that icon opens Telegram, so it needs a connection),
+and a three-step picture guide on an iPhone, where no button exists. With no connection the lobby shows only bot play, and music
 plays from the saved tracks.
 
 How a table with friends works: the initiator picks a game and the number of seats, the page
