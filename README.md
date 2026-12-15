@@ -405,3 +405,33 @@ The bot also answers `/start`, `/terms` and `/paysupport` (set `SUPPORT_CONTACT`
 
 The owner's routes (`/admin/webhook`, `/admin/refund`, `/admin/account`) exist only while a secret
 `ADMIN_KEY` is set on the worker; send it in the `x-admin-key` header.
+
+## Atumaa Originals
+
+The lobby has a third shelf, **Originals**, for games that exist only here: Bust and Poison
+(`?kind=originals`, `?game=poison`, or `startapp=originals` / `startapp=poison` in Telegram).
+
+**Poison** (`cards/poison.js`, 2 to 4 players). Everyone holds four Diamonds and four Poisons and
+plays six rounds. Each round you slide one card face down to another player, who accepts or
+returns it unseen. A right read scores 2 for the recipient (a Diamond accepted, a Poison
+returned); a successful bluff scores 2 for the sender. Once a match a card may carry the Golden
+Seal: it counts double and the recipient sees the seal. The engine has the same shape as the
+other games, so bots, friends' tables and the trial host all work without special cases.
+
+**The sealed gift** is Poison in one move, and the invitation is itself the move: pick a card,
+pick a line for the envelope, send it. Whoever opens the link (`startapp=g-<id>`, or `?g=<id>` in
+a browser) accepts or returns it and sees at once who read whom, then can send one back or open a
+full match. Server routes: `POST /poison/send`, `/poison/mine`, `/poison/see`, `/poison/answer`.
+An envelope lives for a week, can be answered once, and never by its sender.
+
+**The Rivalry Book** keeps each player's record against everyone they have met: every finished
+game at a friends' table and every answered envelope is written into both players' accounts
+(`POST /rivals` reads it). It shows in the lobby (⚔ Rivals) and, for a table of two, as an
+all-time line on the result screen. Only the player sees their own book; no ids leave the server.
+
+**The test bench** (`tools/originals-lab.mjs`, not shipped to the page) plays tens of thousands of
+games of Poison, Heist and The Crown between programmed players and prints what the rules do:
+dead choices, ties, runaway leads, luck against skill. Heist and The Crown exist only there so far.
+
+    node tools/originals-lab.mjs          # or: poison | heist | crown
+    node tools/make-invites.js            # redraws the invitation pictures, Poison and the gift included

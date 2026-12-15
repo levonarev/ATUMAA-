@@ -13,6 +13,9 @@ const GAMES = {
   chess: { en: ['Chess', 'One board. Two players.'], ru: ['Шахматы', 'Одна доска. Двое.'] },
   checkers: { en: ['Checkers', 'Russian checkers, one on one.'], ru: ['Шашки', 'Русские шашки, один на один.'] },
   backgammon: { en: ['Backgammon', 'Roll the dice. Your move.'], ru: ['Нарды', 'Бросайте кости. Ваш ход.'] },
+  poison: { en: ['Poison', 'Only at Atumaa. A Diamond, or Poison? Read your friend.'], ru: ['Яд', 'Только в Atumaa. Алмаз или яд? Раскусите друга.'], pz: ['d', 'p'] },
+  // the sealed gift: the invitation is itself the first move
+  gift: { en: ['A sealed gift', 'A Diamond, or Poison? Accept it, or send it back.'], ru: ['Подарок', 'Алмаз или яд? Примите или верните.'], pz: ['?'], top: { en: 'SOMEONE SENT YOU', ru: 'ВАМ ПРИСЛАЛИ' }, cta: { en: 'Open the envelope', ru: 'Открыть конверт' } },
 };
 const WORDS = { en: { top: 'YOU ARE INVITED', cta: 'Your seat is waiting', all: ['Play together.', 'Wherever you are.'], list: 'CARDS · CHESS · CHECKERS · BACKGAMMON' }, ru: { top: 'ВАС ЗОВУТ ЗА СТОЛ', cta: 'Место ждёт', all: ['Играйте вместе.', 'Где бы вы ни были.'], list: 'КАРТЫ · ШАХМАТЫ · ШАШКИ · НАРДЫ' } };
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
@@ -22,7 +25,9 @@ const card = (c, i, n) => {
   return `<div class="card${red ? ' red' : ''}" style="transform:rotate(${a}deg) translateY(${Math.abs(a) * 1.4}px);margin:0 -34px"><b>${r}</b><i>${SUIT[c[1]]}</i><u>${SUIT[c[1]]}</u></div>`;
 };
 const die = (n) => { const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n]; return `<div class="die">${Array.from({ length: 9 }, (_, i) => `<s class="${on.includes(i) ? 'on' : ''}"></s>`).join('')}</div>`; };
+const PZ = { d: ['💎', 'pd'], p: ['☠️', 'pp'], '?': ['?', 'pq'] };
 function art(g) {
+  if (GAMES[g] && GAMES[g].pz) return `<div class="fan">${GAMES[g].pz.map((c, i, a) => `<div class="card pzc ${PZ[c][1]}" style="transform:rotate(${(i - (a.length - 1) / 2) * 14}deg);margin:0 -14px"><span class="g">${PZ[c][0]}</span></div>`).join('')}</div>`;
   if (GAMES[g] && GAMES[g].cards) return `<div class="fan">${GAMES[g].cards.map((c, i, a) => card(c, i, a.length)).join('')}</div>`;
   if (g === 'chess' || g === 'checkers') {
     const pcs = g === 'chess' ? { 1: '♜', 2: '♞', 6: '♟', 9: '♟', 11: '♛', 13: '♞', 14: '♚' } : { 1: 'm', 3: 'm', 4: 'm', 9: 'M', 12: 'M', 14: 'M' };
@@ -82,8 +87,11 @@ em{display:block;width:72px;height:72px;border-radius:50%;box-shadow:inset 0 -6p
 .die s{border-radius:50%}.die s.on{background:#14171c}
 .mix{display:flex;flex-direction:column;align-items:center;gap:26px}.mix .fan .card{width:150px;height:212px}.mix .card u{font-size:90px;bottom:26px}.mix .card b{font-size:40px}.mix .card i{font-size:32px;top:52px}
 .mix .row{display:flex;align-items:center}
+.pzc{display:flex;align-items:center;justify-content:center;width:210px;height:296px}.pzc .g{font-size:120px;line-height:1}
+.pp{background:linear-gradient(160deg,#3a2a44,#1d1424)}
+.pq{width:270px;height:370px;background:repeating-linear-gradient(45deg,#5a1320 0 14px,#6d1a2a 14px 28px);border:5px solid #e8c66a}.pq .g{color:#e8c66a;font-weight:900;font-size:170px}
 </style><div class="wrap"><div class="art">${g ? art(g) : `<div class="mix">${`<div class="fan">${['As', 'Kh'].map((c, i, a) => card(c, i, a.length)).join('')}</div>`}<div class="row"><span class="pw big" style="margin:0 30px 0 0;font-size:150px">♞︎</span><div class="dice">${die(5)}${die(2)}</div></div></div>`}</div>
-<div class="txt"><div class="brand">ATUMAA</div>${g ? `<div class="top">${W.top}</div><h1>${G[lang][0]}</h1><p class="sub">${G[lang][1]}</p><span class="cta">${W.cta} →</span>`
+<div class="txt"><div class="brand">ATUMAA</div>${g ? `<div class="top">${G.top ? G.top[lang] : W.top}</div><h1>${G[lang][0]}</h1><p class="sub">${G[lang][1]}</p><span class="cta">${G.cta ? G.cta[lang] : W.cta} →</span>`
     : `<h1 class="gen" style="margin-top:40px">${W.all[0]}<br>${W.all[1]}</h1><p class="list">${W.list}</p>`}</div></div>`;
 }
 
