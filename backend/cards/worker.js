@@ -134,9 +134,9 @@ async function paid(env, tgId, pay, lang) {
 async function giftCard(env, user, id, note, lang) {
   if (!env.BOT_TOKEN || !user.tg) return null;
   const ru = lang === 'ru', picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/gift-${lang}.jpg`;
-  const caption = ru ? `🎁 ${user.name} прислал(а) вам запечатанный подарок в игре Atumaa.\n«${NOTES.ru[note]}»\n\nВнутри Алмаз или Яд. Принять или вернуть?` : `🎁 ${user.name} has sent you a sealed gift in the Atumaa game.\n“${NOTES.en[note]}”\n\nIt is a Diamond or it is Poison. Accept it, or send it back?`;
+  const caption = ru ? `💎 ATUMAA ЯД ☠️\n${user.name} бросает вам вызов.\n«${NOTES.ru[note]}»\n\nВас ждёт тайная карта. Примете или вернёте?` : `💎 ATUMAA POISON ☠️\n${user.name} challenges you.\n“${NOTES.en[note]}”\n\nA secret card is waiting. Will you accept it or return it?`;
   const result = { type: 'photo', id: 'g' + id, photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
-    reply_markup: { inline_keyboard: [[{ text: ru ? 'Открыть конверт' : 'Open the envelope', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=g-${id}` }]] } };
+    reply_markup: { inline_keyboard: [[{ text: ru ? 'Играть · 10 секунд' : 'Play · 10 seconds', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=g-${id}` }]] } };
   const r = await tgApi(env, 'savePreparedInlineMessage', { user_id: user.tg, result, allow_user_chats: true, allow_group_chats: true, allow_bot_chats: false, allow_channel_chats: false });
   return r.ok && r.result ? r.result.id : null;
 }
@@ -268,7 +268,10 @@ export default {
       try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, c.headers); }
       const user = await identify(body.auth, env, '');
       if (!user) return json({ error: 'auth' }, 401, c.headers);
-      return json(await acct(env, user.uid, '/rivals'), 200, c.headers);
+      // asked from a table of two: the record against the other person there, found by who they are
+      let vs = '';
+      if (typeof body.t === 'string' && /^[a-z0-9]{4,24}$/.test(body.t)) { try { vs = (await (await env.TABLE.get(env.TABLE.idFromName(body.t)).fetch('https://table/who', { method: 'POST', body: JSON.stringify({ uid: user.uid }) })).json()).uid || ''; } catch (e) { vs = ''; } }
+      return json(await acct(env, user.uid, '/rivals', { vs }), 200, c.headers);
     }
 
     // Quick Poison: a sealed card sent as an invitation, answered whenever the friend opens it
@@ -284,7 +287,7 @@ export default {
         const note = Number(body.note);
         if ((body.card !== 'd' && body.card !== 'p') || !NOTES.en[note]) return json({ error: 'gift' }, 400, c.headers);
         const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
-        const [st] = await ask(id, '/pg/make', { id, from: user, c: body.card, note, lang });
+        const [st] = await ask(id, '/pg/make', { id, from: user, c: body.card, note, lang, re: /^[a-z0-9]{6,16}$/.test(String(body.re || '')) });
         if (st !== 200) return json({ error: 'failed' }, 500, c.headers);
         await acct(env, user.uid, '/gifts', { add: id });
         return json({ id, prepared: await giftCard(env, user, id, note, lang) }, 200, c.headers);
@@ -305,8 +308,9 @@ export default {
           await Promise.all([acct(env, user.uid, '/rival', { uid: g.fromUid, name: g.from, game: 'gift', res: read ? 1 : -1 }), acct(env, g.fromUid, '/rival', { uid: user.uid, name: user.name, game: 'gift', res: read ? -1 : 1 })]);
           if (g.fromTg) {
             const ru = g.lang === 'ru', what = g.c === 'd' ? (ru ? 'Алмаз' : 'Diamond') : (ru ? 'Яд' : 'Poison'), did = g.took ? (ru ? 'принял(а)' : 'accepted') : (ru ? 'вернул(а)' : 'returned');
-            const text = ru ? `🎁 ${user.name} ${did} ваш подарок. Внутри был ${what}. ${read ? 'Вас раскусили.' : 'Вы перехитрили!'}` : `🎁 ${user.name} ${did} your gift. It was a ${what}. ${read ? 'They read you right.' : 'You fooled them!'}`;
-            await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? 'Отправить ещё' : 'Send another', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=poison` }]] } });
+            const text = ru ? `💎 ATUMAA ЯД ☠️\n${user.name} ответил(а) на ваш вызов: ${did} карту. Внутри был ${what}. ${read ? 'Вас раскусили.' : 'Вы перехитрили!'}` : `💎 ATUMAA POISON ☠️\n${user.name} answered your challenge and ${did} the card. It was a ${what}. ${read ? 'They caught you.' : 'You fooled them!'}`;
+            const app = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=`;
+            await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? 'Смотреть' : 'See it', url: app + 'g-' + id }, { text: ru ? (read ? 'Реванш' : 'Ещё вызов') : (read ? 'Revenge' : 'Challenge again'), url: app + 'quick' }]] } });
           }
         }
         delete g.fromUid; delete g.fromTg; delete g.fresh;
@@ -396,7 +400,8 @@ export class Table {
     const T = this.T;
     if (T.g.phase === 'over') { if (T.phase !== 'over') this.ctx.waitUntil(this.record()); T.phase = 'over'; T.overAt = Date.now(); T.again = []; } else T.deadline = Date.now() + (T.g.phase === 'show' ? T.g.wait || SHOW_MS : this.botTurn() ? BOT_MS : T.g.think || TURN_MS);
   }
-  botTurn() { const T = this.T, p = T.g && T.g.phase === 'play' ? T.players[T.g.turn] : null; return !!(p && p.bot); }
+  botSeat() { const T = this.T; return T.g && T.g.phase === 'play' ? E.botSeat(T.g, (i) => !!(T.players[i] && T.players[i].bot)) : -1; }
+  botTurn() { return this.botSeat() >= 0; }
   // bridge needs all four: whoever leaves is replaced by a bot rather than dropped
   retire(p, seat) {
     const T = this.T;
@@ -415,6 +420,11 @@ export class Table {
       return new Response('', { status: ++this.hits > GATE_MAX ? 429 : 200 });
     }
     if (url.pathname.startsWith('/pg/')) return this.sealed(url.pathname, await request.json());
+    if (url.pathname === '/who') { // the other person at a table of two, for someone who sits there
+      const T = await this.load(), b = await request.json(), ps = T ? T.players.filter((p) => !p.bot) : [];
+      const other = T && T.players.length === 2 && ps.length === 2 && ps.some((p) => p.uid === b.uid) ? ps.find((p) => p.uid !== b.uid) : null;
+      return new Response(JSON.stringify({ uid: other ? other.uid : '' }), { headers: { 'content-type': 'application/json' } });
+    }
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const b = await request.json();
@@ -524,14 +534,14 @@ export class Table {
     let G = await this.ctx.storage.get('G');
     if (path === '/pg/make') {
       if (G || (await this.load())) return out({}, 409);
-      G = { id: b.id, from: { uid: b.from.uid, name: b.from.name, tg: b.from.tg || 0 }, c: b.c, note: b.note, lang: b.lang, at: Date.now(), by: null, took: null };
+      G = { id: b.id, from: { uid: b.from.uid, name: b.from.name, tg: b.from.tg || 0 }, c: b.c, note: b.note, lang: b.lang, re: !!b.re, at: Date.now(), by: null, took: null };
       await this.ctx.storage.put('G', G);
       await this.ctx.storage.setAlarm(Date.now() + 7 * 24 * 3600000);
       return out({ id: G.id });
     }
     if (!G) return out({ error: 'gone' }, 404);
     // the card stays hidden from everyone but its sender until it has been answered
-    const shown = (uid) => ({ id: G.id, from: G.from.name, note: G.note, at: G.at, mine: G.from.uid === uid, done: !!G.by, ...(G.by ? { c: G.c, took: G.took, by: G.by.name, byMe: G.by.uid === uid } : G.from.uid === uid ? { c: G.c } : {}) });
+    const shown = (uid) => ({ id: G.id, from: G.from.name, note: G.note, at: G.at, mine: G.from.uid === uid, done: !!G.by, re: !!G.re, ...(G.by ? { c: G.c, took: G.took, by: G.by.name, byMe: G.by.uid === uid } : G.from.uid === uid ? { c: G.c } : {}) });
     if (path === '/pg/see') return out(shown(b.uid));
     if (path === '/pg/answer') {
       if (G.from.uid === b.user.uid) return out({ ...shown(b.user.uid), error: 'own' }, 403);
@@ -571,8 +581,8 @@ export class Table {
     if (T.phase === 'over') { if (now >= T.overAt + OVER_MS * this.keep()) return this.drop(); return this.save(); }
     if (now < T.deadline - 50) return this.save();
     if (this.botTurn()) {
-      const s = T.g.turn;
-      try { E.apply(T.g, s, E.botMove(T.g, s, rnd), rnd); } catch (e) { const a = E.autoMove(T.g); E.apply(T.g, a.seat, a.action, rnd); }
+      const s = this.botSeat();
+      try { E.apply(T.g, s, E.botMove(T.g, s, rnd, T.players[s].name), rnd); } catch (e) { const a = E.autoMove(T.g); E.apply(T.g, a.seat, a.action, rnd); }
       this.moved();
       await this.save();
       return this.cast();
@@ -648,7 +658,8 @@ export class Account {
     } else if (url.pathname === '/rivals') {
       const R = A.rivals || {};
       const list = Object.keys(R).map((uid) => ({ name: R[uid].name, g: R[uid].g, run: R[uid].run, at: R[uid].at })).sort((p, q) => q.at - p.at);
-      return new Response(JSON.stringify({ rivals: list }), { headers: { 'content-type': 'application/json' } });
+      const v = b && typeof b.vs === 'string' && R[b.vs] ? { name: R[b.vs].name, g: R[b.vs].g, run: R[b.vs].run, at: R[b.vs].at } : null;
+      return new Response(JSON.stringify({ rivals: list, vs: v }), { headers: { 'content-type': 'application/json' } });
     } else if (url.pathname === '/gifts') { // the sealed gifts I have sent, newest first
       if (b.add) { A.gifts = [b.add, ...(A.gifts || [])].slice(0, 20); await this.ctx.storage.put('A', A); }
       return new Response(JSON.stringify({ gifts: A.gifts || [] }), { headers: { 'content-type': 'application/json' } });

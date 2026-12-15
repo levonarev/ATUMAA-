@@ -14,8 +14,8 @@ const GAMES = {
   checkers: { en: ['Checkers', 'Russian checkers, one on one.'], ru: ['Шашки', 'Русские шашки, один на один.'] },
   backgammon: { en: ['Backgammon', 'Roll the dice. Your move.'], ru: ['Нарды', 'Бросайте кости. Ваш ход.'] },
   poison: { en: ['Poison', 'Only at Atumaa. A Diamond, or Poison? Read your friend.'], ru: ['Яд', 'Только в Atumaa. Алмаз или яд? Раскусите друга.'], pz: ['d', 'p'] },
-  // the sealed gift: the invitation is itself the first move
-  gift: { en: ['A sealed gift', 'A Diamond, or Poison? Accept it, or send it back.'], ru: ['Подарок', 'Алмаз или яд? Примите или верните.'], pz: ['?'], top: { en: 'SOMEONE SENT YOU', ru: 'ВАМ ПРИСЛАЛИ' }, cta: { en: 'Open the envelope', ru: 'Открыть конверт' } },
+  // Quick Poison: the invitation is itself the first move
+  gift: { en: ['Poison', 'A secret card is waiting. Will you accept it, or return it?'], ru: ['Яд', 'Вас ждёт тайная карта. Примете или вернёте?'], pz: ['d', '?', 'p'], top: { en: 'YOU ARE CHALLENGED', ru: 'ВАМ БРОСИЛИ ВЫЗОВ' }, cta: { en: 'Play · 10 seconds', ru: 'Играть · 10 секунд' } },
 };
 const WORDS = { en: { top: 'YOU ARE INVITED', cta: 'Your seat is waiting', all: ['Play together.', 'Wherever you are.'], list: 'CARDS · CHESS · CHECKERS · BACKGAMMON' }, ru: { top: 'ВАС ЗОВУТ ЗА СТОЛ', cta: 'Место ждёт', all: ['Играйте вместе.', 'Где бы вы ни были.'], list: 'КАРТЫ · ШАХМАТЫ · ШАШКИ · НАРДЫ' } };
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
@@ -25,7 +25,7 @@ const card = (c, i, n) => {
   return `<div class="card${red ? ' red' : ''}" style="transform:rotate(${a}deg) translateY(${Math.abs(a) * 1.4}px);margin:0 -34px"><b>${r}</b><i>${SUIT[c[1]]}</i><u>${SUIT[c[1]]}</u></div>`;
 };
 const die = (n) => { const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n]; return `<div class="die">${Array.from({ length: 9 }, (_, i) => `<s class="${on.includes(i) ? 'on' : ''}"></s>`).join('')}</div>`; };
-const PZ = { d: ['💎', 'pd'], p: ['☠️', 'pp'], '?': ['?', 'pq'] };
+const PZ = { d: ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 9h20l9 11-19 21L5 20z" fill="#bfeeff"/><path d="M14 9l-9 11h38L34 9z" fill="#7fd6ff"/><path d="M5 20l19 21 0-21z" fill="#4fb8ee"/><path d="M24 20v21l19-21z" fill="#2a8fd0"/><path d="M14 9l5 11 5-11 5 11 5-11" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" opacity=".9"/><path d="M19 20l5 21 5-21" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/></svg>', 'pd'], p: ['<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="19.5" y="4" width="9" height="5" rx="1.5" fill="#b98a4a"/><path d="M20.5 9h7v9.5a13 13 0 1 1-7 0z" fill="#2b1836" stroke="#c9a2e6" stroke-width="1.6"/><path d="M12.6 30a11.4 11.4 0 0 0 22.8 0c-4-2.6-7.4 1.6-11.4 0s-7.400-2.200-11.400 0z" fill="#7dff6a"/><circle cx="24" cy="29.500" r="6.200" fill="#f4f1e6"/><circle cx="21.700" cy="28.700" r="1.700" fill="#2b1836"/><circle cx="26.300" cy="28.700" r="1.700" fill="#2b1836"/><path d="M21.500 35.700h5v2.600a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1z" fill="#f4f1e6"/><path d="M24 35.500v3.600M22.700 35.700v3.300M25.300 35.700v3.300" stroke="#2b1836" stroke-width=".7"/></svg>', 'pp'], '?': ['?', 'pq'] };
 function art(g) {
   if (GAMES[g] && GAMES[g].pz) return `<div class="fan">${GAMES[g].pz.map((c, i, a) => `<div class="card pzc ${PZ[c][1]}" style="transform:rotate(${(i - (a.length - 1) / 2) * 14}deg);margin:0 -14px"><span class="g">${PZ[c][0]}</span></div>`).join('')}</div>`;
   if (GAMES[g] && GAMES[g].cards) return `<div class="fan">${GAMES[g].cards.map((c, i, a) => card(c, i, a.length)).join('')}</div>`;
@@ -46,7 +46,7 @@ function page(g, lang) {
   return `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1200px;height:800px;font-family:Inter,'DejaVu Sans',sans-serif;color:#fbf7ea;overflow:hidden;
-  background:radial-gradient(120% 95% at 50% 28%, ${boardGame ? '#2c3d63, #16213c 60%, #0a1122' : '#1f7a4f, #0f4a31 60%, #072517'})}
+  background:radial-gradient(120% 95% at 50% 28%, ${G && G.pz ? '#74307f, #431a52 60%, #1f0b2a' : boardGame ? '#2c3d63, #16213c 60%, #0a1122' : '#1f7a4f, #0f4a31 60%, #072517'})}
 body:before{content:'';position:absolute;inset:26px;border:2px solid rgba(232,198,106,.55);border-radius:34px}
 .wrap{position:absolute;inset:0;display:flex;align-items:center;padding:0 90px;gap:60px}
 .art{flex:0 0 430px;display:flex;justify-content:center;align-items:center;height:520px}
@@ -87,9 +87,9 @@ em{display:block;width:72px;height:72px;border-radius:50%;box-shadow:inset 0 -6p
 .die s{border-radius:50%}.die s.on{background:#14171c}
 .mix{display:flex;flex-direction:column;align-items:center;gap:26px}.mix .fan .card{width:150px;height:212px}.mix .card u{font-size:90px;bottom:26px}.mix .card b{font-size:40px}.mix .card i{font-size:32px;top:52px}
 .mix .row{display:flex;align-items:center}
-.pzc{display:flex;align-items:center;justify-content:center;width:210px;height:296px}.pzc .g{font-size:120px;line-height:1}
+.pzc{display:flex;align-items:center;justify-content:center;width:210px;height:296px}.pzc .g{font-size:120px;line-height:1;display:flex}.pzc .g svg{width:150px}
 .pp{background:linear-gradient(160deg,#3a2a44,#1d1424)}
-.pq{width:270px;height:370px;background:repeating-linear-gradient(45deg,#5a1320 0 14px,#6d1a2a 14px 28px);border:5px solid #e8c66a}.pq .g{color:#e8c66a;font-weight:900;font-size:170px}
+.pq{z-index:1;background:repeating-linear-gradient(45deg,#5a1320 0 14px,#6d1a2a 14px 28px);border:5px solid #e8c66a}.pq .g{color:#e8c66a;font-weight:900;font-size:170px}
 </style><div class="wrap"><div class="art">${g ? art(g) : `<div class="mix">${`<div class="fan">${['As', 'Kh'].map((c, i, a) => card(c, i, a.length)).join('')}</div>`}<div class="row"><span class="pw big" style="margin:0 30px 0 0;font-size:150px">♞︎</span><div class="dice">${die(5)}${die(2)}</div></div></div>`}</div>
 <div class="txt"><div class="brand">ATUMAA</div>${g ? `<div class="top">${G.top ? G.top[lang] : W.top}</div><h1>${G[lang][0]}</h1><p class="sub">${G[lang][1]}</p><span class="cta">${G.cta ? G.cta[lang] : W.cta} →</span>`
     : `<h1 class="gen" style="margin-top:40px">${W.all[0]}<br>${W.all[1]}</h1><p class="list">${W.list}</p>`}</div></div>`;

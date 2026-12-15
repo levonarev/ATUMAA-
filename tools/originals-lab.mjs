@@ -42,7 +42,7 @@ function poisonGame(n, who, seal) {
   while (st.phase !== 'over') {
     const i = st.turn, pol = PZ[who[i]];
     if (st.stage === 'offer') { const left = st.rounds - st.round; P.apply(st, i, { t: 'offer', c: pol.send(st, i), seal: seal && st.players[i].seal && rnd() < 1 / left }); } else {
-      const s = st.players[st.players.findIndex((_, k) => P.target(st, k) === i)], o = s.offer;
+      const s = st.players[st.players.findIndex((_, k) => P.target(st, k) === i)], o = s.offer; // the sender
       P.apply(st, i, { t: pol.take(s.d + (o.c === 'd' ? 1 : 0), s.p + (o.c === 'p' ? 1 : 0)) ? 'accept' : 'return' });
     }
   }
@@ -60,9 +60,9 @@ function poisonReport() {
   for (const [a, b] of [['coin', 'coin'], ['mix', 'coin'], ['sharp', 'coin'], ['sharp', 'mix'], ['coin', 'trusting'], ['coin', 'wary'], ['mix', 'poisoner'], ['sharp', 'poisoner'], ['poisoner', 'coin']]) {
     const r = poisonDuel(a, b, G); row(a + ' v ' + b, pct(r.w, G), pct(r.l, G), pct(r.d, G), f2(r.diff));
   }
-  head('POISON: how often a match ends level');
+  head('POISON: how often a match is level after six rounds (and goes to sudden death)');
   row('table', 'draws');
-  for (const n of [2, 3, 4]) for (const seal of [true, false]) { let d = 0; for (let g = 0; g < G; g++) if (poisonGame(n, Array(n).fill('mix'), seal).winner === null) d++; row(n + ' players, seal ' + (seal ? 'on' : 'off'), pct(d, G)); }
+  for (const n of [2, 3, 4]) for (const seal of [true, false]) { let d = 0; for (let g = 0; g < G; g++) if (poisonGame(n, Array(n).fill('mix'), seal).sudden) d++; row(n + ' players, seal ' + (seal ? 'on' : 'off'), pct(d, G)); }
   head('POISON: does the scoring table matter? (sharp v coin, two players)');
   row('who scores what', 'sharp wins', 'coin wins', 'draws');
   const tables = {

@@ -209,10 +209,11 @@ export class HostTable {
   }
   beat() {
     const T = this.T;
-    if (T.phase === 'play' && T.g.phase === 'play' && T.players[T.g.turn] && T.players[T.g.turn].bot) {
+    const bot = T.phase === 'play' && T.g.phase === 'play' ? E.botSeat(T.g, (i) => !!(T.players[i] && T.players[i].bot)) : -1;
+    if (bot >= 0) {
       if (this.botSeq !== T.g.seq) { this.botSeq = T.g.seq; return; } // a second to "think"
-      const s = T.g.turn;
-      try { E.apply(T.g, s, E.botMove(T.g, s)); } catch (e) { const auto = E.autoMove(T.g); E.apply(T.g, auto.seat, auto.action); }
+      const s = bot;
+      try { E.apply(T.g, s, E.botMove(T.g, s, Math.random, T.players[s].name)); } catch (e) { const auto = E.autoMove(T.g); E.apply(T.g, auto.seat, auto.action); }
       this.botSeq = -1;
       this.moved();
       return this.cast();
