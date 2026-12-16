@@ -140,7 +140,7 @@ async function keyed(env, user, gifts) {
   return gifts;
 }
 // the words of a Quick Poison challenge, the same on the share card and in the bot's message
-const challengeText = (name, note, lang) => (lang === 'ru' ? `💎 ATUMAA ЯД ☠️\n${name} говорит: «${NOTES.ru[note]}»\nА вы бы поверили?` : `💎 ATUMAA POISON ☠️\n${name} says, “${NOTES.en[note]}”\nWould you?`);
+const challengeText = (name, note, lang) => (lang === 'ru' ? `💎 ATUMAA · ТАЙНАЯ КАРТА\n${name} говорит: «${NOTES.ru[note]}»\nА вы бы поверили?` : `💎 ATUMAA · THE SECRET CARD\n${name} says, “${NOTES.en[note]}”\nWould you?`);
 const appLink = (env, start) => `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=${start}`;
 // a Telegram player's number, from who they are here (a guest has none)
 const tgOf = (uid) => (/^t\d{1,16}$/.test(uid || '') ? Number(uid.slice(1)) : 0);
@@ -359,8 +359,8 @@ export default {
           const read = giftRead(g.c, g.took);
           await Promise.all([acct(env, user.uid, '/rival', { uid: g.fromUid, name: g.from, game: 'gift', res: read ? 1 : -1 }), acct(env, g.fromUid, '/rival', { uid: user.uid, name: user.name, game: 'gift', res: read ? -1 : 1 })]);
           if (g.fromTg) {
-            const ru = g.lang === 'ru', what = g.c === 'd' ? (ru ? 'Алмаз' : 'Diamond') : (ru ? 'Яд' : 'Poison'), did = g.took ? (ru ? 'принял(а)' : 'accepted') : (ru ? 'вернул(а)' : 'returned');
-            const text = ru ? `💎 ATUMAA ЯД ☠️\n${user.name} ответил(а) на ваш вызов: ${did} карту. Внутри был ${what}. ${read ? 'Вас раскусили.' : 'Вы перехитрили!'}` : `💎 ATUMAA POISON ☠️\n${user.name} answered your challenge and ${did} the card. It was a ${what}. ${read ? 'They caught you.' : 'You fooled them!'}`;
+            const ru = g.lang === 'ru', what = g.c === 'd' ? (ru ? 'Алмаз' : 'Diamond') : (ru ? 'Жало' : 'Sting'), did = g.took ? (ru ? 'принял(а)' : 'accepted') : (ru ? 'вернул(а)' : 'returned');
+            const text = ru ? `💎 ATUMAA · ТАЙНАЯ КАРТА\n${user.name} ответил(а) на ваш вызов: ${did} карту. Внутри: ${what}. ${read ? 'Вас раскусили.' : 'Вы перехитрили!'}` : `💎 ATUMAA · THE SECRET CARD\n${user.name} answered your challenge and ${did} the card. It was a ${what}. ${read ? 'They caught you.' : 'You fooled them!'}`;
             await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? 'Смотреть' : 'See it', url: appLink(env, 'g-' + id) }, { text: ru ? (read ? 'Реванш' : 'Ещё вызов') : (read ? 'Revenge' : 'Challenge again'), url: appLink(env, 'quick') }]] } });
           }
         }
@@ -656,7 +656,7 @@ export class Table {
   async invitation(player, lang) {
     const T = this.T, env = this.env;
     if (!env.BOT_TOKEN || !player.tg) return null;
-    const names = { en: { durak: 'Durak', 21: 'Blackjack (21)', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge', chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon', poison: 'Poison' }, ru: { durak: 'Дурак', 21: 'Очко (21)', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж', chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды', poison: 'Яд' } };
+    const names = { en: { durak: 'Durak', 21: 'Blackjack (21)', bust: 'Bust', seka: 'Seka', poker: 'Poker', bridge: 'Bridge', chess: 'Chess', checkers: 'Checkers', backgammon: 'Backgammon', poison: 'The Secret Card' }, ru: { durak: 'Дурак', 21: 'Очко (21)', bust: 'Перебор', seka: 'Сека', poker: 'Покер', bridge: 'Бридж', chess: 'Шахматы', checkers: 'Шашки', backgammon: 'Нарды', poison: 'Тайная карта' } };
     const board = E.BOARD.includes(T.game), mark = { chess: '♟', checkers: '⚪', backgammon: '🎲' }[T.game];
     if (T.title) player = { ...player, name: `${player.name} («${T.title}»)` };
     const caption = lang === 'ru'
