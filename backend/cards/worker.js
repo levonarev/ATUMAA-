@@ -146,7 +146,7 @@ const appLink = (env, start) => `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}
 const tgOf = (uid) => (/^t\d{1,16}$/.test(uid || '') ? Number(uid.slice(1)) : 0);
 async function giftCard(env, user, id, note, lang) {
   if (!env.BOT_TOKEN || !user.tg) return null;
-  const ru = lang === 'ru', picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/gift-${lang}.jpg`;
+  const ru = lang === 'ru', picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/gift-${lang}.jpg?v=3`;
   const caption = challengeText(user.name, note, lang);
   const result = { type: 'photo', id: 'g' + id, photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
     reply_markup: { inline_keyboard: [[{ text: ru ? 'Играть · 10 секунд' : 'Play now · 10 seconds', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=g-${id}` }]] } };
@@ -663,7 +663,7 @@ export class Table {
       ? (board ? `${mark} ${player.name} зовёт сыграть: «${names.ru[T.game]}», один на один. Место ждёт.` : `🃏 ${player.name} зовёт за стол: «${names.ru[T.game]}», мест: ${T.seats}. Садитесь, пока стол свободен.`)
         : (board ? `${mark} ${player.name} invites you to a game of ${names.en[T.game]}, one on one. Your seat is waiting.` : `🃏 ${player.name} invites you to the table: ${names.en[T.game]}, ${T.seats} seats. Sit down while there is room.`);
     const link = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=t-${T.id}`;
-    const picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/${T.game}-${lang}.jpg`; // one picture per game and language
+    const picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/${T.game}-${lang}.jpg?v=3`; // one picture per game and language
     const result = { type: 'photo', id: T.id + Date.now().toString(36), photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
       reply_markup: { inline_keyboard: [[{ text: lang === 'ru' ? 'Сесть за стол' : 'Join the table', url: link }]] } };
     try {
