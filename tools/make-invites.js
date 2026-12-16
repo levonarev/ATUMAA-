@@ -15,7 +15,7 @@ const GAMES = {
   backgammon: { en: ['Backgammon', 'Roll the dice. Your move.'], ru: ['Нарды', 'Бросайте кости. Ваш ход.'] },
   poison: { en: ['Poison', 'Only at Atumaa. A Diamond, or Poison? Read your friend.'], ru: ['Яд', 'Только в Atumaa. Алмаз или яд? Раскусите друга.'], pz: ['d', 'p'] },
   // Quick Poison: the invitation is itself the first move
-  gift: { en: ['Poison', 'A secret card is waiting. Will you accept it, or return it?'], ru: ['Яд', 'Вас ждёт тайная карта. Примете или вернёте?'], pz: ['d', '?', 'p'], top: { en: 'YOU ARE CHALLENGED', ru: 'ВАМ БРОСИЛИ ВЫЗОВ' }, cta: { en: 'Play · 10 seconds', ru: 'Играть · 10 секунд' } },
+  gift: { en: ['Poison', 'A secret card: a Diamond, or Poison. Would you take it?'], ru: ['Яд', 'Тайная карта: Алмаз или Яд. А вы бы приняли?'], pz: ['d', '?', 'p'], top: { en: 'YOU ARE CHALLENGED', ru: 'ВАМ БРОСИЛИ ВЫЗОВ' }, cta: { en: 'Play now · 10 seconds', ru: 'Играть · 10 секунд' } },
 };
 const WORDS = { en: { top: 'YOU ARE INVITED', cta: 'Your seat is waiting', all: ['Play together.', 'Wherever you are.'], list: 'CARDS · CHESS · CHECKERS · BACKGAMMON' }, ru: { top: 'ВАС ЗОВУТ ЗА СТОЛ', cta: 'Место ждёт', all: ['Играйте вместе.', 'Где бы вы ни были.'], list: 'КАРТЫ · ШАХМАТЫ · ШАШКИ · НАРДЫ' } };
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };

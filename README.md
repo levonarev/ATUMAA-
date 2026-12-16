@@ -417,7 +417,7 @@ same time, and may add a **whisper** (one of eight one-tap lines the other reads
 Each then accepts or returns the card unseen. A right read scores 2 for the recipient (a Diamond
 accepted, a Poison returned); a successful bluff scores 2 for the sender. Once a match a card may
 carry the Golden Seal: it counts double and the recipient sees the seal. If the leaders are level
-after six rounds, **sudden death**: one last envelope between two of them decides the match.
+after six rounds, **sudden death** among everyone who is level: each sends one more envelope, whoever takes the most is ahead, and it repeats among those still level. After three such rounds the leaders share the victory. The result screen shows the level score and the deciding envelope.
 The bots have characters a player can learn (Mila trusts, Oscar stings, Vera studies you).
 The engine reports who may act now (`waiting`), so the server, the trial host and the bot table
 let several seats choose at once without special cases elsewhere.
@@ -435,6 +435,8 @@ Counted separately (GoatCounter events under `cards/gift/`): `created`, `share-o
 `share-confirmed`, `share-cancelled`, `opened` (once per envelope and browser), `answered`,
 `return-created`, `return-answered`; and `cards/poison/match-done` for a finished match between
 people. Only `share-confirmed` means a message was really sent.
+
+A challenge or a table can be sent to one rival in particular (from My Rivals, or "send one back" after an envelope): the server keeps an opaque key per rival, never shown as an account id, delivers it to that person only, tells them through the bot when they use Telegram, and lists it under "waiting for you" in the lobby and on the home page until they deal with it.
 
 **My Rivals** keeps each player's record against everyone they have met: every finished game at a
 friends' table and every answered envelope is written into both players' accounts (`POST /rivals`

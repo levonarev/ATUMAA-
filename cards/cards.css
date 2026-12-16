@@ -539,3 +539,36 @@ body.pz .giftbtn, .giftbtn { border-color: #b98ad6; background: linear-gradient(
 .brandline { display: flex; align-items: center; justify-content: center; gap: 8px; } .brandline i svg { width: 18px; display: block; }
 .pzbig svg { width: 58px; display: inline-block; }
 @media (max-height: 620px) { .pzlast { gap: 2px; font-size: 12.5px; } .pzlast li { padding: 1px 8px; } .pzlast .pzc.sm { width: 18px; height: 25px; } .sealbtn { min-height: 38px; } .whrow { padding-bottom: 2px; } .hand.pz { padding: 2px 0; } .hand.pz .mine { display: none; } }
+
+/* Poison, laid out to use the whole screen: the table's middle takes the room that is left, the
+   cards grow with the height of the phone, and the whispers sit in rows with nothing to scroll */
+.table .centre.pz { display: flex; flex: 1 1 auto; min-height: 0; overflow-y: auto; justify-content: safe center; padding: 6px 12px; gap: clamp(6px, 1.6vh, 16px); }
+.hand.pz { gap: clamp(12px, 5vw, 30px); padding: clamp(2px, 1.2vh, 12px) 0; }
+.hand.pz .pzc { width: clamp(40px, 12vh, 104px); height: clamp(54px, 16.6vh, 144px); border-radius: clamp(8px, 1.4vh, 13px); }
+.hand.pz .pzpile { min-width: clamp(96px, 30vw, 150px); padding: clamp(5px, 1.1vh, 12px) 10px; font-size: clamp(13.5px, 2vh, 17px); }
+.hand.pz .pzc u svg { width: clamp(20px, 3.4vh, 30px); height: auto; }
+.pzc.big { width: clamp(60px, 17vh, 150px); height: clamp(84px, 23.8vh, 210px); border-radius: clamp(10px, 1.8vh, 18px); }
+.pzc.big.back b { font-size: clamp(30px, 8vh, 72px); }
+.pznote.say { font-size: clamp(16px, 2.6vh, 22px); }
+.pzlast { font-size: clamp(12.5px, 1.9vh, 16px); width: min(100%, 460px); }
+.pzlast .pzc.sm { width: clamp(18px, 3.6vh, 32px); height: clamp(25px, 5vh, 44px); }
+.whrow { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 5px 6px; padding: 2px 8px 6px; }
+.whrow span { flex: 0 0 100%; text-align: center; }
+.whrow .chip { min-height: 30px; padding: 3px 10px; font-size: clamp(12.5px, 1.75vh, 14.5px); }
+@media (max-height: 620px) { .whrow span { display: none; } .whrow { gap: 3px 4px; padding: 0 6px 2px; } .whrow .chip { min-height: 26px; padding: 2px 8px; font-size: 12px; } }
+
+/* the result of a sudden death: the level score, then the envelope that settled it */
+.pzreg { margin: 4px 0 0; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); text-align: center; }
+.pzreg.dec { margin-top: 10px; color: var(--venom, #8dff7a); font-weight: 800; }
+.pzlast.decisive { margin: 4px auto 0; text-align: left; font-size: 14px; }
+.pzlast.decisive li { flex-wrap: wrap; padding: 6px 10px; }
+.pzlast.decisive b { flex: 0 0 100%; padding-left: 34px; }
+.over .panel .pzlast .pzc.sm { width: 26px; height: 36px; }
+
+/* a challenge for one person, and what is waiting for me */
+.forwho { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--brass); background: rgba(232, 198, 106, .12); }
+.forwho b { color: var(--brass); font-size: 16px; } .forwho .link { min-height: 0; padding: 0; font-size: 13px; }
+.answered.inv { border-color: #b98ad6; background: rgba(120, 50, 140, .3); }
+.answered.inv i { background: var(--venom, #8dff7a); box-shadow: 0 0 0 4px rgba(141, 255, 122, .22); animation: beat 1.2s ease-in-out infinite; }
+.answered + .answered { margin-top: -4px; }
+@media (prefers-reduced-motion: reduce) { .answered.inv i { animation: none; } }

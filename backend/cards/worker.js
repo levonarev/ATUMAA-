@@ -131,12 +131,25 @@ async function paid(env, tgId, pay, lang) {
   }
 }
 // the envelope as a Telegram card with a button; null where the bot cannot prepare one (a browser guest)
+// Once a challenge is answered, each of the two is told the other's key in their own book, so the
+// next challenge can go to the same person. Who that person is to the server never leaves it.
+async function keyed(env, user, gifts) {
+  const uids = [...new Set(gifts.map((g) => g && g._o).filter(Boolean))];
+  const keys = uids.length ? (await acct(env, user.uid, '/rkey', { uids })).keys || {} : {};
+  for (const g of gifts) if (g && g._o) { if (keys[g._o]) g.k = keys[g._o]; delete g._o; }
+  return gifts;
+}
+// the words of a Quick Poison challenge, the same on the share card and in the bot's message
+const challengeText = (name, note, lang) => (lang === 'ru' ? `💎 ATUMAA ЯД ☠️\n${name} говорит: «${NOTES.ru[note]}»\nА вы бы поверили?` : `💎 ATUMAA POISON ☠️\n${name} says, “${NOTES.en[note]}”\nWould you?`);
+const appLink = (env, start) => `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=${start}`;
+// a Telegram player's number, from who they are here (a guest has none)
+const tgOf = (uid) => (/^t\d{1,16}$/.test(uid || '') ? Number(uid.slice(1)) : 0);
 async function giftCard(env, user, id, note, lang) {
   if (!env.BOT_TOKEN || !user.tg) return null;
   const ru = lang === 'ru', picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/gift-${lang}.jpg`;
-  const caption = ru ? `💎 ATUMAA ЯД ☠️\n${user.name} бросает вам вызов.\n«${NOTES.ru[note]}»\n\nВас ждёт тайная карта. Примете или вернёте?` : `💎 ATUMAA POISON ☠️\n${user.name} challenges you.\n“${NOTES.en[note]}”\n\nA secret card is waiting. Will you accept it or return it?`;
+  const caption = challengeText(user.name, note, lang);
   const result = { type: 'photo', id: 'g' + id, photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
-    reply_markup: { inline_keyboard: [[{ text: ru ? 'Играть · 10 секунд' : 'Play · 10 seconds', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=g-${id}` }]] } };
+    reply_markup: { inline_keyboard: [[{ text: ru ? 'Играть · 10 секунд' : 'Play now · 10 seconds', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=g-${id}` }]] } };
   const r = await tgApi(env, 'savePreparedInlineMessage', { user_id: user.tg, result, allow_user_chats: true, allow_group_chats: true, allow_bot_chats: false, allow_channel_chats: false });
   return r.ok && r.result ? r.result.id : null;
 }
@@ -274,6 +287,31 @@ export default {
       return json(await acct(env, user.uid, '/rivals', { vs }), 200, c.headers);
     }
 
+    // My Rivals: call one of them to the table I have just opened; an invitation I have dealt with
+    if ((url.pathname === '/rivals/invite' || url.pathname === '/inbox/done') && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, c.headers); }
+      const user = await identify(body.auth, env, body.name);
+      if (!user) return json({ error: 'auth' }, 401, c.headers);
+      const id = String(body.id || body.t || '');
+      if (!/^[a-z0-9]{4,24}$/.test(id)) return json({ error: 'id' }, 400, c.headers);
+      if (url.pathname === '/inbox/done') { await acct(env, user.uid, '/inbox', { del: id }); return json({}, 200, c.headers); }
+      if (await rationed()) return json({ error: 'slow down' }, 429, c.headers);
+      const who = await acct(env, user.uid, '/rkey', { k: String(body.to || '') });
+      if (!who.uid) return json({ error: 'rival' }, 404, c.headers);
+      let seat = {};
+      try { seat = await (await env.TABLE.get(env.TABLE.idFromName(id)).fetch('https://table/who', { method: 'POST', body: JSON.stringify({ uid: user.uid }) })).json(); } catch (e) { seat = {}; }
+      if (!seat.sits) return json({ error: 'table' }, 403, c.headers);
+      await acct(env, who.uid, '/inbox', { add: { kind: 't', id, from: user.name, game: seat.game } });
+      let told = false;
+      if (tgOf(who.uid)) {
+        const ru = body.lang === 'ru';
+        const r = await tgApi(env, 'sendMessage', { chat_id: tgOf(who.uid), text: ru ? `🃏 ${user.name} зовёт вас за стол в Atumaa. Место ждёт.` : `🃏 ${user.name} invites you to a table at Atumaa. Your seat is waiting.`, reply_markup: { inline_keyboard: [[{ text: ru ? 'Сесть за стол' : 'Take a seat', url: appLink(env, 't-' + id) }]] } });
+        told = !!r.ok;
+      }
+      return json({ to: who.name, told }, 200, c.headers);
+    }
+
     // Quick Poison: a sealed card sent as an invitation, answered whenever the friend opens it
     if (url.pathname.startsWith('/poison/') && request.method === 'POST') {
       let body;
@@ -287,33 +325,47 @@ export default {
         const note = Number(body.note);
         if ((body.card !== 'd' && body.card !== 'p') || !NOTES.en[note]) return json({ error: 'gift' }, 400, c.headers);
         const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
-        const [st] = await ask(id, '/pg/make', { id, from: user, c: body.card, note, lang, re: /^[a-z0-9]{6,16}$/.test(String(body.re || '')) });
+        // for one rival in particular (chosen in My Rivals), or for whoever the link is sent to
+        const who = body.to ? await acct(env, user.uid, '/rkey', { k: String(body.to) }) : {};
+        if (body.to && !who.uid) return json({ error: 'rival' }, 404, c.headers);
+        const [st] = await ask(id, '/pg/make', { id, from: user, c: body.card, note, lang, re: /^[a-z0-9]{6,16}$/.test(String(body.re || '')), to: who.uid ? { uid: who.uid, name: who.name } : null });
         if (st !== 200) return json({ error: 'failed' }, 500, c.headers);
         await acct(env, user.uid, '/gifts', { add: id });
-        return json({ id, prepared: await giftCard(env, user, id, note, lang) }, 200, c.headers);
+        if (!who.uid) return json({ id, prepared: await giftCard(env, user, id, note, lang) }, 200, c.headers);
+        await acct(env, who.uid, '/inbox', { add: { kind: 'g', id, from: user.name } });
+        let told = false;
+        if (tgOf(who.uid)) { const r = await tgApi(env, 'sendMessage', { chat_id: tgOf(who.uid), text: challengeText(user.name, note, lang), reply_markup: { inline_keyboard: [[{ text: lang === 'ru' ? 'Играть · 10 секунд' : 'Play now · 10 seconds', url: appLink(env, 'g-' + id) }]] } }); told = !!r.ok; }
+        return json({ id, to: who.name, told }, 200, c.headers);
       }
       const id = String(body.id || '');
       if (url.pathname === '/poison/mine') {
         const ids = (await acct(env, user.uid, '/gifts')).gifts || [];
         const all = await Promise.all(ids.slice(0, 12).map((g) => ask(g, '/pg/see', { uid: user.uid })));
-        return json({ gifts: all.filter((x) => x[0] === 200).map((x) => x[1]) }, 200, c.headers);
+        // what is waiting for me: challenges I have not answered, tables I was called to
+        const box = (await acct(env, user.uid, '/inbox', {})).inbox || [], inbox = [];
+        for (const m of box.slice(0, 8)) {
+          if (m.kind === 'g') { const [st2, g] = await ask(m.id, '/pg/see', { uid: user.uid }); if (st2 !== 200 || g.done) { await acct(env, user.uid, '/inbox', { del: m.id }); continue; } }
+          inbox.push(m);
+        }
+        return json({ gifts: await keyed(env, user, all.filter((x) => x[0] === 200).map((x) => x[1])), inbox }, 200, c.headers);
       }
       if (!/^[a-z0-9]{6,16}$/.test(id)) return json({ error: 'gift' }, 400, c.headers);
-      if (url.pathname === '/poison/see') { const [st, g] = await ask(id, '/pg/see', { uid: user.uid }); return json(g, st, c.headers); }
+      if (url.pathname === '/poison/see') { const [st, g] = await ask(id, '/pg/see', { uid: user.uid }); await keyed(env, user, [g]); return json(g, st, c.headers); }
       if (url.pathname === '/poison/answer') {
         const [st, g] = await ask(id, '/pg/answer', { user, take: !!body.take });
         if (st === 200 && g.fresh) {
+          await acct(env, user.uid, '/inbox', { del: id });
           // both books remember it, and the sender hears how it went if the bot may write to them
           const read = giftRead(g.c, g.took);
           await Promise.all([acct(env, user.uid, '/rival', { uid: g.fromUid, name: g.from, game: 'gift', res: read ? 1 : -1 }), acct(env, g.fromUid, '/rival', { uid: user.uid, name: user.name, game: 'gift', res: read ? -1 : 1 })]);
           if (g.fromTg) {
             const ru = g.lang === 'ru', what = g.c === 'd' ? (ru ? 'Алмаз' : 'Diamond') : (ru ? 'Яд' : 'Poison'), did = g.took ? (ru ? 'принял(а)' : 'accepted') : (ru ? 'вернул(а)' : 'returned');
             const text = ru ? `💎 ATUMAA ЯД ☠️\n${user.name} ответил(а) на ваш вызов: ${did} карту. Внутри был ${what}. ${read ? 'Вас раскусили.' : 'Вы перехитрили!'}` : `💎 ATUMAA POISON ☠️\n${user.name} answered your challenge and ${did} the card. It was a ${what}. ${read ? 'They caught you.' : 'You fooled them!'}`;
-            const app = `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=`;
-            await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? 'Смотреть' : 'See it', url: app + 'g-' + id }, { text: ru ? (read ? 'Реванш' : 'Ещё вызов') : (read ? 'Revenge' : 'Challenge again'), url: app + 'quick' }]] } });
+            await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? 'Смотреть' : 'See it', url: appLink(env, 'g-' + id) }, { text: ru ? (read ? 'Реванш' : 'Ещё вызов') : (read ? 'Revenge' : 'Challenge again'), url: appLink(env, 'quick') }]] } });
           }
         }
-        delete g.fromUid; delete g.fromTg; delete g.fresh;
+        await keyed(env, user, [g]);
+        delete g.fromUid; delete g.fromTg; delete g.fresh; delete g._o;
         return json(g, st, c.headers);
       }
       return json({ error: 'not found' }, 404, c.headers);
@@ -423,7 +475,7 @@ export class Table {
     if (url.pathname === '/who') { // the other person at a table of two, for someone who sits there
       const T = await this.load(), b = await request.json(), ps = T ? T.players.filter((p) => !p.bot) : [];
       const other = T && T.players.length === 2 && ps.length === 2 && ps.some((p) => p.uid === b.uid) ? ps.find((p) => p.uid !== b.uid) : null;
-      return new Response(JSON.stringify({ uid: other ? other.uid : '' }), { headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ uid: other ? other.uid : '', sits: !!(T && T.players.some((p) => p.uid === b.uid)), game: T ? T.game : '' }), { headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('taken', { status: 409 });
@@ -534,17 +586,18 @@ export class Table {
     let G = await this.ctx.storage.get('G');
     if (path === '/pg/make') {
       if (G || (await this.load())) return out({}, 409);
-      G = { id: b.id, from: { uid: b.from.uid, name: b.from.name, tg: b.from.tg || 0 }, c: b.c, note: b.note, lang: b.lang, re: !!b.re, at: Date.now(), by: null, took: null };
+      G = { id: b.id, from: { uid: b.from.uid, name: b.from.name, tg: b.from.tg || 0 }, c: b.c, note: b.note, lang: b.lang, re: !!b.re, to: b.to || null, at: Date.now(), by: null, took: null };
       await this.ctx.storage.put('G', G);
       await this.ctx.storage.setAlarm(Date.now() + 7 * 24 * 3600000);
       return out({ id: G.id });
     }
     if (!G) return out({ error: 'gone' }, 404);
     // the card stays hidden from everyone but its sender until it has been answered
-    const shown = (uid) => ({ id: G.id, from: G.from.name, note: G.note, at: G.at, mine: G.from.uid === uid, done: !!G.by, re: !!G.re, ...(G.by ? { c: G.c, took: G.took, by: G.by.name, byMe: G.by.uid === uid } : G.from.uid === uid ? { c: G.c } : {}) });
+    const shown = (uid) => ({ id: G.id, from: G.from.name, note: G.note, at: G.at, mine: G.from.uid === uid, done: !!G.by, re: !!G.re, ...(G.to ? { forName: G.to.name, forMe: G.to.uid === uid } : {}), ...(G.by ? { c: G.c, took: G.took, by: G.by.name, byMe: G.by.uid === uid, ...(G.by.uid === uid ? { _o: G.from.uid } : G.from.uid === uid ? { _o: G.by.uid } : {}) } : G.from.uid === uid ? { c: G.c } : {}) });
     if (path === '/pg/see') return out(shown(b.uid));
     if (path === '/pg/answer') {
       if (G.from.uid === b.user.uid) return out({ ...shown(b.user.uid), error: 'own' }, 403);
+      if (G.to && G.to.uid !== b.user.uid) return out({ ...shown(b.user.uid), error: 'notyours' }, 403); // sent to one person: only they may answer
       if (G.by) return out(shown(b.user.uid)); // answered already: whoever comes later is shown how it went
       G.by = { uid: b.user.uid, name: b.user.name }; G.took = !!b.take;
       await this.ctx.storage.put('G', G);
@@ -623,6 +676,8 @@ export class Table {
 }
 
 // What one player owns and wears. Kept apart from the tables, which come and go.
+const rkey = () => [...crypto.getRandomValues(new Uint8Array(12))].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+
 export class Account {
   constructor(ctx) { this.ctx = ctx; this.A = undefined; }
   async load() {
@@ -647,6 +702,7 @@ export class Account {
       await this.ctx.storage.put('A', A);
     } else if (url.pathname === '/rival' && typeof b.uid === 'string') { // one finished game against one person
       const R = A.rivals || (A.rivals = {}), x = R[b.uid] || (R[b.uid] = { name: '', g: {}, run: 0, at: 0 });
+      if (!x.k) x.k = rkey();
       const k = x.g[b.game] || (x.g[b.game] = [0, 0, 0]);
       k[b.res > 0 ? 0 : b.res < 0 ? 1 : 2]++;
       x.name = String(b.name || x.name).slice(0, 24); x.at = Date.now();
@@ -656,10 +712,26 @@ export class Account {
       await this.ctx.storage.put('A', A);
       return new Response('{}', { headers: { 'content-type': 'application/json' } });
     } else if (url.pathname === '/rivals') {
+      // each rival carries a key of their own in my book: the page asks for them by it, and never learns who they are to the server
       const R = A.rivals || {};
-      const list = Object.keys(R).map((uid) => ({ name: R[uid].name, g: R[uid].g, run: R[uid].run, at: R[uid].at })).sort((p, q) => q.at - p.at);
-      const v = b && typeof b.vs === 'string' && R[b.vs] ? { name: R[b.vs].name, g: R[b.vs].g, run: R[b.vs].run, at: R[b.vs].at } : null;
+      let fresh = false;
+      for (const uid of Object.keys(R)) if (!R[uid].k) { R[uid].k = rkey(); fresh = true; }
+      if (fresh) await this.ctx.storage.put('A', A);
+      const show = (x) => ({ k: x.k, name: x.name, g: x.g, run: x.run, at: x.at });
+      const list = Object.keys(R).map((uid) => show(R[uid])).sort((p, q) => q.at - p.at);
+      const v = b && typeof b.vs === 'string' && R[b.vs] ? show(R[b.vs]) : null;
       return new Response(JSON.stringify({ rivals: list, vs: v }), { headers: { 'content-type': 'application/json' } });
+    } else if (url.pathname === '/rkey') { // which rival a key stands for
+      const R = A.rivals || {}, uid = Object.keys(R).find((u) => R[u].k && R[u].k === b.k);
+      if (Array.isArray(b.uids)) { const keys = {}; let fresh = false; for (const u of b.uids) if (R[u]) { if (!R[u].k) { R[u].k = rkey(); fresh = true; } keys[u] = R[u].k; } if (fresh) await this.ctx.storage.put('A', A); return new Response(JSON.stringify({ keys }), { headers: { 'content-type': 'application/json' } }); }
+      return new Response(JSON.stringify(uid ? { uid, name: R[uid].name } : {}), { headers: { 'content-type': 'application/json' } });
+    } else if (url.pathname === '/inbox') { // what others have sent me and I have not dealt with: a challenge keeps a week, a table a day
+      const now = Date.now();
+      let box = (A.inbox || []).filter((m) => now - m.at < (m.kind === 'g' ? 7 * 24 : 24) * 3600000), ch = box.length !== (A.inbox || []).length;
+      if (b.add && typeof b.add.id === 'string') { box = [{ kind: b.add.kind === 't' ? 't' : 'g', id: b.add.id, from: String(b.add.from || '').slice(0, 24), game: String(b.add.game || '').slice(0, 12), at: now }, ...box.filter((m) => m.id !== b.add.id)].slice(0, 20); ch = true; }
+      if (b.del) { const n = box.length; box = box.filter((m) => m.id !== b.del); ch = ch || box.length !== n; }
+      if (ch) { A.inbox = box; await this.ctx.storage.put('A', A); }
+      return new Response(JSON.stringify({ inbox: box }), { headers: { 'content-type': 'application/json' } });
     } else if (url.pathname === '/gifts') { // the sealed gifts I have sent, newest first
       if (b.add) { A.gifts = [b.add, ...(A.gifts || [])].slice(0, 20); await this.ctx.storage.put('A', A); }
       return new Response(JSON.stringify({ gifts: A.gifts || [] }), { headers: { 'content-type': 'application/json' } });
