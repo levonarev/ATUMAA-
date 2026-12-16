@@ -411,6 +411,8 @@ The owner's routes (`/admin/webhook`, `/admin/refund`, `/admin/account`) exist o
 The lobby has a third shelf, **Originals**, for games that exist only here: Bust and Poison
 (`?kind=originals`, `?game=poison`, or `startapp=originals` / `startapp=poison` in Telegram).
 
+Players see this game as **The Secret Card** (Russian «Тайная карта»), its two cards as the Diamond and the **Sting** («Жало»), and the one-move version as **Quick Challenge**. The code, links and routes keep the working name Poison, which is what the notes below use.
+
 **Poison** (`cards/poison.js`, 2 to 4 players). Everyone holds four Diamonds and four Poisons and
 plays six rounds. Each round everyone slides one card face down to another player, all at the
 same time, and may add a **whisper** (one of eight one-tap lines the other reads before deciding).
