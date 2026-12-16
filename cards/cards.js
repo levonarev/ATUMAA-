@@ -76,15 +76,15 @@ const TEXT = {
     rulesPoison: ['Everyone holds four Diamonds and four Poisons. Six rounds are played, so two of your cards are never used.', 'Each round everyone slides one card, face down, to another player, all at the same time. You may add a whisper: a line the other reads before deciding.', 'Without seeing the card that came to you, accept it or return it. Nothing is shown until everyone has decided.', 'Read the other right and you score 2: accept a Diamond, or return a Poison.', 'Fool them and you score 2: your Diamond comes back, or your Poison is accepted.', 'Once in a match you may put the Golden Seal on a card. It counts double, and the other player sees the seal before deciding.', 'Most points after six rounds wins. If the leaders are level, one last envelope between two of them decides the match.'],
     pzOffer: 'Round {r} of {k}. Choose a card for {n}.', pzWaitFor: 'Waiting for {n}…', pzDecide: '{n} slid you a card. Accept it, or return it?', pzDecideSeal: '{n} slid you a card with the Golden Seal: it counts double. Accept it, or return it?',
     pzAccept: 'Accept', pzReturn: 'Return', pzSeal: 'Golden Seal: double', pzSealOn: 'Golden Seal is on', pzSent: 'Your card is with {n}.', pzDiamond: 'Diamond', pzPoison: 'Poison', pzTook: 'accepted', pzBack: 'returned', pzLast: 'Last round', pzFirst: 'Slide a card to your friend. They will not see it.',
-    pzWhisper: 'Add a whisper', pzSudden: '⚡ One last envelope', pzSuddenToast: '⚡ Level! One last envelope decides the match.', pzSuddenOffer: '⚡ One last envelope. Diamond or Poison for {n}? Everything rides on it.', pzSuddenDecide: '⚡ One last envelope from {n}. Accept it, or return it? This decides the match.', pzSuddenWatch: '⚡ One last envelope: {a} to {b}.',
+    pzWhisper: 'Add a whisper', pzSudden: '⚡ Sudden death · envelope {k} of 3', pzSuddenToast: '⚡ Level at the top! Sudden death: {n}.', pzSuddenOffer: '⚡ Sudden death. Diamond or Poison for {n}? Everything rides on it.', pzSuddenDecide: '⚡ Sudden death. An envelope from {n}: accept it, or return it?', pzSuddenWatch: '⚡ Sudden death between {n}. You are watching.',
     pzOutYou: 'You outsmarted {n}', pzOutThey: '{n} outsmarted you', pzOutWin: 'You outsmarted the table', pzByEnvelope: 'Decided by the last envelope.', pzStats: 'You caught {a} of their Poisons and fooled them {b} times. They fooled you {c} times.', pzStatsYou: 'You read {a} cards right, caught {b} Poisons and were fooled {c} times.',
     giftBtn1: '<b>Quick Poison</b> Challenge a friend · 10 seconds', giftTitle1: 'Quick Poison', giftLead1: 'Choose a secret card, add a line, send the envelope. Your friend accepts it or returns it without seeing inside.', giftPick: 'Choose your secret card', giftNote: 'What will you tell them?', giftSend: 'Challenge a friend', giftSending: 'Sealing the envelope…', giftFail: 'The envelope could not be sent. Check the connection and try again.',
-    giftShare: '💎 ATUMAA POISON ☠️\n{n} challenges you.\n“{m}”\nA secret card is waiting. Will you accept it or return it? Play, 10 seconds:', giftMine: 'My challenges', giftWait: 'not opened yet', giftGot: '{n} {did} your {c}', giftFooled: 'you fooled them', giftCaught: 'they read you right',
+    giftShare: '💎 ATUMAA POISON ☠️\n{n} says, “{m}”\nWould you?\nPlay now · 10 seconds:', giftMine: 'My challenges', giftWait: 'not opened yet', giftGot: '{n} {did} your {c}', giftFooled: 'you fooled them', giftCaught: 'they read you right',
     giftNick: 'Your name on the envelope', giftNickHint: 'Leave it empty and you will be “{n}”.',
     giftFrom: '{n} challenges you', giftInside: 'A secret card is inside: a Diamond, or Poison.', giftOwn: 'This is your own envelope. Send it to a friend; their answer will appear here.', giftGone: 'This envelope is no longer here.', giftTaken: '{n} has already opened this one.',
     giftWinDA: 'A Diamond! {n} meant it. You read them right.', giftWinPR: 'It was Poison. You caught {n}!', giftLoseDR: 'It was a Diamond. You sent back a real gift, and {n} takes the points.', giftLosePA: 'Poison! {n} got you.',
     giftAgain: 'Revenge: send one back', giftAgainWon: 'Send one back', giftMatch: 'Play a full match', giftAll: 'All games', giftLoad: 'Opening the envelope…', giftNew: 'New challenge',
-    giftAnswered: '{n} answered your challenge!', giftAnsCaught: 'They caught you.', giftAnsFooled: 'You fooled them.', giftSee: 'See',
+    giftAnswered: '{n} answered your challenge!', giftAnsCaught: 'They caught you.', giftAnsFooled: 'You fooled them.', giftSee: 'See', rvInvitedLater: '{n} will see the invitation in Atumaa. You can send the link as well.', rvInvited: '{n} has been invited. Telegram has told them.', inboxSit: 'Sit down', inboxTable: '{n} invites you to a table', inboxOpen: 'Open', inboxGiftSub: 'A sealed card is waiting.', inboxGift: '{n} challenges you!', giftNotYours: 'This envelope was sent to {n}.', giftLink: 'Send the link', giftOwnFor: 'Waiting for {n} to answer. The answer will appear here.', giftSentLater: '{n} will find your envelope when they next open Atumaa. You can send the link as well.', giftSentTo: '{n} has your envelope. Telegram has told them.', giftForAny: 'Send to someone else', giftFor: 'For {n}', pzLastSd: 'The last sudden-death envelopes', pzSharedNote: 'Three sudden-death envelopes could not separate the leaders.', pzSharedThey: '{n} share the victory', pzSharedYou: 'You share the victory with {n}', pzDecWin: '{n} wins it', pzDidBack: 'returned', pzDidTook: 'accepted', pzDecRow: '{a} sent {b} a {c}, and it was {did}.', pzDecisiveN: 'The deciding envelope (sudden death, round {k})', pzDecisive: 'The deciding envelope', pzRegular: 'Level after {k} rounds', pzSdThey: '{n} wins the sudden death', pzSdYou: 'You win the sudden death', pzSuddenMore: '⚡ Still level! Another envelope: {n}.',
     rivalsBtn: '⚔ Rivals', rivalsTitle: 'My Rivals', rivalsLead: 'Your record against everyone you have played here. Only you see it.', rivalsNone: 'Play someone at a table, or send a Quick Poison challenge, and your record with them appears here.', rivalsYou: 'You', rivalsRunW: '🔥 {k} wins in a row', rivalsRunL: 'they won the last {k}', rivalsLevel: 'next match decides', rivalsBehind: 'one win behind', rivalsGift: 'Quick Poison', rivalsAll: 'All time: you {a} : {b} {n}', rivalsDraws: 'draws {d}', rivalsLastAt: 'last played {d}',
     rivalsChallenge: '⚡ Quick Poison', rivalsPlay: 'Play {g}', rivalsGuest: 'Your record is kept for this browser. Clearing its data, or using another browser, starts a new one. In Telegram it follows your account.',
     revenge: 'Revenge', inviteThis: 'Play this with a friend', challenge: 'Challenge another friend', shareResult: 'Share the result', tallyTwo: 'You {a} : {b} {n}', tallyMany: 'Your wins at this table: {a} of {k}', streak: '{k} wins in a row.', oneBehind: 'One win and you are level.', level: 'All level. The next one decides.',
@@ -150,15 +150,15 @@ const TEXT = {
     rulesPoison: ['У каждого четыре Алмаза и четыре Яда. Играют шесть раундов, так что две карты остаются в руке.', 'Каждый раунд все одновременно кладут по одной карте рубашкой вверх другому игроку. Можно добавить шёпот: фразу, которую соперник прочтёт перед решением.', 'Не видя пришедшую карту, примите её или верните. Ничего не открывается, пока не решат все.', 'Раскусили соперника — 2 очка: приняли Алмаз или вернули Яд.', 'Обманули — 2 очка: ваш Алмаз вернули или ваш Яд приняли.', 'Раз за партию можно поставить на карту Золотую печать. Она удваивает очки, и соперник видит печать до решения.', 'Побеждает тот, у кого больше очков после шести раундов. Если лидеры наравне, партию решает последний конверт между двумя из них.'],
     pzOffer: 'Раунд {r} из {k}. Выберите карту для: {n}.', pzWaitFor: 'Ждём: {n}…', pzDecide: '{n}: карта для вас. Принять или вернуть?', pzDecideSeal: '{n}: карта с Золотой печатью, очки вдвойне. Принять или вернуть?',
     pzAccept: 'Принять', pzReturn: 'Вернуть', pzSeal: 'Золотая печать: вдвойне', pzSealOn: 'Золотая печать стоит', pzSent: 'Ваша карта у игрока {n}.', pzDiamond: 'Алмаз', pzPoison: 'Яд', pzTook: 'принято', pzBack: 'возвращено', pzLast: 'Прошлый раунд', pzFirst: 'Положите карту другу. Он её не увидит.',
-    pzWhisper: 'Добавить шёпот', pzSudden: '⚡ Последний конверт', pzSuddenToast: '⚡ Ничья! Партию решит последний конверт.', pzSuddenOffer: '⚡ Последний конверт. Алмаз или Яд для: {n}? От него зависит всё.', pzSuddenDecide: '⚡ Последний конверт от: {n}. Принять или вернуть? Это решает партию.', pzSuddenWatch: '⚡ Последний конверт: {a} → {b}.',
+    pzWhisper: 'Добавить шёпот', pzSudden: '⚡ Решающий раунд · конверт {k} из 3', pzSuddenToast: '⚡ Ничья наверху! Решающий раунд: {n}.', pzSuddenOffer: '⚡ Решающий раунд. Алмаз или Яд для: {n}? От него зависит всё.', pzSuddenDecide: '⚡ Решающий раунд. Конверт от: {n}. Принять или вернуть?', pzSuddenWatch: '⚡ Решающий раунд: {n}. Вы наблюдаете.',
     pzOutYou: 'Вы перехитрили: {n}', pzOutThey: '{n} вас перехитрил(а)', pzOutWin: 'Вы перехитрили весь стол', pzByEnvelope: 'Решил последний конверт.', pzStats: 'Вы поймали Ядов: {a}, обманули соперника раз: {b}. Вас обманули раз: {c}.', pzStatsYou: 'Верно раскусили карт: {a}, поймали Ядов: {b}, вас обманули раз: {c}.',
     giftBtn1: '<b>Быстрый Яд</b> Вызов другу · 10 секунд', giftTitle1: 'Быстрый Яд', giftLead1: 'Выберите тайную карту, добавьте фразу и отправьте конверт. Друг примет его или вернёт, не заглядывая внутрь.', giftPick: 'Выберите тайную карту', giftNote: 'Что вы им скажете?', giftSend: 'Бросить вызов другу', giftSending: 'Запечатываем конверт…', giftFail: 'Конверт не удалось отправить. Проверьте связь и попробуйте ещё раз.',
-    giftShare: '💎 ATUMAA ЯД ☠️\n{n} бросает вам вызов.\n«{m}»\nВас ждёт тайная карта. Примете или вернёте? Игра на 10 секунд:', giftMine: 'Мои вызовы', giftWait: 'ещё не открыт', giftGot: '{n}: {did}, внутри {c}', giftFooled: 'вы перехитрили', giftCaught: 'вас раскусили',
+    giftShare: '💎 ATUMAA ЯД ☠️\n{n} говорит: «{m}»\nА вы бы поверили?\nИграть · 10 секунд:', giftMine: 'Мои вызовы', giftWait: 'ещё не открыт', giftGot: '{n}: {did}, внутри {c}', giftFooled: 'вы перехитрили', giftCaught: 'вас раскусили',
     giftNick: 'Ваше имя на конверте', giftNickHint: 'Оставьте пустым, и вы будете «{n}».',
     giftFrom: '{n} бросает вам вызов', giftInside: 'Внутри тайная карта: Алмаз или Яд.', giftOwn: 'Это ваш собственный конверт. Отправьте его другу; ответ появится здесь.', giftGone: 'Этого конверта больше нет.', giftTaken: '{n} уже открыл(а) этот конверт.',
     giftWinDA: 'Алмаз! {n} не обманул(а). Вы всё поняли верно.', giftWinPR: 'Это был Яд. Вы раскусили: {n}!', giftLoseDR: 'Это был Алмаз. Вы вернули настоящий подарок, и очки получает {n}.', giftLosePA: 'Яд! {n} вас провёл(а).',
     giftAgain: 'Реванш: отправить в ответ', giftAgainWon: 'Отправить в ответ', giftMatch: 'Сыграть полную партию', giftAll: 'Все игры', giftLoad: 'Открываем конверт…', giftNew: 'Новый вызов',
-    giftAnswered: '{n} ответил(а) на ваш вызов!', giftAnsCaught: 'Вас раскусили.', giftAnsFooled: 'Вы перехитрили.', giftSee: 'Смотреть',
+    giftAnswered: '{n} ответил(а) на ваш вызов!', giftAnsCaught: 'Вас раскусили.', giftAnsFooled: 'Вы перехитрили.', giftSee: 'Смотреть', rvInvitedLater: '{n} увидит приглашение в Atumaa. Можно также отправить ссылку.', rvInvited: 'Приглашение отправлено: {n}. Telegram уже сообщил.', inboxSit: 'Сесть', inboxTable: '{n} зовёт вас за стол', inboxOpen: 'Открыть', inboxGiftSub: 'Вас ждёт запечатанная карта.', inboxGift: '{n} бросает вам вызов!', giftNotYours: 'Этот конверт отправлен другому игроку: {n}.', giftLink: 'Отправить ссылку', giftOwnFor: 'Ждём ответа: {n}. Он появится здесь.', giftSentLater: '{n} увидит конверт, когда откроет Atumaa. Можно также отправить ссылку.', giftSentTo: 'Конверт доставлен: {n}. Telegram уже сообщил.', giftForAny: 'Отправить другому', giftFor: 'Для: {n}', pzLastSd: 'Последние решающие конверты', pzSharedNote: 'Три решающих конверта не выявили победителя.', pzSharedThey: 'Победу делят: {n}', pzSharedYou: 'Вы делите победу: {n}', pzDecWin: 'Победа: {n}', pzDidBack: 'возвращён', pzDidTook: 'принят', pzDecRow: '{a} → {b}: {c}, {did}.', pzDecisiveN: 'Решающий конверт (решающий раунд, попытка {k})', pzDecisive: 'Решающий конверт', pzRegular: 'Ничья после {k} раундов', pzSdThey: '{n} побеждает в решающем раунде', pzSdYou: 'Вы победили в решающем раунде', pzSuddenMore: '⚡ Снова ничья! Ещё конверт: {n}.',
     rivalsBtn: '⚔ Соперники', rivalsTitle: 'Мои соперники', rivalsLead: 'Ваш счёт с каждым, с кем вы здесь играли. Видите только вы.', rivalsNone: 'Сыграйте с кем-нибудь за столом или отправьте вызов «Быстрый Яд», и счёт появится здесь.', rivalsYou: 'Вы', rivalsRunW: '🔥 побед подряд: {k}', rivalsRunL: 'соперник выиграл последние {k}', rivalsLevel: 'следующая партия решает', rivalsBehind: 'одна победа до ничьей', rivalsGift: 'Быстрый Яд', rivalsAll: 'За всё время: вы {a} : {b} {n}', rivalsDraws: 'ничьих {d}', rivalsLastAt: 'последняя игра {d}',
     rivalsChallenge: '⚡ Быстрый Яд', rivalsPlay: 'Сыграть: {g}', rivalsGuest: 'Счёт хранится для этого браузера. Если очистить его данные или открыть другой браузер, счёт начнётся заново. В Telegram он привязан к вашему аккаунту.',
     revenge: 'Реванш', inviteThis: 'Сыграть в это с другом', challenge: 'Позвать другого соперника', shareResult: 'Поделиться результатом', tallyTwo: 'Вы {a} : {b} {n}', tallyMany: 'Ваших побед за этим столом: {a} из {k}', streak: 'Побед подряд: {k}.', oneBehind: 'Одна победа, и счёт равный.', level: 'Счёт равный. Следующая партия решает.',
@@ -252,7 +252,13 @@ function loadTelegram() {
     setTimeout(done, 4000);
   });
 }
-const buzz = (kind) => { try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(kind || 'light'); } catch (e) { /* ignore */ } };
+// a touch you can feel: in Telegram its own haptics, elsewhere the phone's vibration where the browser has it
+const BUZZ = { light: 12, medium: 22, heavy: 40, success: [18, 60, 28], error: [45, 50, 45], warning: [30, 40, 30] };
+const buzz = (kind = 'light') => { try {
+  const h = tg && tg.HapticFeedback;
+  if (h) return ['success', 'error', 'warning'].includes(kind) ? h.notificationOccurred(kind) : h.impactOccurred(kind);
+  if (navigator.vibrate) navigator.vibrate(BUZZ[kind] || 12);
+} catch (e) { /* ignore */ } };
 
 // who the player is, as the server will check it
 function authString() {
@@ -645,9 +651,17 @@ function tableSeen(m) {
   if (was === 'play' && m.phase === 'over') track('finished/' + m.game);
 }
 
+// A table opened from My Rivals: the rival is called to it by who they are. If Telegram could not
+// tell them, the usual invitation follows so the link can be sent as well.
+async function inviteRival(id) {
+  const to = S.inviteTo; S.inviteTo = null;
+  const r = await api('/rivals/invite', { t: id, to: to.k });
+  if (r && r.to) { track(r.told ? 'rivals/invite-told' : 'rivals/invite-kept'); toast(t(r.told ? 'rvInvited' : 'rvInvitedLater', { n: r.to })); if (r.told) return; }
+  if (S.T && S.T.id === id && S.T.phase === 'lobby') askInvite();
+}
 // what a table says, whether it is run by the server or by a friend's phone
 function onTable(m) {
-  if (m.t === 'table') { tableSeen(m); S.T = m; S.skew = Date.now() - (m.now || Date.now()); S.note = ''; if (S.wantInvite && m.phase === 'lobby') { S.wantInvite = false; askInvite(); } render(); }
+  if (m.t === 'table') { tableSeen(m); S.T = m; S.skew = Date.now() - (m.now || Date.now()); S.note = ''; if (S.wantInvite && m.phase === 'lobby') { S.wantInvite = false; if (S.inviteTo) inviteRival(m.id); else askInvite(); } render(); }
   else if (m.t === 'lost') { if (S.T) toast(t('lost')); else { S.note = t('lost'); render(); } }
   else if (m.t === 'away') toast(t('hostAway'));
   else if (m.t === 'err') {
@@ -1226,18 +1240,19 @@ function pzOpps(T) {
   }
   return `<div class="opps n${n - 1}">${html}</div>`;
 }
+const pzRows = (T) => { const n = (i) => esc(nameOf(T, i)); return (T.view.last || []).map((x) => `<li class="${x.win === T.you ? 'won' : x.from === T.you || x.to === T.you ? 'lost' : ''}">${pzCard(x.c, { seal: x.seal, cls: 'sm' })}<span>${n(x.from)} → ${n(x.to)}: ${t(x.took ? 'pzTook' : 'pzBack')}${whisper(x.w) ? ` <q>${esc(whisper(x.w))}</q>` : ''}</span>${x.pts ? `<b>+${x.pts} ${n(x.win)}</b>` : T.view.sudden || (T.view.result && T.view.result.sudden) ? `<b>✔ ${n(x.win)}</b>` : ''}</li>`).join(''); };
 function pzCentre(T) {
   const v = T.view, n = (i) => esc(nameOf(T, i));
-  const rows = (v.last || []).map((x) => `<li class="${x.win === T.you ? 'won' : x.from === T.you || x.to === T.you ? 'lost' : ''}">${pzCard(x.c, { seal: x.seal, cls: 'sm' })}<span>${n(x.from)} → ${n(x.to)}: ${t(x.took ? 'pzTook' : 'pzBack')}${whisper(x.w) ? ` <q>${esc(whisper(x.w))}</q>` : ''}</span>${x.pts ? `<b>+${x.pts} ${n(x.win)}</b>` : ''}</li>`).join('');
+  const rows = pzRows(T);
   const now = v.phase !== 'play' ? '' : v.incoming && v.mine ? `<div class="pzin">${pzCard('', { seal: v.incoming.seal, cls: 'big' })}${whisper(v.incoming.w) ? `<p class="pznote say">“${esc(whisper(v.incoming.w))}”</p>` : ''}</div>`
     : v.sent && v.to >= 0 ? `<p class="note">${pzCard(v.sent.c, { seal: v.sent.seal, cls: 'sm' })} ${t('pzSent', { n: n(v.to) })}${whisper(v.sent.w) ? ` <q>${esc(whisper(v.sent.w))}</q>` : ''}</p>` : '';
-  return `<div class="centre pz">${v.sudden && v.phase === 'play' ? `<p class="sudden">${t('pzSudden')}</p>` : ''}${now}${rows ? `<p class="note">${t('pzLast')}</p><ul class="pzlast">${rows}</ul>` : v.phase === 'play' && !now ? `<p class="note">${t('pzFirst')}</p>` : ''}</div>`;
+  return `<div class="centre pz">${v.sudden && v.phase === 'play' ? `<p class="sudden">${t('pzSudden', { k: v.sudden.n })}</p>` : ''}${now}${rows ? `<p class="note">${t(v.sudden && v.sudden.n > 1 ? 'pzLastSd' : 'pzLast')}</p><ul class="pzlast">${rows}</ul>` : v.phase === 'play' && !now ? `<p class="note">${t('pzFirst')}</p>` : ''}</div>`;
 }
 function pzStatus(T) {
   const v = T.view, o = { r: v.round, k: v.rounds }, n = (i) => esc(nameOf(T, i));
   if (v.sudden) {
-    if (v.mine) return v.stage === 'offer' ? t('pzSuddenOffer', { n: n(v.sudden.to) }) : t('pzSuddenDecide', { n: n(v.sudden.from) });
-    return t('pzSuddenWatch', { a: n(v.sudden.from), b: n(v.sudden.to) });
+    if (v.mine) return v.stage === 'offer' ? t('pzSuddenOffer', { n: n(v.to) }) : t('pzSuddenDecide', { n: n(v.from) });
+    return v.sudden.seats.includes(T.you) ? t('pzWaitFor', { n: names(T, v.wait) }) : t('pzSuddenWatch', { n: names(T, v.sudden.seats) });
   }
   if (!v.mine) return t('pzWaitFor', { n: names(T, v.wait) });
   if (v.stage === 'offer') return t('pzOffer', { ...o, n: n(v.to) });
@@ -1260,32 +1275,56 @@ const PZ = { opps: pzOpps, centre: pzCentre, status: pzStatus, buttons: pzButton
 function pzOver(T) {
   const v = T.view, r = v.result, two = T.players.length === 2, me = v.stats ? v.stats[T.you] : null, n = (i) => esc(nameOf(T, i));
   const won = r.winner === T.you, foe = two ? 1 - T.you : r.winner;
-  const line = r.left ? '' : won ? (two ? t('pzOutYou', { n: n(foe) }) : t('pzOutWin')) : t('pzOutThey', { n: n(foe) });
   const score = two ? `${r.scores[T.you]} — ${r.scores[1 - T.you]}` : r.scores.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).map(([x, i]) => `${n(i)} ${x}`).join(' · ');
   const stats = !me ? '' : two ? t('pzStats', { a: me.caught, b: me.bluffs, c: me.fooled }) : t('pzStatsYou', { a: me.reads, b: me.caught, c: me.fooled });
-  return { line, big: `<p class="pzscore${two ? '' : ' many'}">${score}</p>`, sub: [r.sudden ? t('pzByEnvelope') : '', stats].filter(Boolean).join(' ') };
+  const big = `<p class="pzscore${two ? '' : ' many'}">${score}</p>`;
+  if (!r.sudden) return { line: won ? (two ? t('pzOutYou', { n: n(foe) }) : t('pzOutWin')) : t('pzOutThey', { n: n(foe) }), big, sub: stats };
+  // Sudden death: who won, the score the six rounds ended on, and the envelope that settled it, spelt out
+  const what = (c) => t(c === 'd' ? 'pzDiamond' : 'pzPoison'), real = (i) => esc(T.players[i].name); // by name here, so the sentence reads the same for everyone
+  const rows = (v.last || []).map((x) => `<li class="${x.win === T.you ? 'won' : x.from === T.you || x.to === T.you ? 'lost' : ''}">${pzCard(x.c, { cls: 'sm' })}<span>${t('pzDecRow', { a: real(x.from), b: real(x.to), c: what(x.c), did: t(x.took ? 'pzDidTook' : 'pzDidBack') })}${whisper(x.w) ? ` <q>${esc(whisper(x.w))}</q>` : ''}</span><b>✔ ${t('pzDecWin', { n: real(x.win) })}</b></li>`).join('');
+  const sd = `<p class="pzreg">${t('pzRegular', { k: v.rounds })}</p>${big}<p class="pzreg dec">⚡ ${r.sudden > 1 ? t('pzDecisiveN', { k: r.sudden }) : t('pzDecisive')}</p><ul class="pzlast decisive">${rows}</ul>`;
+  if (r.shared) { const inIt = r.tie.includes(T.you), others = r.tie.filter((i) => i !== T.you); return { line: inIt ? t('pzSharedYou', { n: names(T, others) }) : t('pzSharedThey', { n: names(T, r.tie) }), big: sd, sub: [t('pzSharedNote'), stats].filter(Boolean).join(' ') }; }
+  return { line: won ? t('pzSdYou') : t('pzSdThey', { n: n(r.winner) }), big: sd, sub: stats };
 }
 
-/* ---------- a short sound for the reveal ---------- */
-// A few plucked notes made here (no file): rising for a Diamond, a low sting for Poison.
+/* ---------- the sounds of Poison ---------- */
+// Made here, with no files. Each moment has its own few notes, and the game has a signature: the
+// Diamond is a rising fourth-and-fifth on a bright string, the Poison the same shape falling into
+// a low tritone. A win plays the Diamond's phrase in full, a loss the Poison's.
+//   d  a Diamond shown        p  a Poison shown         win / lose  the end of a match
+//   send  my card leaves      arrive  a card for me     seal  the Golden Seal goes on
+//   tick  a whisper chosen    beat  sudden death        open  an envelope arrives or is sent
 let actx = null;
+const MOTIF = {
+  d: { w: 'triangle', g: 0.16, len: 0.42, n: [[523, 0], [659, 0.11], [784, 0.22], [1047, 0.36]] },
+  p: { w: 'triangle', g: 0.16, len: 0.46, n: [[392, 0], [370, 0.12], [311, 0.24], [147, 0.42]] },
+  win: { w: 'triangle', g: 0.17, len: 0.5, n: [[523, 0], [698, 0.12], [784, 0.24], [1047, 0.38], [1319, 0.52], [1568, 0.7], [1047, 0.7]] },
+  lose: { w: 'triangle', g: 0.16, len: 0.55, n: [[523, 0], [392, 0.14], [370, 0.28], [262, 0.44], [185, 0.62], [131, 0.62]] },
+  send: { w: 'sine', g: 0.1, len: 0.16, n: [[440, 0], [660, 0.07], [990, 0.14]] },
+  arrive: { w: 'sine', g: 0.13, len: 0.22, n: [[294, 0], [220, 0.13]] },
+  seal: { w: 'sine', g: 0.09, len: 0.5, n: [[1568, 0], [2093, 0.06], [2637, 0.12]] },
+  tick: { w: 'sine', g: 0.07, len: 0.07, n: [[880, 0]] },
+  open: { w: 'triangle', g: 0.12, len: 0.3, n: [[392, 0], [523, 0.1], [740, 0.2]] },
+  beat: { w: 'sine', g: 0.25, len: 0.18, n: [[82, 0], [82, 0.22]] },
+};
 function pluck(kind) {
-  if (!music.on) return;
+  const m = MOTIF[kind];
+  if (!music.on || !m) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
-    const t0 = actx.currentTime + 0.02, seq = { d: [[523, 0], [659, 0.11], [784, 0.22], [1047, 0.36]], p: [[392, 0], [370, 0.12], [311, 0.24], [147, 0.42]], beat: [[82, 0], [82, 0.22]] }[kind];
-    for (const [f, at] of seq) {
+    const t0 = actx.currentTime + 0.02;
+    for (const [f, at] of m.n) {
       const o = actx.createOscillator(), g = actx.createGain();
-      o.type = kind === 'beat' ? 'sine' : 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(kind === 'beat' ? 0.25 : 0.16, t0 + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + (kind === 'beat' ? 0.18 : 0.42));
-      o.connect(g); g.connect(actx.destination); o.start(t0 + at); o.stop(t0 + at + 0.5);
+      o.type = m.w; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(m.g, t0 + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + m.len);
+      o.connect(g); g.connect(actx.destination); o.start(t0 + at); o.stop(t0 + at + m.len + 0.08);
     }
   } catch (e) { /* no sound is fine */ }
 }
 
 /* ---------- Quick Poison: one card, one decision, and the invitation is the first move ---------- */
-const Q = { c: 'd', note: 0, busy: false, mine: null, gift: null, id: '', re: '', fresh: false };
+const Q = { c: 'd', note: 0, busy: false, mine: null, inbox: [], to: null, gift: null, id: '', re: '', fresh: false };
 const api = (path, body) => shopCall(path, { name: me().name, ...body });
 const giftLink = (id) => (tg ? TG_APP + '?startapp=g-' + id : location.origin + location.pathname + '?' + (LOCALHOST && QS.get('server') ? 'server=' + encodeURIComponent(SERVER) + '&' : '') + 'g=' + id);
 // a name for the envelope: a browser guest is asked once, and offered one if they would rather not say
@@ -1299,37 +1338,46 @@ const unseen = () => { const a = seenGifts(); return (Q.mine || []).filter((g) =
 // Ask the server how my envelopes are doing. Runs while the screen is open, when the app comes
 // back to the front, and now and then in the lobby, so nobody has to go looking for an answer.
 async function giftsRefresh() {
-  if (!SERVER || navigator.onLine === false || !store.get('cards.gsent')) return;
+  // only for someone the server already knows: nobody is signed in just to be asked
+  if (!SERVER || navigator.onLine === false || !(tg || authString() || store.get('cards.pass'))) return;
   const r = await api('/poison/mine');
   if (!r || !r.gifts) return;
-  const was = JSON.stringify(Q.mine);
-  Q.mine = r.gifts;
+  const was = JSON.stringify([Q.mine, Q.inbox]), had = Q.inbox.length;
+  Q.mine = r.gifts; Q.inbox = r.inbox || [];
+  if (Q.inbox.length > had && !S.T) { pluck('open'); buzz('medium'); }
   if (S.view === 'gift' && Q.gift && Q.gift.mine && !Q.gift.done) { const g = r.gifts.find((x) => x.id === Q.id); if (g && g.done) { Q.gift = g; Q.fresh = true; } }
-  if (was !== JSON.stringify(Q.mine) && !S.T && !S.askJoin && !S.note && ['', 'quick', 'gift'].includes(S.view || '')) render();
+  if (was !== JSON.stringify([Q.mine, Q.inbox]) && !S.T && !S.askJoin && !S.note && ['', 'quick', 'gift'].includes(S.view || '')) render();
 }
 let giftTick = 0;
 setInterval(() => { if (document.hidden || S.T) return; giftTick++; if (S.view === 'quick' || (S.view === 'gift' && Q.gift && Q.gift.mine && !Q.gift.done) || giftTick % 10 === 0) giftsRefresh(); }, 6000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.T) giftsRefresh(); });
-function quickOpen(re) { Q.re = re || ''; S.view = 'quick'; $('main').scrollTop = 0; render(); giftsRefresh(); }
+function quickOpen(re, to) { Q.re = re || ''; Q.to = to && to.k ? to : null; S.view = 'quick'; $('main').scrollTop = 0; render(); giftsRefresh(); }
 async function quickSend() {
   if (Q.busy) return;
   if (needNick() && !S.name) { S.name = nick(); store.set('cards.name', S.name); }
   Q.busy = true; render();
-  const r = await api('/poison/send', { card: Q.c, note: Q.note, re: Q.re });
+  const to = Q.to, r = await api('/poison/send', { card: Q.c, note: Q.note, re: Q.re, ...(to ? { to: to.k } : {}) });
   Q.busy = false;
   if (!r || !r.id) { toast(t('giftFail')); return render(); }
   store.set('cards.gsent', '1');
   track(Q.re ? 'gift/return-created' : 'gift/created');
-  Q.re = '';
-  const link = giftLink(r.id), text = t('giftShare', { n: me().name, m: NOTES[S.lang][Q.note] });
-  // what is counted: the share window was opened, the link was copied, or the share was confirmed. Only the last is a send.
+  pluck('send'); buzz('light');
+  Q.re = ''; Q.to = null;
+  // sent to one rival: it is already theirs, and Telegram tells them if it can. Otherwise the share window.
+  if (to && r.to) { track(r.told ? 'gift/direct-told' : 'gift/direct-kept'); toast(t(r.told ? 'giftSentTo' : 'giftSentLater', { n: r.to })); giftsRefresh(); return void giftOpen(r.id); }
+  giftOut(r.id, Q.note, r.prepared);
+  giftsRefresh(); render();
+}
+// Hand a challenge to the phone's share window. What is counted, each on its own: the window was
+// opened, the share was confirmed or cancelled, the link was copied. Only a confirmed share is a send.
+function giftOut(id, note, prepared) {
+  const link = giftLink(id), text = t('giftShare', { n: me().name, m: NOTES[S.lang][note] });
   try {
-    if (r.prepared && tg && tg.shareMessage) { track('gift/share-open'); tg.shareMessage(r.prepared, (ok) => track(ok ? 'gift/share-confirmed' : 'gift/share-cancelled')); }
+    if (prepared && tg && tg.shareMessage) { track('gift/share-open'); tg.shareMessage(prepared, (ok) => track(ok ? 'gift/share-confirmed' : 'gift/share-cancelled')); }
     else if (tg && tg.openTelegramLink) { track('gift/share-open'); tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); }
     else if (navigator.share) { track('gift/share-open'); navigator.share({ text, url: link }).then(() => track('gift/share-confirmed'), () => track('gift/share-cancelled')); }
     else (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + link) : Promise.reject()).then(() => { toast(t('copied')); track('gift/copied'); }, () => { window.prompt(t('copy'), link); track('gift/copied'); });
   } catch (e) { window.prompt(t('copy'), link); track('gift/copied'); }
-  giftsRefresh(); render();
 }
 // the envelope: closed with a wax seal that beats, or opened with the card coming out
 function envelope(o) {
@@ -1345,6 +1393,7 @@ function quickScreen() {
   const mine = list.map((g) => `<li class="${g.done ? 'done' : ''}" data-do="qsee" data-id="${g.id}">${pzCard(g.c, { cls: 'sm' })}<span>${g.done ? t('giftGot', { n: esc(g.by), did: t(g.took ? 'pzTook' : 'pzBack'), c: what(g) }) : '«' + esc(NOTES[S.lang][g.note] || '') + '»'}</span><em>${!g.done ? t('giftWait') : (g.c === 'd') === g.took ? t('giftCaught') : '+2 · ' + t('giftFooled')}</em></li>`).join('');
   return `<section class="lobby shop quick">
     <h1>${t('giftTitle1')}</h1><p class="lead">${t('giftLead1')}</p>
+    ${Q.to ? `<p class="forwho"><b>${t('giftFor', { n: esc(Q.to.name) })}</b><button type="button" class="link" data-do="qfree">${t('giftForAny')}</button></p>` : ''}
     <h3>${t('giftPick')}</h3><div class="pzpick">${pick('d')}${pick('p')}</div>
     <h3>${t('giftNote')}</h3><div class="chips">${notes}</div>
     ${needNick() ? `<h3>${t('giftNick')}</h3><input id="name" type="text" maxlength="24" placeholder="${esc(nick())}" value="${esc(S.name)}" autocomplete="nickname"><p class="note small">${t('giftNickHint', { n: esc(nick()) })}</p>` : ''}
@@ -1366,7 +1415,7 @@ async function giftAnswer(take) {
   Q.busy = true; render();
   const g = await api('/poison/answer', { id: Q.id, take });
   Q.busy = false;
-  if (g && g.id) { Q.gift = g; if (g.byMe) { Q.fresh = true; track(g.re ? 'gift/return-answered' : 'gift/answered'); } } else toast(t('giftFail'));
+  if (g && g.id) { Q.gift = g; Q.inbox = Q.inbox.filter((m) => m.id !== g.id); if (g.byMe) { Q.fresh = true; track(g.re ? 'gift/return-answered' : 'gift/answered'); } } else toast(t('giftFail'));
   render();
 }
 function giftScreen() {
@@ -1375,22 +1424,27 @@ function giftScreen() {
   if (g.gone) return `<section class="lobby center gift"><p class="lead">${t('giftGone')}</p>${tail()}</section>`;
   const n = esc(g.from), note = `<p class="pznote">“${esc(NOTES[S.lang][g.note] || '')}”</p>`;
   if (!g.done) {
-    if (g.mine) return `<section class="lobby center gift">${envelope({ from: g.from, small: true })}${pzCard(g.c, { cls: 'sm' })}${note}<p class="lead">${t('giftOwn')}</p>${tail(`<button type="button" class="secondary" data-do="quick">${t('giftNew')}</button>`)}</section>`;
+    if (g.mine) return `<section class="lobby center gift">${envelope({ from: g.from, small: true })}${pzCard(g.c, { cls: 'sm' })}${note}<p class="lead">${g.forName ? t('giftOwnFor', { n: esc(g.forName) }) : t('giftOwn')}</p>${tail(`<button type="button" class="primary" data-do="qlink">${t('giftLink')}</button><button type="button" class="secondary" data-do="quick">${t('giftNew')}</button>`)}</section>`;
+    if (g.forName && !g.forMe) return `<section class="lobby center gift">${envelope({ from: g.from, small: true })}<p class="lead">${t('giftNotYours', { n: esc(g.forName) })}</p>${tail(`<button type="button" class="primary" data-do="quick">${t('giftNew')}</button>`)}</section>`;
     return `<section class="lobby center gift"><p class="brandline"><i>${PZ_ART.d}</i> ATUMAA · ${t('poison').toUpperCase()} <i>${PZ_ART.p}</i></p><h1>${t('giftFrom', { n })}</h1>${envelope({ from: g.from })}${note}<p class="lead">${t('giftInside')}</p>
       <div class="dock in"><button type="button" class="primary" data-do="qtake"${Q.busy ? ' disabled' : ''}>${t('pzAccept')}</button><button type="button" class="secondary" data-do="qreturn"${Q.busy ? ' disabled' : ''}>${t('pzReturn')}</button></div></section>`;
   }
   // an answered envelope: it opens once, with its sound, for whoever is looking at the answer for the first time
-  const anim = Q.fresh; if (anim) { Q.fresh = false; setTimeout(() => { pluck(g.c); buzz((g.c === 'd') === g.took ? 'light' : 'heavy'); }, 620); }
+  const anim = Q.fresh; if (anim) { Q.fresh = false; setTimeout(() => { pluck(g.c); const read = (g.c === 'd') === g.took; buzz(g.byMe === read ? 'success' : 'error'); }, 620); }
   const read = (g.c === 'd') === g.took, env = envelope({ from: g.from, open: true, anim, card: g.c }), late = anim ? ' late' : '';
   if (g.byMe) return `<section class="lobby center gift ${read ? 'won' : 'lost'}">${env}<div class="reveal${late}"><h1>${t(read ? (g.c === 'd' ? 'giftWinDA' : 'giftWinPR') : g.c === 'd' ? 'giftLoseDR' : 'giftLosePA', { n })}</h1>${note}${tail(`<button type="button" class="primary" data-do="qback">${t(read ? 'giftAgainWon' : 'giftAgain')}</button><button type="button" class="secondary" data-do="qmatch">${t('giftMatch')}</button>`)}</div></section>`;
-  if (g.mine) return `<section class="lobby center gift ${read ? 'lost' : 'won'}">${env}<div class="reveal${late}"><h1>${t('giftGot', { n: esc(g.by), did: t(g.took ? 'pzTook' : 'pzBack'), c: t(g.c === 'd' ? 'pzDiamond' : 'pzPoison') })}</h1><p class="lead">${read ? t('giftCaught') : '+2 · ' + t('giftFooled')}</p>${tail(`<button type="button" class="primary" data-do="quick">${t(read ? 'giftAgain' : 'giftNew')}</button><button type="button" class="secondary" data-do="qmatch">${t('giftMatch')}</button>`)}</div></section>`;
+  if (g.mine) return `<section class="lobby center gift ${read ? 'lost' : 'won'}">${env}<div class="reveal${late}"><h1>${t('giftGot', { n: esc(g.by), did: t(g.took ? 'pzTook' : 'pzBack'), c: t(g.c === 'd' ? 'pzDiamond' : 'pzPoison') })}</h1><p class="lead">${read ? t('giftCaught') : '+2 · ' + t('giftFooled')}</p>${tail(`<button type="button" class="primary" data-do="qagain">${t(read ? 'giftAgain' : 'giftNew')}</button><button type="button" class="secondary" data-do="qmatch">${t('giftMatch')}</button>`)}</div></section>`;
   return `<section class="lobby center gift">${env}<p class="lead">${t('giftTaken', { n: esc(g.by) })}</p>${tail(`<button type="button" class="primary" data-do="quick">${t('giftNew')}</button>`)}</section>`;
 }
 // the lobby's notice that someone has answered
 function answeredBanner() {
   const g = unseen()[0];
-  if (!g) return '';
-  return `<button type="button" class="answered" data-do="qsee" data-id="${g.id}"><i></i><span><b>${t('giftAnswered', { n: esc(g.by) })}</b> ${t((g.c === 'd') === g.took ? 'giftAnsCaught' : 'giftAnsFooled')}</span><em>${t('giftSee')} ›</em></button>`;
+  const ans = g ? `<button type="button" class="answered" data-do="qsee" data-id="${g.id}"><i></i><span><b>${t('giftAnswered', { n: esc(g.by) })}</b> ${t((g.c === 'd') === g.took ? 'giftAnsCaught' : 'giftAnsFooled')}</span><em>${t('giftSee')} ›</em></button>` : '';
+  // and what others are waiting for me to do: a sealed card, a seat at their table
+  const inv = Q.inbox.slice(0, 3).map((m) => m.kind === 'g'
+    ? `<button type="button" class="answered inv" data-do="qsee" data-id="${m.id}"><i></i><span><b>${t('inboxGift', { n: esc(m.from) })}</b> ${t('inboxGiftSub')}</span><em>${t('inboxOpen')} ›</em></button>`
+    : `<button type="button" class="answered inv" data-do="inbt" data-id="${m.id}"><i></i><span><b>${t('inboxTable', { n: esc(m.from) })}</b> ${GAME_KEY[m.game] ? gameName(m.game) : ''}</span><em>${t('inboxSit')} ›</em></button>`).join('');
+  return ans + inv;
 }
 
 /* ---------- My Rivals ---------- */
@@ -1408,7 +1462,7 @@ function rivalsScreen() {
     const best = Object.keys(x.g).filter((g) => g !== 'gift' && GAME_KEY[g]).sort((a, b) => (x.g[b][0] + x.g[b][1] + x.g[b][2]) - (x.g[a][0] + x.g[a][1] + x.g[a][2]))[0] || 'poison';
     const when = x.at ? t('rivalsLastAt', { d: new Date(x.at).toLocaleDateString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short' }) }) : '';
     return `<div class="rival"><div class="vs"><b>${t('rivalsYou')}</b><strong class="${w > l ? 'up' : w < l ? 'down' : ''}">${w} : ${l}</strong><b>${esc(x.name)}</b></div><p class="note">${[status, d ? t('rivalsDraws', { d }) : '', when].filter(Boolean).join(' · ')}</p><ul>${games}</ul>
-      <div class="acts"><button type="button" class="primary" data-do="rvquick">${t('rivalsChallenge')}</button><button type="button" class="secondary" data-do="rvplay" data-g="${best}">${t('rivalsPlay', { g: gameName(best) })}</button></div></div>`;
+      <div class="acts"><button type="button" class="primary" data-do="rvquick" data-k="${x.k || ''}" data-n="${esc(x.name)}">${t('rivalsChallenge')}</button><button type="button" class="secondary" data-do="rvplay" data-g="${best}" data-k="${x.k || ''}" data-n="${esc(x.name)}">${t('rivalsPlay', { g: gameName(best) })}</button></div></div>`;
   };
   return `<section class="lobby shop rivals">
     <h1>${t('rivalsTitle')}</h1><p class="lead">${t('rivalsLead')}</p>
@@ -1427,14 +1481,14 @@ function overPanel(T) {
   let sub = '', big = '';
   if (isBoard(v.game)) { line = r.winner === null ? t('draw') : r.winner === T.you ? (r.left ? t('lastYou') : t('bdWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('bdLose', { n: n(r.winner) }); sub = r.why === 'resign' && r.winner !== T.you ? '' : t('why' + r.why[0].toUpperCase() + r.why.slice(1)) || ''; }
   else if (v.game === 'bridge') line = r.left ? t('stopped') : r.team === null ? t('brDraw', { a: r.score[0], b: r.score[1] }) : r.team === my ? t('weWin', { a: r.score[my], b: r.score[1 - my] }) : t('theyWin', { n: n(1 - my) + ' & ' + n(3 - my), a: r.score[1 - my], b: r.score[my] });
-  else if (v.game === 'poison' && !r.left && r.winner !== null) ({ line, big, sub } = pzOver(T));
+  else if (v.game === 'poison' && !r.left && (r.winner !== null || r.shared)) ({ line, big, sub } = pzOver(T));
   else if (solo && r.winner === null) line = t('draw');
   else if (solo) line = r.winner === T.you ? (r.left ? t('lastYou') : t('youWin')) : r.left ? t('lastOne', { n: n(r.winner) }) : t('wins', { n: n(r.winner) });
   else if (r.left) line = r.winner === T.you ? t('lastYou') : t('lastOne', { n: n(r.winner) });
   else if (r.loser === null) line = t('draw');
   else if (v.game === 'durak') line = r.loser === T.you ? t('youDurak') : t('isDurak', { n: n(r.loser) });
   else line = r.loser === T.you ? t('youLeft') : t('isLeft', { n: n(r.loser) });
-  const good = isBoard(v.game) ? r.winner === T.you : v.game === 'bridge' ? r.team === my : solo ? r.winner === T.you : r.left ? r.winner === T.you : r.loser !== T.you;
+  const good = isBoard(v.game) ? r.winner === T.you : v.game === 'bridge' ? r.team === my : solo ? r.winner === T.you || !!(r.shared && r.tie.includes(T.you)) : r.left ? r.winner === T.you : r.loser !== T.you;
   const voted = T.again.includes(T.you), here = T.players.filter((p) => p.on !== false && !p.gone).length;
   // the score between the people at this table, and what the next game would mean
   const k = S.tally && S.tally.id === tallyId(T) ? S.tally : null, humans = !T.local;
@@ -1469,7 +1523,7 @@ function noteResult(T) {
   if (S.overKey === key || !r) return;
   S.overKey = key;
   if (!T.local && !T.trial && SERVER && T.players.length === 2) setTimeout(() => loadVs(T), 1500); // the server has written this game into the book by then
-  if (T.game === 'poison' && !T.view.result.left) { pluck(outcome(T) > 0 ? 'd' : 'p'); if (!T.local) track('poison/match-done'); }
+  if (T.game === 'poison' && !T.view.result.left) { const o = outcome(T), share = T.view.result.shared && T.view.result.tie.includes(T.you); pluck(o > 0 || share ? 'win' : 'lose'); buzz(o > 0 || share ? 'success' : 'error'); if (!T.local) track('poison/match-done'); }
   if (!S.tally || S.tally.id !== tallyId(T)) S.tally = { id: tallyId(T), games: 0, won: 0, lost: 0, run: 0 };
   const k = S.tally, res = outcome(T);
   k.games++;
@@ -1514,10 +1568,19 @@ function table(T) {
 // what just happened, said once
 function announce(T) {
   const v = T.view, ev = v && v.ev;
+  // Poison: a card has just been put in front of me
+  if (v && v.game === 'poison' && v.phase === 'play') { const k = T.id + ':' + v.round + ':' + (v.sudden ? v.sudden.n : 0) + ':' + v.stage; if (S.pzAt !== k) { S.pzAt = k; if (v.stage === 'decide' && v.incoming && v.mine) { pluck('arrive'); buzz('medium'); } } }
   if (!ev || ev.seq === S.lastEv) return;
   S.lastEv = ev.seq;
   const me = ev.seat === T.you, n = nameOf(T, ev.seat);
-  if (ev.t === 'sudden') { toast(t('pzSuddenToast')); pluck('beat'); }
+  if (ev.t === 'sudden') { toast(t(ev.n > 1 ? 'pzSuddenMore' : 'pzSuddenToast', { n: ev.seats.map((i) => nameOf(T, i)).join(', ') })); pluck('beat'); buzz('warning'); }
+  else if (ev.t === 'reveal' && v.game === 'poison' && v.phase === 'play') {
+    // how the round went for me: stung by Poison, or a point my way, or nothing
+    const mine = (v.last || []).filter((x) => x.from === T.you || x.to === T.you);
+    if (mine.some((x) => x.to === T.you && x.c === 'p' && x.took)) { pluck('p'); buzz('error'); }
+    else if (mine.some((x) => x.win === T.you)) { pluck('d'); buzz('success'); }
+    else if (mine.length) buzz('light');
+  }
   else if (ev.t === 'take') toast(me ? t('takesYou') : t('takes', { n }));
   else if (ev.t === 'beaten') toast(t('beaten'));
   else if (ev.t === 'bust') toast(me ? t('bustsYou') : t('busts', { n }));
@@ -1576,16 +1639,20 @@ $('main').addEventListener('click', (e) => {
   if (d.do === 'rivals') { S.view = 'rivals'; track('rivals/open'); $('main').scrollTop = 0; render(); return void loadRivals(); }
   if (d.do === 'quick') { track('gift/compose'); return void quickOpen(); }
   if (d.do === 'qsee') return void giftOpen(d.id);
-  if (d.do === 'rvquick') { track('rivals/quick'); return void quickOpen(); }
-  if (d.do === 'rvplay') { track('rivals/play'); S.view = ''; S.game = d.g; settle(); return openTable(); }
-  if (d.wh) { S.pzW = S.pzW === +d.wh ? -1 : +d.wh; return render(); }
+  if (d.do === 'rvquick') { track('rivals/quick'); return void quickOpen('', { k: d.k, name: d.n }); }
+  if (d.do === 'rvplay') { track('rivals/play'); S.view = ''; S.game = d.g; S.seats = 2; S.inviteTo = d.k ? { k: d.k, name: d.n } : null; settle(); return openTable(); }
+  if (d.do === 'qfree') { Q.to = null; return render(); }
+  if (d.do === 'qlink') return void (Q.gift && giftOut(Q.id, Q.gift.note, null));
+  if (d.do === 'qagain') { track('gift/compose'); return void quickOpen('', Q.gift && Q.gift.k ? { k: Q.gift.k, name: Q.gift.by } : null); }
+  if (d.do === 'inbt') { Q.inbox = Q.inbox.filter((m) => m.id !== d.id); api('/inbox/done', { id: d.id }); track('rivals/invite-accepted'); return joinTable(d.id); }
+  if (d.wh) { S.pzW = S.pzW === +d.wh ? -1 : +d.wh; pluck('tick'); buzz('light'); return render(); }
   if (d.qc) { Q.c = d.qc; return render(); }
   if (d.qn) { Q.note = +d.qn; return render(); }
   if (d.do === 'qsend') return void quickSend();
   if (d.do === 'qtake' || d.do === 'qreturn') return void giftAnswer(d.do === 'qtake');
-  if (d.do === 'qback') return void quickOpen(Q.id);
+  if (d.do === 'qback') return void quickOpen(Q.id, Q.gift && Q.gift.k ? { k: Q.gift.k, name: Q.gift.from } : null);
   if (d.do === 'qmatch') { track('gift/match'); S.view = ''; S.game = 'poison'; S.seats = 2; settle(); return openTable(); }
-  if (d.do === 'pzseal') { S.pzSeal = !S.pzSeal; return render(); }
+  if (d.do === 'pzseal') { S.pzSeal = !S.pzSeal; if (S.pzSeal) { pluck('seal'); buzz('medium'); } return render(); }
   if (d.do === 'offsave') return offSave();
   if (d.do === 'offmusic') return offMusic();
   if (d.do === 'offdrop') return offDrop();
@@ -1615,7 +1682,7 @@ $('main').addEventListener('click', (e) => {
   if (d.do === 'raise' || d.do === 'noraise') { S.raising = d.do === 'raise'; return render(); }
   if (d.level) { S.bidLevel = +d.level; return render(); }
   if (!v || v.turn !== T.you) return;
-  if (d.pz) { const seal = !!S.pzSeal && v.players[T.you].seal && !v.sudden, w = S.pzW >= 0 ? S.pzW : -1; S.pzSeal = false; S.pzW = -1; buzz('light'); return S.conn.act({ t: 'offer', c: d.pz, seal, w }); }
+  if (d.pz) { const seal = !!S.pzSeal && v.players[T.you].seal && !v.sudden, w = S.pzW >= 0 ? S.pzW : -1; S.pzSeal = false; S.pzW = -1; buzz('light'); pluck('send'); return S.conn.act({ t: 'offer', c: d.pz, seal, w }); }
   if (d.sq) return tapSquare(T, +d.sq);
   if (d.pt) return tapPoint(T, +d.pt);
   if (d.promo && S.promo) { const a = v.legal.find((x) => x.from === S.promo.from && x.to === S.promo.to && x.promo === d.promo); S.promo = null; S.pick = -1; return a ? S.conn.act(a) : render(); }
@@ -1704,6 +1771,7 @@ loadTelegram().then(() => {
   if (QS.get('offline') && !m) { S.view = 'offline'; render(); return void offCheck().then(() => { if (OFF.ready === false && canKeep()) offSave(); }); }
   if (navigator.onLine === false && !m) return render(); // no connection: straight to the games against bots
   if (!(id && P.isTrialId(id) ? TRIAL : id && SERVER)) return render();
+  if (m && SERVER && !P.isTrialId(id) && (tg || authString() || store.get('cards.pass'))) api('/inbox/done', { id }); // an invitation I have come to is no longer waiting
   if (m && !tg && !S.name && !QS.get('name')) { S.askJoin = id; return render(); }
   joinTable(id);
 });

@@ -45,6 +45,7 @@
       <span class="hub-art" aria-hidden="true"><i class="pd"><svg viewBox="0 0 48 48"><path d="M14 9h20l9 11-19 21L5 20z" fill="#bfeeff"/><path d="M14 9l-9 11h38L34 9z" fill="#7fd6ff"/><path d="M5 20l19 21 0-21z" fill="#4fb8ee"/><path d="M24 20v21l19-21z" fill="#2a8fd0"/></svg></i><i class="pq">?</i><i class="pp"><svg viewBox="0 0 48 48"><rect x="19.5" y="4" width="9" height="5" rx="1.5" fill="#b98a4a"/><path d="M20.5 9h7v9.5a13 13 0 1 1-7 0z" fill="#2b1836" stroke="#c9a2e6" stroke-width="1.6"/><path d="M12.6 30a11.4 11.4 0 0 0 22.8 0c-4-2.6-7.4 1.6-11.4 0s-7.400-2.200-11.400 0z" fill="#7dff6a"/><circle cx="24" cy="29.500" r="6.200" fill="#f4f1e6"/><circle cx="21.700" cy="28.700" r="1.700" fill="#2b1836"/><circle cx="26.300" cy="28.700" r="1.700" fill="#2b1836"/></svg></i></span>
       <b id="hub-poison-t">Poison</b>
       <small id="hub-poison-s">How well do you know your friends? Send a secret card: a Diamond, or Poison.</small>
+      <span id="hub-note" class="hub-note" hidden></span>
       <span id="hub-poison-c" class="hub-cta">Challenge a friend · 10 seconds</span>
     </button>
     <div class="hub-grid">
@@ -94,16 +95,46 @@
       lang = saved === 'ru' || saved === 'en' ? saved : /^ru/i.test(u || navigator.language || '') ? 'ru' : 'en';
     } catch (e) {}
     window.atumaaHub = function () { hub.hidden = false; };
-    document.getElementById('hub-lang').addEventListener('click', function () { lang = lang === 'ru' ? 'en' : 'ru'; try { localStorage.setItem('cards.lang', lang); } catch (e) {} paint(); });
+    document.getElementById('hub-lang').addEventListener('click', function () { lang = lang === 'ru' ? 'en' : 'ru'; try { localStorage.setItem('cards.lang', lang); } catch (e) {} paint(); note(); });
     function count(what) { try { window.goatcounter.count({ path: 'event/hub/' + what, title: 'hub/' + what, event: true }); } catch (e) {} }
     document.getElementById('hub-cards').addEventListener('click', function () { count('cards'); location.href = 'cards/?kind=cards' + location.hash; });
-    document.getElementById('hub-poison').addEventListener('click', function () { count('poison'); location.href = 'cards/?quick=1' + location.hash; });
+    // Something is waiting: an answer to my challenge, a challenge for me, a seat at a rival's table.
+    // Asked only for someone the table server already knows (Telegram, or a guest pass this browser keeps).
+    var waiting = null;
+    function note() {
+      var el = document.getElementById('hub-note'), w = waiting;
+      if (!w) { el.hidden = true; return; }
+      var ru = lang === 'ru', n = w.name || (ru ? 'Соперник' : 'A rival');
+      el.textContent = (w.kind === 'a' ? (ru ? n + ' ответил(а) на ваш вызов' : n + ' answered your challenge') : w.kind === 'g' ? (ru ? n + ' бросает вам вызов' : n + ' challenges you') : (ru ? n + ' зовёт вас за стол' : n + ' invites you to a table')) + (w.more ? ' · +' + w.more : '');
+      el.hidden = false;
+    }
+    function look() {
+      try {
+        var auth = m ? decodeURIComponent(m[1]) : '', seen = [], local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        var srv = local && q.get('server') ? q.get('server') : 'https://atumaa-cards.atumaa.workers.dev'; // another server, or a made-up player, only on a developer's machine
+        if (!auth && local && q.get('as')) auth = 'dev:' + q.get('as') + ':' + (q.get('name') || 'Guest');
+        if (!auth) { var k = JSON.parse(localStorage.getItem('cards.pass') || 'null'); if (k && k.pass && k.exp > Date.now()) auth = k.pass; }
+        if (!auth || !window.fetch || navigator.onLine === false) return;
+        try { seen = JSON.parse(localStorage.getItem('cards.gseen') || '[]'); } catch (e) {}
+        fetch(srv + '/poison/mine', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ auth: auth, name: '' }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (!j) return;
+          var all = (j.inbox || []).map(function (x) { return { kind: x.kind === 't' ? 't' : 'g', id: x.id, name: x.from }; });
+          (j.gifts || []).forEach(function (g) { if (g.mine && g.done && seen.indexOf(g.id) < 0) all.push({ kind: 'a', id: g.id, name: g.by }); });
+          if (!all.length) return;
+          waiting = all[0]; waiting.more = all.length - 1; note(); count('waiting-shown');
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    document.getElementById('hub-poison').addEventListener('click', function () {
+      if (waiting && /^[a-z0-9]{4,24}$/.test(waiting.id)) { count('waiting-open'); location.href = 'cards/?' + (waiting.kind === 't' ? 't=' : 'g=') + waiting.id + location.hash; return; }
+      count('poison'); location.href = 'cards/?quick=1' + location.hash;
+    });
     document.getElementById('hub-orig').addEventListener('click', function () { count('originals'); location.href = 'cards/?kind=originals' + location.hash; });
     document.getElementById('hub-rivals').addEventListener('click', function (e) { e.preventDefault(); count('rivals'); location.href = 'cards/?rivals=1' + location.hash; });
     document.getElementById('hub-board').addEventListener('click', function () { count('board'); location.href = 'cards/?kind=board' + location.hash; });
     document.getElementById('hub-space').addEventListener('click', function () { count('space'); hub.hidden = true; });
     paint();
-    if (!deep) hub.hidden = false;
+    if (!deep) { hub.hidden = false; look(); }
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   })();
   </script>

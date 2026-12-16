@@ -3,7 +3,7 @@
 // rule can be judged on numbers before anyone draws a screen for it.
 //
 //   node tools/originals-lab.mjs            all three reports
-//   node tools/originals-lab.mjs heist      one of: poison, heist, crown
+//   node tools/originals-lab.mjs heist      one of: poison, heist, crown (heist2, crown2: only the second round of questions)
 //
 // Programmed players are a baseline, not people: they show what a rule makes possible
 // (dead choices, runaway leads, ties, luck against skill), not how a table of friends feels.
@@ -89,26 +89,43 @@ function balanced(v, n) {
 }
 const draw = (p) => { let r = rnd(); for (let i = 0; i < p.length; i++) { r -= p[i]; if (r <= 0) return i; } return p.length - 1; };
 const HP = {
-  random: { vault: () => Math.floor(rnd() * 3), ghost: (o) => rnd() < 1 / o.left },
+  random: { vault: (v) => Math.floor(rnd() * v.length), ghost: (o) => rnd() < 1 / o.left },
   greedy: { vault: (v) => v.indexOf(Math.max(...v)), ghost: (o) => o.left === 1 },
-  byValue: { vault: (v) => draw(v.map((x) => x / (v[0] + v[1] + v[2]))), ghost: (o) => o.value >= 9 || o.left === 1 },
+  byValue: { vault: (v) => draw(v.map((x) => x / v.reduce((a, b) => a + b, 0))), ghost: (o) => o.value >= 9 || o.left === 1 },
   balanced: { vault: (v, n) => draw(balanced(v, n)), ghost: (o) => o.value >= 9 || o.left === 1 },
   balancedLast: { vault: (v, n) => draw(balanced(v, n)), ghost: (o) => o.left === 1 },                     // keeps the Ghost for the last round
   balancedEarly: { vault: (v, n) => draw(balanced(v, n)), ghost: (o) => o.value >= 7 },                 // spends the Ghost on the first good vault
   balancedSpread: { vault: (v, n) => draw(balanced(v, n)), ghost: (o) => o.value >= 7 && rnd() < 0.4 }, // may or may not: nobody can count on it
-  second: { vault: (v) => [0, 1, 2].sort((a, b) => v[b] - v[a])[1], ghost: (o) => o.left === 1 },       // always the middle vault
+  second: { vault: (v) => v.map((x, i) => i).sort((a, b) => v[b] - v[a])[1], ghost: (o) => o.left === 1 },       // always the middle vault
+  // Watches where each rival goes (the richest vault, the second, ...) and enters the vault that is worth most
+  // once the chance of meeting someone there is taken off. The first rounds, with nothing seen yet, it mixes.
+  reader: { vault: (v, n, r, c) => (r < 2 ? draw(balanced(v, n)) : best(v, c, 0)), ghost: (o) => o.value >= 9 || o.left === 1 },
+  // the same reading, but it does not always take the single best vault: a reader that can itself be read is no better than a camper
+  readerMix: { vault: (v, n, r, c) => (r < 2 ? draw(balanced(v, n)) : best(v, c, 0.35)), ghost: (o) => o.value >= 9 || o.left === 1 },
+  // two-player Ghost habits, all on the balanced mix
+  ghostNever: { vault: (v, n) => draw(balanced(v, n)), ghost: () => false },
+  ghostBig: { vault: (v, n) => draw(balanced(v, n)), ghost: (o) => o.value >= 10 || o.left === 1 },
+  ghostBehind: { vault: (v, n) => draw(balanced(v, n)), ghost: (o) => (o.behind >= 4 && o.value >= 6) || o.left === 1 },
 };
+// what each vault is worth to me if my rivals keep their habits; with some looseness, a draw in proportion to that worth
+function best(v, c, loose) {
+  const order = v.map((x, i) => i).sort((a, b) => v[b] - v[a]), rank = []; order.forEach((k, r) => { rank[k] = r; });
+  const worth = v.map((x, k) => x * c.hist.reduce((p, h, j) => (j === c.me ? p : p * (1 - (h[rank[k]] + 1) / (c.seen + v.length))), 1));
+  if (loose && rnd() < loose) return draw(worth.map((w) => w / worth.reduce((a, b) => a + b, 0)));
+  return worth.indexOf(Math.max(...worth));
+}
 function heistGame(who, R = HEIST, log) {
-  const n = who.length, v = [R.small, 4, 7], gold = Array(n).fill(0), ghost = Array(n).fill(R.ghost), since = [0, 0, 0];
+  const n = who.length, v = R.vaults ? R.vaults.slice() : [R.small, 4, 7], V = v.length, ids = v.map((x, i) => i), gold = Array(n).fill(0), ghost = Array(n).fill(R.ghost), since = v.map(() => 0), hist = who.map(() => v.map(() => 0));
   const S = { rounds: 0, entries: 0, wasted: 0, taken: 0, ghosts: 0, ghostClash: 0, lastGhosts: 0, lastClash: 0, lead: -1, changes: 0, pickSmall: 0, firstPicks: 0, lockSwing: false };
   for (let r = 0; r < R.rounds; r++) {
     const last = r === R.rounds - 1;
     let cap = R.cap;
-    if (last && R.lockdown) { const old = Math.max(...since); let c = [0, 1, 2].filter((i) => since[i] === old); const low = Math.min(...c.map((i) => v[i])); c = c.filter((i) => v[i] === low); const k = pick(c); cap = R.cap + 3; v[k] = Math.min(cap, v[k] + 3); }
-    const start = v.slice(), ch = who.map((w) => HP[w].vault(start, n, r)), gh = who.map((w, i) => ghost[i] && HP[w].ghost({ left: R.rounds - r, value: start[ch[i]] }));
+    if (last && R.lockdown) { const old = Math.max(...since); let c = ids.filter((i) => since[i] === old); const low = Math.min(...c.map((i) => v[i])); c = c.filter((i) => v[i] === low); const k = pick(c); cap = R.cap + 3; v[k] = Math.min(cap, v[k] + 3); }
+    const start = v.slice(), top0 = Math.max(...gold), ch = who.map((w, i) => HP[w].vault(start, n, r, { hist, me: i, seen: r })), gh = who.map((w, i) => ghost[i] && HP[w].ghost({ left: R.rounds - r, value: start[ch[i]], behind: top0 - gold[i] }));
+    { const order = ids.slice().sort((a, b) => start[b] - start[a]); ch.forEach((c, i) => { hist[i][order.indexOf(c)]++; }); }
     if (r === 0) { S.firstPicks += n; S.pickSmall += ch.filter((c) => c === 0).length; }
     const before = gold.slice();
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < V; k++) {
       const all = ch.map((c, i) => (c === k ? i : -1)).filter((i) => i >= 0), gs = all.filter((i) => gh[i]);
       S.entries += all.length;
       let win = -1;
@@ -168,6 +185,31 @@ function heistReport() {
   }
 }
 
+// The second round of questions, after the first report: can the vault camper be punished, does a fourth
+// vault thin the crowd at a table of four, and when should two players spend their Ghost.
+function heistReport2() {
+  const G = 20000;
+  head('HEIST: a player who watches the others (win share of the first player named)');
+  row('table', 'first wins', 'even share', 'gold: first', 'gold: others');
+  for (const t of [['greedy', 'balanced', 'balanced', 'balanced'], ['reader', 'balanced', 'balanced', 'balanced'], ['reader', 'greedy', 'balanced', 'balanced'], ['reader', 'greedy', 'greedy', 'greedy'], ['greedy', 'reader', 'reader', 'reader'], ['balanced', 'reader', 'reader', 'reader'], ['readerMix', 'reader', 'reader', 'reader'], ['reader', 'readerMix', 'readerMix', 'readerMix'], ['balanced', 'readerMix', 'readerMix', 'readerMix'], ['reader', 'balanced'], ['reader', 'greedy'], ['balanced', 'reader'], ['readerMix', 'balanced']]) {
+    const r = heistTable(t, G, HEIST), rest = [...new Set(t.slice(1))].join(' + ');
+    row(t[0] + ' v ' + (t.length - 1) + ' × ' + rest, pct(r.wins[0], G), pct(1 / t.length, 1), f1(r.gold[0]), f1(avg(r.gold.slice(1))));
+  }
+  head('HEIST: whole tables of one kind, four players (does watching make the table better or worse?)');
+  row('players', 'gold each', 'entries lost', 'lead changes', 'leader holds', 'ties', 'win margin');
+  for (const w of ['balanced', 'reader', 'readerMix']) { const r = heistTable(Array(4).fill(w), G, HEIST); row('4 × ' + w, f1(avg(r.gold)), pct(r.wasted, 1), f2(r.changes), pct(r.held, 1), pct(r.ties, G), f1(r.margin)); }
+  head('HEIST: a fourth vault at a table of four (balanced players)');
+  row('vaults', 'gold each', 'entries lost', 'lead changes', 'leader holds', 'ties', 'win margin');
+  for (const [name, R, n] of [['3 / 4 / 7, four players', HEIST, 4], ['3 / 4 / 5 / 7, four players', { ...HEIST, vaults: [3, 4, 5, 7] }, 4], ['2 / 3 / 4 / 7, four players', { ...HEIST, vaults: [2, 3, 4, 7] }, 4], ['3 / 4 / 7, three players', HEIST, 3], ['3 / 4 / 5 / 7, three players', { ...HEIST, vaults: [3, 4, 5, 7] }, 3]]) {
+    const r = heistTable(Array(n).fill('balanced'), G, R); row(name, f1(avg(r.gold)), pct(r.wasted, 1), f2(r.changes), pct(r.held, 1), pct(r.ties, G), f1(r.margin));
+  }
+  row('the camper against three balanced players', 'camper wins', 'even share');
+  for (const [name, R] of [['3 / 4 / 7', HEIST], ['3 / 4 / 5 / 7', { ...HEIST, vaults: [3, 4, 5, 7] }]]) { const r = heistTable(['greedy', 'balanced', 'balanced', 'balanced'], G, R); row(name, pct(r.wins[0], G), '25.0%'); }
+  head('HEIST: two players, when to spend the Ghost (win share of the first player named)');
+  row('duel', 'first wins', 'ties');
+  for (const t of [['balanced', 'ghostNever'], ['balancedLast', 'balanced'], ['balancedEarly', 'balanced'], ['ghostBig', 'balanced'], ['ghostBehind', 'balanced'], ['ghostBehind', 'balancedLast'], ['balancedSpread', 'balanced']]) { const r = heistTable(t, G, HEIST); row(t[0] + ' v ' + t[1], pct(r.wins[0], G), pct(r.ties, G)); }
+}
+
 /* ====================================================================================
    THE CROWN
    ==================================================================================== */
@@ -192,6 +234,21 @@ const CP = {
     const s = h.slice().sort((a, b) => (o.rev ? b - a : a - b)), top = s.length - 1, want = o.prize >= 11 || o.last ? (o.n > 2 && top > 0 && rnd() < 0.35 ? top - 1 : top) : o.prize >= 8 ? Math.floor(s.length / 2) : 0;
     return h.indexOf(s[want]);
   },
+  // Counts every card shown so far. For each card in hand it works out the chance of taking the Crown
+  // with it (nobody plays the same rank, nobody beats it), and plays the one whose chance times the
+  // prize is worth more than keeping it for an average later Crown.
+  counter: (h, o) => {
+    const U = o.unseen.reduce((a, b) => a + b, 0) || 1, foes = o.n - 1;
+    const chance = (c, crown) => {
+      let beat = 0; for (let r = o.low; r <= 14; r++) if (r !== c && (r === crown || (c !== crown && (o.rev ? r < c : r > c)))) beat += o.unseen[r];
+      // a rival's card: one drawn from what I have not seen; for a rich Crown, the better of two
+      const tie = o.unseen[c] / U, lose = beat / U, safe = Math.max(0, 1 - tie - lose);
+      return Math.pow(o.prize >= 9 ? safe * safe : safe, foes);
+    };
+    let bestK = 0, bestV = -1e9;
+    h.forEach((c, k) => { const now = chance(c, o.crown) * o.prize, later = o.left > 0 ? chance(c, -1) * 8 * Math.min(1, o.left / h.length + 0.4) : 0, val = now - later; if (val > bestV) { bestV = val; bestK = k; } });
+    return bestK;
+  },
 };
 function crownGame(who, R = CROWN) {
   const n = who.length, sh = shape(R.deck), deck = [];
@@ -199,9 +256,12 @@ function crownGame(who, R = CROWN) {
   shuffle(deck);
   const hand = who.map(() => deck.splice(0, sh.hand)), dealt = hand.map((h) => h.reduce((a, b) => a + b, 0));
   let crown = deck.pop(), pot = 0, rev = false;
+  const gone = Array(15).fill(0); gone[crown]++; // every card that has been shown to the table
+  const unseenFor = (i) => { const u = Array(15).fill(0); for (let r = sh.low; r <= 14; r++) u[r] = 4 - gone[r]; for (const c of hand[i]) u[c]--; return u; };
   const score = Array(n).fill(0), S = { rounds: 0, allCancel: 0, clash: 0, exact: 0, revRounds: 0, lowWin: 0, pots: [], finalShare: 0, finalNeg: null, finalWon: false, lead: -1, changes: 0 };
   const play = (r, last) => {
-    const cards = who.map((w, i) => { const k = CP[w](hand[i], { crown, prize: crown + pot, rev, last, n, round: r }); return hand[i].splice(k, 1)[0]; });
+    const cards = who.map((w, i) => { const k = CP[w](hand[i], { crown, prize: crown + pot, rev, last, n, round: r, left: sh.rounds - 1 - r, low: sh.low, unseen: w === 'counter' ? unseenFor(i) : null }); return hand[i].splice(k, 1)[0]; });
+    for (const c of cards) gone[c]++;
     const count = {}; cards.forEach((c) => { count[c] = (count[c] || 0) + 1; });
     const live = cards.map((c, i) => (R.clash && count[c] > 1 ? -1 : i)).filter((i) => i >= 0);
     S.rounds++; if (rev) S.revRounds++;
@@ -281,7 +341,26 @@ function crownReport() {
   for (const [name, R] of [['ordinary last round', CROWN], ['Coronation', { ...CROWN, coronation: true }]]) { const r = crownTable(['measured', 'high', 'high', 'high'], G, R); row(name, pct(r.wins[0], G), pct(r.ties, G)); }
 }
 
+// The second round of questions: how much does counting cards add, and which deck lets the better player win more often.
+function crownReport2() {
+  const G = 15000;
+  for (const deck of [52, 36]) {
+    head('THE CROWN, ' + deck + ' cards: the ladder of skill (win share of the first player named)');
+    row('table', 'first wins', 'even share', 'ties');
+    for (const t of [['high', 'random'], ['measured', 'random'], ['counter', 'random'], ['measured', 'high'], ['counter', 'high'], ['counter', 'measured'], ['counter', 'random', 'random', 'random'], ['counter', 'high', 'high', 'high'], ['counter', 'measured', 'measured', 'measured'], ['measured', 'counter', 'counter', 'counter']]) {
+      const r = crownTable(t, G, { ...CROWN, deck }); row(t[0] + ' v ' + (t.length - 1) + ' × ' + t[1], pct(r.wins[0], G), pct(1 / t.length, 1), pct(r.ties, G));
+    }
+    row('four of a kind at the table', 'rounds with a clash', 'best cards wins', 'leader holds', 'lead changes');
+    for (const w of ['measured', 'counter']) { const r = crownTable(Array(4).fill(w), G, { ...CROWN, deck }); row('4 × ' + w, pct(r.clash, 1), pct(r.rich, 1), pct(r.held, 1), f2(r.changes)); }
+  }
+  head('THE CROWN: does Revolution reward the card counter? (counter v 3 × measured, 52 cards)');
+  row('rules', 'counter wins', 'ties');
+  for (const [name, R] of [['as proposed', CROWN], ['no Revolution', { ...CROWN, revolution: false }], ['no Clash', { ...CROWN, clash: false }]]) { const r = crownTable(['counter', 'measured', 'measured', 'measured'], G, R); row(name, pct(r.wins[0], G), pct(r.ties, G)); }
+}
+
 const want = process.argv[2];
 if (!want || want === 'poison') poisonReport();
 if (!want || want === 'heist') heistReport();
+if (!want || want === 'heist' || want === 'heist2') heistReport2();
 if (!want || want === 'crown') crownReport();
+if (!want || want === 'crown' || want === 'crown2') crownReport2();

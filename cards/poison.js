@@ -23,16 +23,22 @@ const NW = WHISPERS.en.length;
 
 const fail = (code) => { throw new Error(code); };
 const say = (st, ev) => { st.seq++; st.ev = { ...ev, seq: st.seq }; };
-// round by round each player sends to the next one along, then the one after: everyone sends one
-// and receives one. In sudden death there is one envelope only.
-export const target = (st, i) => (st.sudden ? (i === st.sudden.from ? st.sudden.to : -1) : (i + 1 + (st.round % (st.n - 1))) % st.n);
+// Round by round each player sends to the next one along, then the one after: everyone sends one
+// and receives one. Sudden death is among those level at the top: two of them share one envelope,
+// three or four send round a ring.
+export function target(st, i) {
+  if (!st.sudden) return (i + 1 + (st.round % (st.n - 1))) % st.n;
+  const q = st.sudden.seats, k = q.indexOf(i);
+  if (k < 0) return -1;
+  return q.length === 2 ? (k === 0 ? q[1] : -1) : q[(k + 1) % q.length]; // two: one envelope; more: a ring, everyone sends and receives
+}
 const sender = (st, j) => st.players.findIndex((p, i) => target(st, i) === j);
 const order = (st) => Array.from({ length: st.n }, (_, k) => (st.starter + k) % st.n);
 // Everyone chooses at the same time: these are the seats still to choose in this step.
 // Nothing is shown until the step is complete, so the order they answer in tells nobody anything.
 export function waiting(st) {
   if (st.phase !== 'play') return [];
-  if (st.sudden) return st.stage === 'offer' ? (st.players[st.sudden.from].offer ? [] : [st.sudden.from]) : (st.players[st.sudden.to].dec ? [] : [st.sudden.to]);
+  if (st.sudden) return st.sudden.seats.filter((i) => (st.stage === 'offer' ? target(st, i) >= 0 && !st.players[i].offer : sender(st, i) >= 0 && !st.players[i].dec));
   return order(st).filter((i) => (st.stage === 'offer' ? !st.players[i].offer : !st.players[i].dec));
 }
 
@@ -57,14 +63,19 @@ function end(st, winner, tie, extra) {
   st.phase = 'over'; st.turn = -1;
   st.result = { winner, tie, scores: st.players.map((p) => p.score), ...extra };
 }
-// Level at the top after the last round: one last envelope between two of those who are level.
+// Level at the top after the last round: sudden death among everyone who is level. It runs
+// until one of them is ahead; after SUDDEN_MAX rounds still level, they share the victory.
+export const SUDDEN_MAX = 3;
+function shuffled(a, rnd = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startSudden(st, seats, n, rnd = Math.random) {
+  st.sudden = { seats: shuffled(seats, rnd), n }; st.stage = 'offer'; st.turn = waiting(st)[0];
+  say(st, { t: 'sudden', seats: st.sudden.seats, n });
+}
 function finish(st, left, rnd = Math.random) {
   const best = Math.max(...st.players.filter((p) => !p.out).map((p) => p.score));
   const top = st.players.map((p, i) => (!p.out && p.score === best ? i : -1)).filter((i) => i >= 0);
   if (top.length === 1 || left) return end(st, top.length === 1 ? top[0] : null, top.length > 1 ? top : null, left ? { left: true } : {});
-  const a = top.splice(Math.floor(rnd() * top.length), 1)[0], b = top[Math.floor(rnd() * top.length)];
-  st.sudden = { from: a, to: b }; st.stage = 'offer'; st.turn = a;
-  say(st, { t: 'sudden', from: a, to: b });
+  startSudden(st, top, 1, rnd);
 }
 
 function reveal(st, rnd) {
@@ -80,7 +91,15 @@ function reveal(st, rnd) {
   st.log.push(shown.map((x) => [x.from, x.to, x.c, x.took ? 1 : 0, x.seal ? 1 : 0, x.w]));
   for (const p of st.players) { p.offer = null; p.dec = null; }
   say(st, { t: 'reveal', round: st.round + 1 });
-  if (st.sudden) return end(st, shown[0].win, null, { sudden: true });
+  if (st.sudden) {
+    // whoever took the most envelopes of this round is ahead; level again: once more among those, up to the limit
+    const won = {}; for (const i of st.sudden.seats) won[i] = 0;
+    for (const x of shown) won[x.win]++;
+    const most = Math.max(...Object.values(won)), ahead = st.sudden.seats.filter((i) => won[i] === most), n = st.sudden.n;
+    if (ahead.length === 1) return end(st, ahead[0], null, { sudden: n });
+    if (n >= SUDDEN_MAX) return end(st, null, ahead.slice().sort((a, b) => a - b), { sudden: n, shared: true });
+    return startSudden(st, ahead, n + 1, rnd);
+  }
   st.round++;
   if (st.round >= st.rounds) return finish(st, false, rnd);
   st.stage = 'offer'; st.starter = (st.starter + 1) % st.n; st.turn = st.starter;
