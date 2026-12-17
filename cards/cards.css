@@ -572,3 +572,31 @@ body.pz .giftbtn, .giftbtn { border-color: #b98ad6; background: linear-gradient(
 .answered.inv i { background: var(--venom, #8dff7a); box-shadow: 0 0 0 4px rgba(141, 255, 122, .22); animation: beat 1.2s ease-in-out infinite; }
 .answered + .answered { margin-top: -4px; }
 @media (prefers-reduced-motion: reduce) { .answered.inv i { animation: none; } }
+
+/* Quick Challenge, three steps with the send button always in reach */
+.quick .dock.q { margin-top: 2px; }
+.quick .dock.q button { min-height: 54px; font-size: 18px; }
+.quick .nick { min-height: 42px; font-size: 15px; }
+.chip.more { border-style: dashed; color: var(--brass); background: none; }
+.chips.notes .chip { text-align: left; }
+@media (max-height: 640px) {
+  .quick h1 { font-size: 24px; margin: 0; } .quick .lead { font-size: 13.5px; margin: 0; }
+  .quick .pzpick .pzcard { width: 74px; height: 104px; } .quick .pzpick { gap: 10px; }
+  .chips.notes { gap: 6px; } .chips.notes .chip { min-height: 34px; padding: 5px 11px; font-size: 13.5px; }
+}
+/* my score with the person on the other side of the envelope */
+.vsbox { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px auto; padding: 8px 18px; border-radius: 14px; border: 1px solid rgba(232, 198, 106, .5); background: rgba(0, 0, 0, .22); max-width: 100%; }
+.vsbox div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.vsbox b { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.vsbox strong { font-size: 30px; line-height: 1.05; color: var(--brass); font-variant-numeric: tabular-nums; }
+.vsbox i { font-style: normal; font-size: 20px; opacity: .8; }
+.vsline { margin: 0; font-size: 14.5px; color: var(--cream, #fbf7ea); font-weight: 600; }
+.gift h1.snd { font-size: clamp(28px, 8vw, 40px); }
+/* a short phone: the envelope and its two buttons fit without scrolling */
+@media (max-height: 640px) {
+  .gift { gap: 8px; } .gift h1 { font-size: 20px; margin: 0; } .gift .lead { font-size: 14px; margin: 0; } .gift .pznote { font-size: 16px; }
+  .gift .env.closed { zoom: .7; margin: 8px auto 0; }
+  .gift .env.open { zoom: .62; } .gift h1.snd { font-size: 25px; }
+  .vsbox { padding: 3px 14px; gap: 10px; } .vsbox strong { font-size: 22px; } .vsline { font-size: 13px; }
+  .gift .dock.in { position: sticky; bottom: 0; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--rail, #0a2a1d) 30%); }
+}

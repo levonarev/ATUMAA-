@@ -411,6 +411,8 @@ The owner's routes (`/admin/webhook`, `/admin/refund`, `/admin/account`) exist o
 The lobby has a third shelf, **Originals**, for games that exist only here: Bust and Poison
 (`?kind=originals`, `?game=poison`, or `startapp=originals` / `startapp=poison` in Telegram).
 
+Campaign links: `t.me/atumaa_ai_bot/play?startapp=quick_<tag>` (for example `quick_ig01`, `quick_tg01`, `quick_tt01`, `quick_creator01`) opens Quick Challenge and counts `campaign/<tag>/quick`, then `…/created`, `…/shared`, `…/answered` and `…/match` for the browser that arrived with it. On the web the same is `atumaa.com/c/?c=<tag>`; `/c/` (and `/c/ru/`) is The Secret Card's own address with its own preview picture, and `/c/?g=<id>` opens an envelope. A player's first visit is counted apart (`gift/opened-new`, `gift/answered-new`). The homepage shows one of two headlines for the featured game (`hub/ab-a-view|click`, `hub/ab-b-view|click`; `?ab=a|b` forces one).
+
 Players see this game as **The Secret Card** (Russian «Тайная карта»), its two cards as the Diamond and the **Sting** («Жало»), and the one-move version as **Quick Challenge**. The code, links and routes keep the working name Poison, which is what the notes below use.
 
 **Poison** (`cards/poison.js`, 2 to 4 players). Everyone holds four Diamonds and four Poisons and

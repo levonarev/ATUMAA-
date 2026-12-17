@@ -135,21 +135,24 @@ async function paid(env, tgId, pay, lang) {
 // next challenge can go to the same person. Who that person is to the server never leaves it.
 async function keyed(env, user, gifts) {
   const uids = [...new Set(gifts.map((g) => g && g._o).filter(Boolean))];
-  const keys = uids.length ? (await acct(env, user.uid, '/rkey', { uids })).keys || {} : {};
-  for (const g of gifts) if (g && g._o) { if (keys[g._o]) g.k = keys[g._o]; delete g._o; }
+  const book = uids.length ? await acct(env, user.uid, '/rkey', { uids }) : {}, keys = book.keys || {}, recs = book.recs || {};
+  for (const g of gifts) if (g && g._o) { if (keys[g._o]) { g.k = keys[g._o]; g.vs = recs[g._o]; } delete g._o; } // vs: my wins, their wins, my run, across everything we have played
   return gifts;
 }
 // the words of a Quick Poison challenge, the same on the share card and in the bot's message
-const challengeText = (name, note, lang) => (lang === 'ru' ? `💎 ATUMAA · ТАЙНАЯ КАРТА\n${name} говорит: «${NOTES.ru[note]}»\nА вы бы поверили?` : `💎 ATUMAA · THE SECRET CARD\n${name} says, “${NOTES.en[note]}”\nWould you?`);
+const challengeText = (name, note, lang) => (lang === 'ru'
+  ? `💌 Тайная карта от ${name}\n«${NOTES.ru[note]}»\n\n💎 Алмаз или 🐝 Жало?\nДоверяешь ${name}?`
+  : `💌 ${name} sent you a secret card.\n“${NOTES.en[note]}”\n\n💎 A Diamond or a 🐝 Sting?\nDo you trust ${name}?`);
+const openWord = (lang) => (lang === 'ru' ? 'Открыть конверт 💌' : 'Open your envelope 💌');
 const appLink = (env, start) => `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=${start}`;
 // a Telegram player's number, from who they are here (a guest has none)
 const tgOf = (uid) => (/^t\d{1,16}$/.test(uid || '') ? Number(uid.slice(1)) : 0);
 async function giftCard(env, user, id, note, lang) {
   if (!env.BOT_TOKEN || !user.tg) return null;
-  const ru = lang === 'ru', picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/gift-${lang}.jpg?v=3`;
+  const ru = lang === 'ru', picture = `${env.ALLOW_ORIGIN || 'https://atumaa.com'}/cards/invite/gift-${lang}.jpg?v=4`;
   const caption = challengeText(user.name, note, lang);
   const result = { type: 'photo', id: 'g' + id, photo_url: picture, thumbnail_url: picture, photo_width: 1200, photo_height: 800, caption,
-    reply_markup: { inline_keyboard: [[{ text: ru ? 'Играть · 10 секунд' : 'Play now · 10 seconds', url: `https://t.me/${env.BOT_NAME || 'atumaa_ai_bot'}/${env.APP_NAME || 'play'}?startapp=g-${id}` }]] } };
+    reply_markup: { inline_keyboard: [[{ text: openWord(lang), url: appLink(env, 'g-' + id) }]] } };
   const r = await tgApi(env, 'savePreparedInlineMessage', { user_id: user.tg, result, allow_user_chats: true, allow_group_chats: true, allow_bot_chats: false, allow_channel_chats: false });
   return r.ok && r.result ? r.result.id : null;
 }
@@ -334,7 +337,7 @@ export default {
         if (!who.uid) return json({ id, prepared: await giftCard(env, user, id, note, lang) }, 200, c.headers);
         await acct(env, who.uid, '/inbox', { add: { kind: 'g', id, from: user.name } });
         let told = false;
-        if (tgOf(who.uid)) { const r = await tgApi(env, 'sendMessage', { chat_id: tgOf(who.uid), text: challengeText(user.name, note, lang), reply_markup: { inline_keyboard: [[{ text: lang === 'ru' ? 'Играть · 10 секунд' : 'Play now · 10 seconds', url: appLink(env, 'g-' + id) }]] } }); told = !!r.ok; }
+        if (tgOf(who.uid)) { const r = await tgApi(env, 'sendMessage', { chat_id: tgOf(who.uid), text: challengeText(user.name, note, lang), reply_markup: { inline_keyboard: [[{ text: openWord(lang), url: appLink(env, 'g-' + id) }]] } }); told = !!r.ok; }
         return json({ id, to: who.name, told }, 200, c.headers);
       }
       const id = String(body.id || '');
@@ -359,9 +362,11 @@ export default {
           const read = giftRead(g.c, g.took);
           await Promise.all([acct(env, user.uid, '/rival', { uid: g.fromUid, name: g.from, game: 'gift', res: read ? 1 : -1 }), acct(env, g.fromUid, '/rival', { uid: user.uid, name: user.name, game: 'gift', res: read ? -1 : 1 })]);
           if (g.fromTg) {
-            const ru = g.lang === 'ru', what = g.c === 'd' ? (ru ? 'Алмаз' : 'Diamond') : (ru ? 'Жало' : 'Sting'), did = g.took ? (ru ? 'принял(а)' : 'accepted') : (ru ? 'вернул(а)' : 'returned');
-            const text = ru ? `💎 ATUMAA · ТАЙНАЯ КАРТА\n${user.name} ответил(а) на ваш вызов: ${did} карту. Внутри: ${what}. ${read ? 'Вас раскусили.' : 'Вы перехитрили!'}` : `💎 ATUMAA · THE SECRET CARD\n${user.name} answered your challenge and ${did} the card. It was a ${what}. ${read ? 'They caught you.' : 'You fooled them!'}`;
-            await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? 'Смотреть' : 'See it', url: appLink(env, 'g-' + id) }, { text: ru ? (read ? 'Реванш' : 'Ещё вызов') : (read ? 'Revenge' : 'Challenge again'), url: appLink(env, 'quick') }]] } });
+            const ru = g.lang === 'ru', n = user.name;
+            const text = g.c === 'p'
+              ? (g.took ? (ru ? `😈 Получилось! ${n} принял(а) твоё Жало.\n+2 тебе.` : `😈 You fooled them! ${n} accepted your Sting.\n+2 to you.`) : (ru ? `🐝 Тебя раскусили! ${n} вернул(а) твоё Жало.` : `🐝 You've been caught! ${n} returned your Sting.`))
+              : (g.took ? (ru ? `💎 ${n} тебе доверяет: твой Алмаз принят.` : `💎 ${n} trusted you and accepted your Diamond.`) : (ru ? `😈 ${n} тебе не поверил(а) и вернул(а) Алмаз.\n+2 тебе.` : `😈 ${n} did not trust you and returned a real Diamond.\n+2 to you.`));
+            await tgApi(env, 'sendMessage', { chat_id: g.fromTg, text, reply_markup: { inline_keyboard: [[{ text: ru ? (read ? 'Смотреть · Ещё попытка' : 'Смотреть · Отправить ещё') : (read ? 'See it · Try again' : 'See it · Send another'), url: appLink(env, 'g-' + id) }]] } });
           }
         }
         await keyed(env, user, [g]);
@@ -593,7 +598,7 @@ export class Table {
     }
     if (!G) return out({ error: 'gone' }, 404);
     // the card stays hidden from everyone but its sender until it has been answered
-    const shown = (uid) => ({ id: G.id, from: G.from.name, note: G.note, at: G.at, mine: G.from.uid === uid, done: !!G.by, re: !!G.re, ...(G.to ? { forName: G.to.name, forMe: G.to.uid === uid } : {}), ...(G.by ? { c: G.c, took: G.took, by: G.by.name, byMe: G.by.uid === uid, ...(G.by.uid === uid ? { _o: G.from.uid } : G.from.uid === uid ? { _o: G.by.uid } : {}) } : G.from.uid === uid ? { c: G.c } : {}) });
+    const shown = (uid) => ({ id: G.id, from: G.from.name, note: G.note, at: G.at, mine: G.from.uid === uid, done: !!G.by, re: !!G.re, ...(G.to ? { forName: G.to.name, forMe: G.to.uid === uid } : {}), ...(G.by ? { c: G.c, took: G.took, by: G.by.name, byMe: G.by.uid === uid, ...(G.by.uid === uid ? { _o: G.from.uid } : G.from.uid === uid ? { _o: G.by.uid } : {}) } : G.from.uid === uid ? { c: G.c } : { _o: G.from.uid }) });
     if (path === '/pg/see') return out(shown(b.uid));
     if (path === '/pg/answer') {
       if (G.from.uid === b.user.uid) return out({ ...shown(b.user.uid), error: 'own' }, 403);
@@ -723,7 +728,7 @@ export class Account {
       return new Response(JSON.stringify({ rivals: list, vs: v }), { headers: { 'content-type': 'application/json' } });
     } else if (url.pathname === '/rkey') { // which rival a key stands for
       const R = A.rivals || {}, uid = Object.keys(R).find((u) => R[u].k && R[u].k === b.k);
-      if (Array.isArray(b.uids)) { const keys = {}; let fresh = false; for (const u of b.uids) if (R[u]) { if (!R[u].k) { R[u].k = rkey(); fresh = true; } keys[u] = R[u].k; } if (fresh) await this.ctx.storage.put('A', A); return new Response(JSON.stringify({ keys }), { headers: { 'content-type': 'application/json' } }); }
+      if (Array.isArray(b.uids)) { const keys = {}; let fresh = false; const recs = {}; for (const u of b.uids) if (R[u]) { if (!R[u].k) { R[u].k = rkey(); fresh = true; } keys[u] = R[u].k; const t = Object.values(R[u].g).reduce((a, k) => [a[0] + k[0], a[1] + k[1]], [0, 0]); recs[u] = { w: t[0], l: t[1], run: R[u].run }; } if (fresh) await this.ctx.storage.put('A', A); return new Response(JSON.stringify({ keys, recs }), { headers: { 'content-type': 'application/json' } }); }
       return new Response(JSON.stringify(uid ? { uid, name: R[uid].name } : {}), { headers: { 'content-type': 'application/json' } });
     } else if (url.pathname === '/inbox') { // what others have sent me and I have not dealt with: a challenge keeps a week, a table a day
       const now = Date.now();

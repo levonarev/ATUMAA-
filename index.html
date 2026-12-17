@@ -76,11 +76,15 @@
   // The first screen: the featured game, the space arcade, then the tables. A link that already points into one of the games skips it.
   (function () {
     var hub = document.getElementById('hub'), q, deep = false, lang = 'en';
-    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', nw: 'НОВОЕ', pt: 'Тайная карта', ps: 'Хорошо ли вы знаете друзей? Отправьте тайную карту: Алмаз или Жало.', pc: 'Бросить вызов другу · 10 секунд', ct: 'Карточные игры', cs: 'Очко, Покер, Дурак и другие', bt: 'Настольные игры', bs: 'Шахматы, Шашки, Нарды', ot: 'Atumaa Originals', os: 'Перебор и Тайная карта: только здесь', st: 'Космическая аркада', ss: 'Седьмое место', rv: '⚔ Мои соперники', of: '✈ Игра без сети' };
-    var EN = { lead: 'Play together. Wherever you are.', nw: 'NEW', pt: 'The Secret Card', ps: 'How well do you know your friends? Send a secret card: a Diamond, or a Sting.', pc: 'Challenge a friend · 10 seconds', ct: 'Card Games', cs: 'Blackjack, Poker, Durak and more', bt: 'Board Games', bs: 'Chess, Checkers, Backgammon', ot: 'Atumaa Originals', os: 'Bust and The Secret Card: only here', st: 'Space Arcade', ss: 'The Seventh Seat', rv: '⚔ My Rivals', of: '✈ Play offline' };
+    // Two headlines for the featured game, each shown to half the visitors; a browser keeps the one it drew.
+    // ?ab=a or ?ab=b shows one on purpose. Counted as hub/ab-<a|b>-view and hub/ab-<a|b>-click.
+    var ab = 'a';
+    try { var fa = new URLSearchParams(location.search).get('ab'); ab = fa === 'a' || fa === 'b' ? fa : localStorage.getItem('hub.ab') || (Math.random() < .5 ? 'a' : 'b'); localStorage.setItem('hub.ab', ab); } catch (e) {}
+    var RU = { lead: 'Играйте вместе. Где бы вы ни были.', nw: 'НОВОЕ', pt: 'Тайная карта', ps: 'Хорошо ли ты знаешь друзей? Отправь тайную карту: Алмаз или Жало.', pt2: 'А лучший друг тебя обманет?', ps2: 'Отправь Алмаз или Жало. Проверь, доверяют ли тебе.', pc2: 'Бросить вызов другу · 10 сек', nw2: 'ТАЙНАЯ КАРТА', pc: 'Бросить вызов другу · 10 секунд', ct: 'Карточные игры', cs: 'Очко, Покер, Дурак и другие', bt: 'Настольные игры', bs: 'Шахматы, Шашки, Нарды', ot: 'Atumaa Originals', os: 'Перебор и Тайная карта: только здесь', st: 'Космическая аркада', ss: 'Седьмое место', rv: '⚔ Мои соперники', of: '✈ Игра без сети' };
+    var EN = { lead: 'Play together. Wherever you are.', nw: 'NEW', pt: 'The Secret Card', ps: 'How well do you know your friends? Send a secret card: a Diamond, or a Sting.', pt2: 'Would your best friend trick you?', ps2: 'Send a Diamond or a Sting. See if they trust you.', pc2: 'Challenge a friend · 10 sec', nw2: 'THE SECRET CARD', pc: 'Challenge a friend · 10 seconds', ct: 'Card Games', cs: 'Blackjack, Poker, Durak and more', bt: 'Board Games', bs: 'Chess, Checkers, Backgammon', ot: 'Atumaa Originals', os: 'Bust and The Secret Card: only here', st: 'Space Arcade', ss: 'The Seventh Seat', rv: '⚔ My Rivals', of: '✈ Play offline' };
     function paint() {
       var T = lang === 'ru' ? RU : EN, set = function (id, v) { document.getElementById(id).textContent = v; };
-      set('hub-lead', T.lead); set('hub-cards-t', T.ct); set('hub-cards-s', T.cs); set('hub-board-t', T.bt); set('hub-board-s', T.bs); set('hub-space-t', T.st); set('hub-space-s', T.ss); set('hub-new', T.nw); set('hub-poison-t', T.pt); set('hub-poison-s', T.ps); set('hub-poison-c', T.pc); set('hub-orig-t', T.ot); set('hub-orig-s', T.os); set('hub-rivals', T.rv); set('hub-offline', T.of);
+      set('hub-lead', T.lead); set('hub-cards-t', T.ct); set('hub-cards-s', T.cs); set('hub-board-t', T.bt); set('hub-board-s', T.bs); set('hub-space-t', T.st); set('hub-space-s', T.ss); set('hub-new', ab === 'b' ? T.nw2 : T.nw); set('hub-poison-t', ab === 'b' ? T.pt2 : T.pt); set('hub-poison-s', ab === 'b' ? T.ps2 : T.ps); set('hub-poison-c', ab === 'b' ? T.pc2 : T.pc); set('hub-orig-t', T.ot); set('hub-orig-s', T.os); set('hub-rivals', T.rv); set('hub-offline', T.of);
       set('hub-lang', lang === 'ru' ? 'EN' : 'RU');
     }
     try {
@@ -100,12 +104,12 @@
     document.getElementById('hub-cards').addEventListener('click', function () { count('cards'); location.href = 'cards/?kind=cards' + location.hash; });
     // Something is waiting: an answer to my challenge, a challenge for me, a seat at a rival's table.
     // Asked only for someone the table server already knows (Telegram, or a guest pass this browser keeps).
-    var waiting = null;
+    var waiting = null, told = false;
     function note() {
       var el = document.getElementById('hub-note'), w = waiting;
       if (!w) { el.hidden = true; return; }
-      var ru = lang === 'ru', n = w.name || (ru ? 'Соперник' : 'A rival');
-      el.textContent = (w.kind === 'a' ? (ru ? n + ' ответил(а) на ваш вызов' : n + ' answered your challenge') : w.kind === 'g' ? (ru ? n + ' бросает вам вызов' : n + ' challenges you') : (ru ? n + ' зовёт вас за стол' : n + ' invites you to a table')) + (w.more ? ' · +' + w.more : '');
+      var ru = lang === 'ru', n = w.name && !/^(Гость|Guest)$/.test(w.name) ? w.name : (ru ? 'Друг' : 'Your friend');
+      el.textContent = (w.kind === 'a' ? (ru ? n + ' ответил(а) на твой вызов!' : n + ' answered your challenge!') : w.kind === 'g' ? (ru ? '💌 ' + n + ' прислал(а) тебе тайную карту' : '💌 ' + n + ' sent you a secret card') : (ru ? n + ' зовёт тебя за стол' : n + ' invites you to a table')) + (w.more ? ' · +' + w.more : '');
       el.hidden = false;
     }
     function look() {
@@ -120,21 +124,27 @@
           if (!j) return;
           var all = (j.inbox || []).map(function (x) { return { kind: x.kind === 't' ? 't' : 'g', id: x.id, name: x.from }; });
           (j.gifts || []).forEach(function (g) { if (g.mine && g.done && seen.indexOf(g.id) < 0) all.push({ kind: 'a', id: g.id, name: g.by }); });
-          if (!all.length) return;
-          waiting = all[0]; waiting.more = all.length - 1; note(); count('waiting-shown');
+          if (!all.length) { waiting = null; note(); return; }
+          waiting = all[0]; waiting.more = all.length - 1; note(); if (!told) { told = true; count('waiting-shown'); }
         }).catch(function () {});
       } catch (e) {}
     }
     document.getElementById('hub-poison').addEventListener('click', function () {
       if (waiting && /^[a-z0-9]{4,24}$/.test(waiting.id)) { count('waiting-open'); location.href = 'cards/?' + (waiting.kind === 't' ? 't=' : 'g=') + waiting.id + location.hash; return; }
-      count('poison'); location.href = 'cards/?quick=1' + location.hash;
+      count('poison'); count('ab-' + ab + '-click'); location.href = 'cards/?quick=1' + location.hash;
     });
     document.getElementById('hub-orig').addEventListener('click', function () { count('originals'); location.href = 'cards/?kind=originals' + location.hash; });
     document.getElementById('hub-rivals').addEventListener('click', function (e) { e.preventDefault(); count('rivals'); location.href = 'cards/?rivals=1' + location.hash; });
     document.getElementById('hub-board').addEventListener('click', function () { count('board'); location.href = 'cards/?kind=board' + location.hash; });
     document.getElementById('hub-space').addEventListener('click', function () { count('space'); hub.hidden = true; });
     paint();
-    if (!deep) { hub.hidden = false; look(); }
+    if (!deep) {
+      hub.hidden = false; look();
+      // an answer or a new envelope shows up without reloading the page
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && !hub.hidden) look(); });
+      setInterval(function () { if (!document.hidden && !hub.hidden) look(); }, 20000);
+      var tries = 0, seenAb = setInterval(function () { if (window.goatcounter && window.goatcounter.count) { clearInterval(seenAb); count('ab-' + ab + '-view'); } else if (++tries > 20) clearInterval(seenAb); }, 500);
+    }
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   })();
   </script>

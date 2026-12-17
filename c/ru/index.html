@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тайная карта — ты мне доверяешь?</title>
+<meta name="description" content="Алмаз или Жало? Открой конверт и реши: принять или вернуть. 10 секунд, без регистрации.">
+<meta name="theme-color" content="#431a52">
+<meta property="og:title" content="Тайная карта — ты мне доверяешь?">
+<meta property="og:description" content="Алмаз или Жало? Открой конверт и реши: принять или вернуть. 10 секунд, без регистрации.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://atumaa.com/c/ru/">
+<meta property="og:site_name" content="Atumaa">
+<meta property="og:image" content="https://atumaa.com/cards/secret-ru.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://atumaa.com/cards/secret-ru.jpg">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>html,body{height:100%;margin:0;background:#2a0f36;color:#fbf7ea;font:17px/1.4 system-ui,sans-serif}body{display:flex;align-items:center;justify-content:center}a{color:#e8c66a;font-weight:700}</style>
+<script>
+// The Secret Card's own address, so a messenger shows its picture. ?g=<envelope> opens that envelope;
+// without one it opens Quick Challenge. ?c=<tag> says where the visitor came from.
+(function () {
+  var q = new URLSearchParams(location.search), g = q.get('g') || '', c = q.get('c') || '', to = '../../cards/?';
+  to += /^[a-z0-9]{4,24}$/.test(g) ? 'g=' + g : 'quick=1';
+  if (/^[a-z0-9-]{1,24}$/i.test(c)) to += '&c=' + c.toLowerCase();
+  try { if (!localStorage.getItem('cards.lang')) localStorage.setItem('cards.lang', 'ru'); } catch (e) {}
+  location.replace(to + location.hash);
+})();
+</script>
+</head>
+<body><a href="../../cards/?quick=1">Открыть конверт →</a></body>
+</html>
