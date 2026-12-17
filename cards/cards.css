@@ -1,6 +1,6 @@
 /* The card table: classic green felt, cream cards, brass buttons. */
 :root {
-  --felt: #17603f; --felt-deep: #0b3d2a; --rail: #072a1c; --brass: #e8c66a; --brass-deep: #b8923a;
+  --felt: #17603f; --felt-deep: #0b3d2a; --rail: #072a1c; --brass: #e8c66a; --brass-deep: #b8923a; --aqua: #7fd6cf;
   --cream: #fbf7ea; --ink: #1c1c1c; --red: #c62828; --text: #f3efe0; --dim: rgba(243, 239, 224, .66);
   --cw: 58px; --ch: 82px;
 }
@@ -18,6 +18,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 #bar-title { flex: 1; font-weight: 700; letter-spacing: .04em; text-align: center; color: var(--brass); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bar button { min-width: 40px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .07); font-weight: 700; font-size: 14px; position: relative; }
 #btn-back { font-size: 24px !important; line-height: 1; }
+#btn-home { font-size: 19px !important; line-height: 1; color: var(--aqua); box-shadow: inset 0 0 0 1px rgba(127, 214, 207, .55); }
 #btn-back[hidden] { display: block !important; visibility: hidden; }
 #chat-dot { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #ff6b5e; }
 

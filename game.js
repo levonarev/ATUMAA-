@@ -159,6 +159,15 @@
   {
     const b = document.getElementById('btn-cards');
     if (b && !PORTAL && window.atumaaHub) { b.hidden = false; b.addEventListener('click', () => window.atumaaHub()); }
+    // every other screen has the same way out: in the corner while playing, and as a button when paused or finished.
+    // Leaving a run in progress asks first; the page is opened afresh so nothing keeps running underneath.
+    if (!PORTAL && window.atumaaHub) document.querySelectorAll('.go-home').forEach((h) => {
+      h.hidden = false;
+      h.addEventListener('click', () => {
+        if (h.dataset.ask && !window.confirm('Leave this run and go to all games?')) return;
+        track('nav/home'); location.href = location.pathname + '?home=1' + location.hash;
+      });
+    });
   }
   function tgShare(text, url) {
     if (!tg || !tg.openTelegramLink) return false;

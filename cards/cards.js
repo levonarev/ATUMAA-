@@ -1766,6 +1766,15 @@ $('btn-back').addEventListener('click', () => {
   if (T && !T.local && T.phase === 'play' && !window.confirm(t('leaveAsk'))) return;
   leaveTable();
 });
+// straight to the first screen from anywhere; a match in progress asks first
+$('btn-home').hidden = !!window.ATUMAA_PORTAL;
+$('btn-home').addEventListener('click', () => {
+  const T = S.T;
+  if (T && T.phase === 'play' && !window.confirm(t('leaveAsk'))) return;
+  track('nav/home');
+  try { if (T || S.conn) leaveTable(); } catch (e) { /* going anyway */ }
+  location.href = '../?home=1' + location.hash;
+});
 $('btn-rules').addEventListener('click', () => { S.help = !S.help; render(); });
 $('btn-chat').addEventListener('click', () => { $('chat').hidden = !$('chat').hidden; S.unread = false; $('chat-dot').hidden = true; renderChat(); });
 $('chat-close').addEventListener('click', () => { $('chat').hidden = true; });
