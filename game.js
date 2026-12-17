@@ -2893,7 +2893,7 @@
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = `600 ${Math.round(13 * U)}px ${FONT}`;
     const picked = b.picked >= 0 ? b.tiles[b.picked] : null;
-    ctx.fillText(picked ? (picked.open > 0.5 ? PRIZES[picked.prize].label.toUpperCase() + (picked.prize === 'score' ? ' +' + 500 * level : '') : '') : b.t < 1.05 ? 'SHUFFLING' : 'TAP ONE SCREEN', field.cx, top - 20 * U);
+    ctx.fillText(picked ? (picked.open > 0.5 ? PRIZES[picked.prize].label.toUpperCase() + (picked.prize === 'score' ? ' +' + 500 * level : '') : '') : b.t < 1.05 ? 'SHUFFLING' : TOUCH ? 'TAP ONE SCREEN' : 'CLICK ONE SCREEN, OR PRESS 1–6', field.cx, top - 20 * U);
     b.tiles.forEach((tile, i) => {
       const appear = ease(clamp(b.t * 4, 0, 1));
       // dealt from the middle to a first place, then swapped across to where it will stay
