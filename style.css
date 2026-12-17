@@ -6,6 +6,7 @@
   --leaf: #7ddc84;
   --water: #5fc9f3;
   --moon: #b9a0ff;
+  --aqua: #7fd6cf; /* a fresh blue-green, after Aqua Splash: the colour of every way back to the first screen */
   --panel: rgba(9, 13, 26, 0.84);
   --line: rgba(170, 195, 255, 0.2);
   --serif: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -395,13 +396,13 @@ button.secondary:hover { filter: brightness(1.3); }
 .hub-in { position: relative; margin: auto; width: min(100%, 420px); display: flex; flex-direction: column; gap: 14px; text-align: center; }
 .hub-in h1 { margin: 0; font-size: 34px; letter-spacing: .32em; text-indent: .32em; }
 .hub-lead { margin: 0 0 4px; opacity: .7; }
-#hub-lang { position: absolute; top: -46px; right: 0; min-width: 40px; height: 34px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+#hub-lang { position: absolute; top: -46px; right: 0; min-width: 40px; height: 34px; border-radius: 10px; border: 1px solid var(--aqua); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .hub-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .18); color: #f3efe0; font: inherit; cursor: pointer; transition: transform .12s; }
 .hub-tile:active { transform: scale(.98); }
 .hub-tile b { font-size: 22px; }
 .hub-tile small { font-size: 13px; line-height: 1.35; opacity: .78; }
 .hub-tile.cards { background: radial-gradient(ellipse at 50% 20%, #1c6b47, #0b3d2a 75%); border-color: #d9b95a; }
-.hub-tile.space { background: radial-gradient(ellipse at 50% 20%, #1b2a4d, #090d1a 75%); }
+.hub-tile.space { background: radial-gradient(ellipse at 50% 12%, #1d5a66, #10223f 55%, #090d1a 85%); border-color: var(--aqua); }
 .hub-art { display: flex; justify-content: center; align-items: center; height: 70px; }
 .hub-tile.cards .hub-art i { width: 44px; height: 62px; margin: 0 -5px; border-radius: 6px; background: #fbf8ee; color: #1b1b1b; font: 700 18px/1 Georgia, serif; font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
 .hub-tile.cards .hub-art i:first-child { transform: rotate(-10deg); }
@@ -446,7 +447,7 @@ button.secondary:hover { filter: brightness(1.3); }
 .hub-tile.orig { background: radial-gradient(ellipse at 50% 20%, #4a2a5c, #1c0f26 75%); border-color: #d9b95a; }
 .hub-tile.orig .hub-art i { font-style: normal; font-size: 50px; color: #e8c66a; line-height: 1; }
 .hub-links { margin: 2px 0 0; display: flex; justify-content: center; gap: 22px; font-size: 14px; }
-.hub-links a { color: #e8c66a; text-decoration: none; padding: 8px 4px; }
+.hub-links a { color: var(--aqua); text-decoration: none; padding: 8px 4px; }
 
 /* the first screen always shows its language button and its last line: room is kept above for the
    button, and on a wide, low screen (a tablet on its side) the feature and the four doors sit side by side */
@@ -458,3 +459,9 @@ button.secondary:hover { filter: brightness(1.3); }
   .hub-grid { align-content: stretch; }
 }
 @media (min-width: 740px) and (max-height: 520px) { #hub { padding-top: 12px; } #hub-lang { top: 0; } .hub-in h1 { font-size: 26px; } .hub-lead { display: none; } }
+
+/* the way back to the first screen, the same colour everywhere */
+.hud-buttons button.go-home { color: var(--aqua); border-color: var(--aqua); }
+button.secondary.go-home, button.secondary.go-home-look { color: var(--aqua); border-color: var(--aqua); }
+.linkish.go-home { color: var(--aqua); text-decoration: none; }
+.hub-tile.space .hub-art em { border-color: rgba(127, 214, 207, .7); }
