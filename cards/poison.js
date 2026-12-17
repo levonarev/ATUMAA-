@@ -213,8 +213,11 @@ export function autoMove(st) { const seat = waiting(st)[0]; return { seat, actio
 /* ---------- the sealed gift: one card, one decision, sent as an invitation ---------- */
 // the lines a sender may write on the envelope (the page shows them, the server sends them)
 export const NOTES = {
-  en: ['From the bottom of my heart ❤️', 'You deserve this.', 'Trust me.', 'For my favourite person.', 'I remember what you did last time.', 'Friends forever 😇', 'Revenge is sweet.'],
-  ru: ['От всего сердца ❤️', 'Ты это заслужил.', 'Доверься мне.', 'Самому любимому человеку.', 'Я помню, что было в прошлый раз.', 'Друзья навсегда 😇', 'Месть сладка.'],
+  // New lines go at the end: an envelope remembers its line by its place in this list.
+  en: ['From the bottom of my heart ❤️', 'You deserve this.', 'Trust me.', 'For my favourite person.', 'I remember what you did last time.', 'Friends forever 😇', 'Revenge is sweet.',
+    'I would never lie to you.', 'What could possibly go wrong?', 'Especially for you.', 'A little surprise.', 'No hard feelings.', "Don't overthink it.", 'Are you feeling lucky?', 'I dare you.', 'Choose wisely.', 'Last chance.', 'You know me.', 'This is so us.', 'You owe me one.', 'Because I love you.'],
+  ru: ['От всего сердца ❤️', 'Ты это заслужил.', 'Доверься мне.', 'Самому любимому человеку.', 'Я помню, что было в прошлый раз.', 'Друзья навсегда 😇', 'Месть сладка.',
+    'Я бы никогда тебе не соврал.', 'Ну что может пойти не так?', 'Специально для тебя.', 'Маленький сюрприз.', 'Без обид.', 'Не думай слишком долго.', 'Чувствуешь удачу?', 'А слабо?', 'Выбирай с умом.', 'Последний шанс.', 'Ты же меня знаешь.', 'Это так на нас похоже.', 'За тобой должок.', 'Потому что я тебя люблю.'],
 };
 // did the one who opened it read the sender right
 export const giftRead = (card, took) => (card === 'd') === !!took;

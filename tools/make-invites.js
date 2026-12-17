@@ -1,5 +1,5 @@
 // Draws the invitation pictures: one per game and language (cards/invite/<game>-<en|ru>.jpg) and
-// the general one (cards/invite.jpg). Needs Playwright:  node tools/make-invites.js
+// the general one (cards/invite.jpg), and The Secret Card's own (invite/gift-*, secret-*). Needs Playwright:  node tools/make-invites.js
 const { chromium } = require('playwright');
 const path = require('path');
 
@@ -14,8 +14,6 @@ const GAMES = {
   checkers: { en: ['Checkers', 'Russian checkers, one on one.'], ru: ['Шашки', 'Русские шашки, один на один.'] },
   backgammon: { en: ['Backgammon', 'Roll the dice. Your move.'], ru: ['Нарды', 'Бросайте кости. Ваш ход.'] },
   poison: { en: ['The Secret Card', 'Only at Atumaa. A Diamond, or a Sting? Read your friend.'], ru: ['Тайная карта', 'Только в Atumaa. Алмаз или Жало? Раскусите друга.'], pz: ['d', 'p'] },
-  // Quick Poison: the invitation is itself the first move
-  gift: { en: ['The Secret Card', 'A Diamond, or a Sting. Would you take it?'], ru: ['Тайная карта', 'Алмаз или Жало. А вы бы приняли?'], pz: ['d', '?', 'p'], top: { en: 'YOU ARE CHALLENGED', ru: 'ВАМ БРОСИЛИ ВЫЗОВ' }, cta: { en: 'Play now · 10 seconds', ru: 'Играть · 10 секунд' } },
 };
 const WORDS = { en: { top: 'YOU ARE INVITED', cta: 'Your seat is waiting', all: ['Play together.', 'Wherever you are.'], list: 'CARDS · CHESS · CHECKERS · BACKGAMMON' }, ru: { top: 'ВАС ЗОВУТ ЗА СТОЛ', cta: 'Место ждёт', all: ['Играйте вместе.', 'Где бы вы ни были.'], list: 'КАРТЫ · ШАХМАТЫ · ШАШКИ · НАРДЫ' } };
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
@@ -40,6 +38,39 @@ function art(g) {
   }
   // the general picture: a little of everything
   return `<div class="mix"><div class="fan">${['As', 'Kh'].map((c, i, a) => card(c, i, a.length)).join('')}</div><span class="pw big">♞︎</span><div class="dice">${die(5)}${die(2)}</div></div>`;
+}
+// The Secret Card's own picture: a sealed golden envelope, a Diamond and a bee, and the question.
+// Drawn twice: 1200x800 for the Telegram challenge card (invite/gift-*), 1200x630 for link previews (secret-*).
+const SECRET = { en: { q: ['DO YOU', 'TRUST ME?'], sub: 'A Diamond, or a Sting?', cta: 'Open your envelope', top: 'A SECRET CARD FOR YOU' }, ru: { q: ['ТЫ МНЕ', 'ДОВЕРЯЕШЬ?'], sub: 'Алмаз или Жало?', cta: 'Открой конверт', top: 'ТАЙНАЯ КАРТА ДЛЯ ТЕБЯ' } };
+function secretPage(lang, h) {
+  const W = SECRET[lang], k = h / 800;
+  return `<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;height:${h}px;font-family:Inter,'DejaVu Sans',sans-serif;color:#fbf7ea;overflow:hidden;background:radial-gradient(120% 100% at 30% 40%, #86389a, #4a1c5c 55%, #1c0926)}
+body:before{content:'';position:absolute;inset:24px;border:2px solid rgba(232,198,106,.55);border-radius:34px}
+.wrap{position:absolute;inset:0;display:flex;align-items:center;padding:0 84px 0 70px;gap:44px}
+.art{flex:0 0 500px;height:${Math.round(470 * k + 60)}px;position:relative}
+.env{position:absolute;left:30px;right:30px;bottom:${Math.round(30 * k)}px}
+.env svg{width:100%;display:block;filter:drop-shadow(0 22px 40px rgba(0,0,0,.55))}
+.gem,.bee{position:absolute;width:${Math.round(170 * k + 20)}px}
+.gem{left:0;top:0;transform:rotate(-14deg);filter:drop-shadow(0 0 26px rgba(127,214,255,.75))}
+.bee{right:0;top:${Math.round(10 * k)}px;transform:rotate(12deg);filter:drop-shadow(0 0 24px rgba(255,214,90,.6))}
+.gem svg,.bee svg{width:100%;display:block}
+.txt{flex:1;min-width:0}
+.brand{font-weight:800;letter-spacing:.42em;font-size:30px;color:#e8c66a}
+.top{margin-top:${Math.round(30 * k)}px;font-weight:700;letter-spacing:.18em;font-size:21px;opacity:.82;white-space:nowrap}
+h1{font-family:'Inter Display',Inter,sans-serif;font-weight:900;font-size:${lang === 'ru' ? 76 : 92}px;line-height:1.02;margin:8px 0 ${Math.round(16 * k)}px;letter-spacing:-.02em;white-space:nowrap}
+h1 span{color:#e8c66a}
+p.sub{font-size:34px;font-weight:600;opacity:.95}
+.cta{display:inline-block;margin-top:${Math.round(34 * k)}px;padding:17px 34px;border-radius:999px;background:#e8c66a;color:#1b1608;font-weight:800;font-size:29px}
+</style><div class="wrap"><div class="art"><div class="gem">${PZ.d[0]}</div><div class="bee">${PZ.p[0]}</div><div class="env"><svg viewBox="0 0 440 300">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset="1" stop-color="#c99a3a"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9ad"/><stop offset="1" stop-color="#e2b955"/></linearGradient></defs>
+<rect x="4" y="34" width="432" height="262" rx="20" fill="url(#g1)" stroke="#8a6420" stroke-width="3"/>
+<path d="M6 290 L170 168 M434 290 L270 168" stroke="#8a6420" stroke-width="3" opacity=".55" fill="none"/>
+<path d="M6 44 Q6 34 20 34 H420 Q434 34 434 44 L236 196 Q220 208 204 196 Z" fill="url(#g2)" stroke="#8a6420" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="220" cy="190" r="44" fill="#8f1d2c" stroke="#5c0f1a" stroke-width="4"/><circle cx="220" cy="190" r="33" fill="none" stroke="#c0485a" stroke-width="2"/>
+<text x="220" y="207" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-weight="900" font-size="46" fill="#f3d27c">?</text></svg></div></div>
+<div class="txt"><div class="brand">ATUMAA</div><div class="top">${W.top}</div><h1>${W.q[0]}<br><span>${W.q[1]}</span></h1><p class="sub">${W.sub}</p><span class="cta">${W.cta} →</span></div></div>`;
 }
 function page(g, lang) {
   const W = WORDS[lang], G = GAMES[g], boardGame = ['chess', 'checkers', 'backgammon'].includes(g);
@@ -101,6 +132,14 @@ em{display:block;width:72px;height:72px;border-radius:50%;box-shadow:inset 0 -6p
   for (const lang of ['en', 'ru']) for (const g of Object.keys(GAMES)) {
     await pg.setContent(page(g, lang)); await pg.waitForTimeout(60);
     await pg.screenshot({ path: path.join(out, 'invite', `${g}-${lang}.jpg`), type: 'jpeg', quality: 86 });
+  }
+  for (const lang of ['en', 'ru']) {
+    await pg.setContent(secretPage(lang, 800)); await pg.waitForTimeout(60);
+    await pg.screenshot({ path: path.join(out, 'invite', `gift-${lang}.jpg`), type: 'jpeg', quality: 86 });
+    await pg.setViewportSize({ width: 1200, height: 630 });
+    await pg.setContent(secretPage(lang, 630)); await pg.waitForTimeout(60);
+    await pg.screenshot({ path: path.join(out, `secret-${lang}.jpg`), type: 'jpeg', quality: 88 });
+    await pg.setViewportSize({ width: 1200, height: 800 });
   }
   await pg.setContent(page('', 'en')); await pg.waitForTimeout(60);
   await pg.screenshot({ path: path.join(out, 'invite.jpg'), type: 'jpeg', quality: 88 });
