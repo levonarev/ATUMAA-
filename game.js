@@ -42,7 +42,7 @@
     { el: 0, dur: 2.1, touch: 'Swipe up', desk: 'Swipe up  ·  ↑' },
     { el: 1, dur: 2.1, touch: 'Swipe down', desk: 'Swipe down  ·  ↓' },
     { el: 2, dur: 2.1, touch: 'Double-tap', desk: 'Double-tap  ·  Space' },
-    { el: 3, dur: 2.1, touch: 'Press and hold', desk: 'Hold  ·  Shift' },
+    { el: 3, dur: 2.1, touch: 'Press and hold', desk: 'Hold down the Shift key  ·  or click and hold' },
     { el: -1, dur: 1.6, touch: 'Never touch a Gap', desk: 'Never touch a Gap' },
   ];
   const INTRO_TOTAL = INTRO.reduce((s, b) => s + b.dur, 0); // 10 seconds
@@ -1159,7 +1159,7 @@
     setMode('play');
     buildBackdrop();
     last = performance.now();
-    showBanner(world().name + '<small>' + seatLabel() + ' · ' + world().adds + '</small>', 2.4);
+    showBanner(world().name + '<small>' + seatLabel() + ' · ' + addsNow() + '</small>', 2.4);
     sfx.best();
   }
   function wrapText(text, x, y, maxW, lineH) {
@@ -1513,7 +1513,7 @@
     ui.grove.textContent = seatLabel();
     buildBackdrop();
     duelCheck();
-    showBanner(world().name + '<small>' + seatLabel() + (level <= LAST ? ' · ' + world().adds : ' · faster') + '</small>', 2.4);
+    showBanner(world().name + '<small>' + seatLabel() + (level <= LAST ? ' · ' + addsNow() : ' · faster') + '</small>', 2.4);
     if (txMode) {
       goal = TX_N;
       bonusDone = true;
@@ -2456,10 +2456,11 @@
     }
   }
 
+  const addsNow = () => (!TOUCH && /^Lock:/.test(world().adds) ? 'New signal, the Lock: hold down Shift, or click and hold' : world().adds);
   /* ---------- HUD ---------- */
   const HINTS = TOUCH
     ? ['Pulse: swipe up', 'Echo: swipe down', 'Flare: double-tap', 'Lock: press and hold']
-    : ['Pulse: swipe up, scroll, or press ↑', 'Echo: swipe down, scroll back, or press ↓', 'Flare: double-click or press Space', 'Lock: hold the mouse button or Shift'];
+    : ['Pulse: swipe up, scroll, or press ↑', 'Echo: swipe down, scroll back, or press ↓', 'Flare: double-click or press Space', 'Purple Lock signal: hold down the Shift key, or click and hold'];
   let lastHint = '', lastPips = '';
   function updateHud() {
     ui.score.textContent = score.toLocaleString();
@@ -3093,7 +3094,7 @@
     const n = txMode ? 3 : seatOf(level);
     const list = [['Pulse', 0, 'swipe up', '↑'], ['Echo', 1, 'swipe down', '↓']];
     if (n >= 2) list.push(['Flare', 2, 'double-tap', 'Space']);
-    if (n >= 4 && !txMode) list.push(['Lock', 3, 'press and hold', 'Shift']);
+    if (n >= 4 && !txMode) list.push(['Lock', 3, TOUCH ? 'press and hold' : 'hold down Shift, or click and hold', '']); // Lock is the signal's name, not a key: the wording must not read as one
     list.push(['Gap', -1, "don't touch", '']);
     return list;
   }
